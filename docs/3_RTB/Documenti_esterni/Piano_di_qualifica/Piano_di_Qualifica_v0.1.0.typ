@@ -1,4 +1,5 @@
 #import "/docs/5_Templates/documento.typ": *
+#import "../../Documenti_interni/Glossario.typ": termini
 
 // Piano di Qualifica
 // Nomenclatura: Piano_di_Qualifica v0.1.0.typ
@@ -14,6 +15,7 @@
   uso: "Esterno",
   destinatari: "Prof. Tullio Vardanega\nProf. Riccardo Cardin\nErgon Informatica S.r.l.",
   proprietario: "ByteClub",
+  glossario: termini,
   registroModifiche: (
     (
       "0.1.0",
@@ -173,7 +175,7 @@
 
 == Scopo del documento
 
-Il presente documento descrive come il gruppo ByteClub intende verificare e qualificare la documentazione e il prodotto software SmartDashboard, la piattaforma di Business Intelligence self-service potenziata da AI proposta da Ergon Informatica (capitolato C7).
+Il presente documento descrive come il gruppo ByteClub intende verificare e qualificare la documentazione e il prodotto software SmartDashboard, la piattaforma di Business Intelligence @self-service potenziata da AI proposta da Ergon Informatica (@capitolato C7).
 
 Il Piano di Qualifica specifica gli obiettivi di qualità di processo e di prodotto, le attività di verifica con cui se ne controlla il raggiungimento e gli approcci di qualifica adottati. Il documento riporta inoltre la misurazione dello stato corrente di tali obiettivi.
 
@@ -182,28 +184,28 @@ Il Piano di Qualifica specifica gli obiettivi di qualità di processo e di prodo
 Questa è una prima bozza (versione 0.1.0). Ha lo scopo di fissare la struttura del documento e le scelte iniziali; non è ancora un documento completo. In particolare:
 
 - le metriche e le soglie riportate sono proposte preliminari, da affinare con l'avanzare dell'Analisi dei Requisiti e della scelta delle tecnologie;
-- le soglie che dipendono da valori da concordare con il proponente sono indicate come da definire;
+- le soglie che dipendono da valori da concordare con il @proponente sono indicate come da definire;
 - il cruscotto di valutazione è predisposto ma non contiene ancora misurazioni consolidate.
 
 == Ambito di applicazione
 
-Il Piano di Qualifica si applica a tutti i prodotti del progetto (documenti e software) e a tutti i processi con cui vengono realizzati. Viene aggiornato in modo incrementale, di pari passo con l'evoluzione del way of working descritto nelle Norme di Progetto.
+Il Piano di Qualifica si applica a tutti i prodotti del progetto (documenti e software) e a tutti i processi con cui vengono realizzati. Viene aggiornato in modo incrementale, di pari passo con l'evoluzione del @way-of-working descritto nelle Norme di Progetto.
 
 == Riferimenti
 
 === Riferimenti normativi
 
 - Norme di Progetto (documento interno del gruppo);
-- Regolamento del Progetto Didattico, Ingegneria del Software, Università di Padova;
-- Capitolato C7, SmartDashboard, Ergon Informatica S.r.l.
+- #link("https://www.math.unipd.it/~tullio/IS-1/2026/Dispense/PD1.pdf")[Regolamento del Progetto Didattico], Ingegneria del Software, Università di Padova;
+- #link("https://www.math.unipd.it/~tullio/IS-1/2026/Progetto/C7p.pdf")[Capitolato C7], SmartDashboard, Ergon Informatica S.r.l.
 
 === Riferimenti informativi
 
-- Analisi dei Requisiti (documento del gruppo);
-- Piano di Progetto (documento del gruppo);
-- Glossario (documento del gruppo);
-- ISO/IEC 12207, Systems and software engineering, Software life cycle processes;
-- ISO/IEC 25010, Systems and software engineering, Systems and software Quality Requirements and Evaluation (SQuaRE), System and software quality models.
+- #link("https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Documenti_esterni/Analisi_dei_Requisiti.pdf")[Analisi dei Requisiti] (documento del gruppo);
+- #link("https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Documenti_esterni/Piano_di_progetto/Piano_di_progetto.pdf")[Piano di Progetto] (documento del gruppo);
+- #link("https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Documenti_interni/Glossario.pdf")[Glossario] (documento del gruppo);
+- #link("https://www.iso.org/standard/63712.html")[ISO/IEC/IEEE 12207:2017], Systems and software engineering, Software life cycle processes;
+- #link("https://www.iso.org/standard/78176.html")[ISO/IEC 25010:2023], Systems and software engineering, Systems and software Quality Requirements and Evaluation (SQuaRE), Product quality model.
 
 == Terminologia
 
@@ -224,7 +226,7 @@ Il gruppo adotta un ciclo di miglioramento continuo articolato in quattro fasi:
 + *Pianificare:* definire obiettivi e metriche, con le relative soglie;
 + *Eseguire:* svolgere le attività secondo le Norme di Progetto;
 + *Controllare:* misurare i risultati e confrontarli con le soglie;
-+ *Agire:* analizzare gli scostamenti e decidere le azioni correttive, che confluiscono nelle retrospettive di fine sprint e nelle Norme di Progetto.
++ *Agire:* analizzare gli scostamenti e decidere le azioni correttive, che confluiscono nelle retrospettive di fine @sprint e nelle Norme di Progetto.
 
 #pq-ciclo-qualita()
 
@@ -244,7 +246,7 @@ Un valore al di sotto della soglia accettabile genera un'anomalia, gestita come 
 
 = Qualità di processo
 
-La qualità dei processi è organizzata seguendo la suddivisione di ISO/IEC 12207 in processi primari, di supporto e organizzativi. Le metriche proposte sono preliminari e collegate agli strumenti già adottati dal gruppo (project board, issue, Pull Request, foglio delle ore).
+La qualità dei processi è organizzata seguendo la suddivisione di ISO/IEC 12207 in processi primari, di supporto e organizzativi. Le metriche proposte sono preliminari e collegate agli strumenti già adottati dal gruppo (project board, @issue, @pull-request, foglio delle ore).
 
 #pq-processi()
 
@@ -290,7 +292,7 @@ Le attività di analisi, progettazione e codifica sono pianificate tramite issue
     ("MPC-IG", "Indice di Gulpease, per la leggibilità dei testi in lingua italiana", "≥ 40", "≥ 60"),
     ("MPC-EO", "Errori ortografici e grammaticali residui per documento", "0", "0"),
     ("MPC-BT", "Documenti Typst che compilano senza errori", "100%", "100%"),
-    ("MPC-CG", "Occorrenze dei termini del Glossario correttamente marcate e collegate", "≥ 90%", "100%"),
+    ("MPC-CG", "Termini del Glossario marcati alla prima occorrenza nel documento", "≥ 90%", "100%"),
   ),
 )
 
@@ -405,8 +407,8 @@ Il codice viene verificato tramite revisione delle Pull Request, analisi statica
   colonne: (auto, 1.2fr, 1.4fr, 1fr),
   intestazioni: ("Attività", "Oggetto", "Tecnica e strumenti", "Quando"),
   righe: (
-    ("Revisione delle Pull Request", "Documenti e codice", "Ispezione da parte di un componente diverso dall'autore, tramite GitHub", "Prima di ogni integrazione in `develop`"),
-    ("Controllo di compilazione", "Documenti Typst", "`typst compile` e script `build_documents.py`, con i test in `test/test_build_documents.py`", "Prima di aprire una Pull Request e a ogni build"),
+    ("Revisione delle Pull Request", "Documenti e codice", "Ispezione da parte di un componente diverso dall'autore, tramite GitHub", "Prima di ogni integrazione in develop"),
+    ("Controllo di compilazione", "Documenti Typst", "Compilazione dei sorgenti con typst compile e script di build dei documenti; test automatici della pipeline", "Prima di aprire una Pull Request e a ogni build"),
     ("Controllo formale dei testi", "Documenti", "Calcolo dell'indice di Gulpease, controllo ortografico, controllo dei termini del Glossario", "A ogni revisione di documento"),
     ("Verifica di coerenza", "Documenti", "Confronto con Analisi dei Requisiti, Piano di Progetto, Norme di Progetto e Glossario", "A ogni revisione di documento"),
     ("Tracciamento requisiti-test", "Requisiti e test", "Tabella di tracciamento tra requisiti, componenti e test", "Dopo la stesura dei requisiti e a ogni loro modifica"),
@@ -436,7 +438,7 @@ Le anomalie rilevate durante la verifica vengono gestite come descritto nelle No
 
 = Approcci alla qualifica
 
-La qualifica è l'insieme di evidenze con cui il gruppo dimostra, a ciascuna milestone, che prodotti e processi raggiungono gli obiettivi dichiarati.
+La qualifica è l'insieme di evidenze con cui il gruppo dimostra, a ciascuna @milestone, che prodotti e processi raggiungono gli obiettivi dichiarati.
 
 #pq-qualifica()
 
@@ -491,7 +493,7 @@ Al termine di ogni sprint il gruppo svolge una retrospettiva per individuare ci�
     ("AM-01", "Definire con il proponente le soglie di prestazione (MPD-TLD, MPD-TRA)", "Responsabile", "Da definire", "Da avviare"),
     ("AM-02", "Scegliere gli strumenti di analisi statica, test e copertura insieme alle tecnologie del Proof of Concept e aggiornare le Norme di Progetto", "Verificatore, Amministratore", "Da definire", "Da avviare"),
     ("AM-03", "Definire il set di domande di riferimento per la valutazione dell'assistente AI", "Analista, Verificatore", "Da definire", "Da avviare"),
-    ("AM-04", "Definire la modalità di marcatura automatica dei termini del Glossario, necessaria per MPC-CG", "Amministratore", "Da definire", "Da avviare"),
+    ("AM-04", "Completare il Glossario con i termini usati nei documenti e non ancora definiti (es. guardrail, star schema, raw data store), necessari per MPC-CG", "Amministratore", "Da definire", "Da avviare"),
   ),
 )
 
