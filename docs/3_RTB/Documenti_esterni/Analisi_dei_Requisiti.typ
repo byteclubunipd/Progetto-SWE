@@ -15,7 +15,7 @@
   mostraRegistro: true,
   stato: "Da Approvare",
   redazione: BG,
-  verifica: "",
+  verifica: LS,
   approvazione: "",
   proprietario: gruppo,
   uso: "Esterno",
