@@ -11,15 +11,15 @@
   titolo: "Verbale riunione",
   data: "2026-11-27",
   versione: false,
-  firma: true,
+  firma: false,
   daFirmare: true,
   mostraRegistro: false,
   // INFORMAZIONI SUL DOCUMENTO
   autori: (MMO,),
   redattore: MMO,
-  verificatore: "DA COMPLETARE",
+  verificatore: "Elico Huang",
   uso: "Esterno",
-  stato: "Da verificare",
+  stato: "Approvato",
 
   // DETTAGLI DELLA RIUNIONE
   tipoRiunione: "Riunione esterna",
@@ -27,7 +27,7 @@
   oraInizio: "15:30", // VERIFICARE: la trascrizione inizia con "Buongiorno" e finisce con "buona giornata", controllare l'orario
   oraFine: "16:00",
   responsabile: RP,
-  scriba: "DA COMPLETARE",
+  scriba: "Margherita Monaco",
   partecipanti: (
     "Gianluca Carlesso (Ergon S.r.l.)",
     BG + " (Analista)",
@@ -55,7 +55,7 @@
       id: none,
       titolo: "Proposta di data per l'incontro in presenza",
       descrizione: [
-        Il gruppo ha proposto il 2026-12-18 come giornata per l'incontro in presenza presso la sede dell'azienda. La proponente ha indicato che dovrà prima confrontarsi con la sua collega e che confermerà la data in un secondo momento. // VERIFICARE: la trascrizione è poco chiara su chi debba essere consultato
+        Il gruppo ha proposto il 2026-12-18 come giornata per l'incontro in presenza presso la sede dell'azienda. La proponente ha indicato che dovrà prima confrontarsi con la sua collega e che confermerà la data in un secondo momento. 
 
         Essendo il 2026-12-18 un venerdì, l'incontro di SAL di quel giorno potrebbe svolgersi in presenza, al posto della consueta chiamata.
       ],
@@ -102,10 +102,10 @@
       titolo: "Stato dello sprint e prossimi passi",
       descrizione: [
         - *Sprint 1:* è stato concluso, salvo alcune issue residue, principalmente di verifica dei documenti, che il gruppo prevede di completare entro la fine della settimana.
-        - *Documentazione:* durante lo sprint sono stati redatti, tra gli altri, il Piano di Progetto, le Norme di Progetto e il Piano di Qualifica.
+        - *Documentazione:* durante lo sprint sono state completate le stesure iniziali di: "Piano di Progetto", "Norme di Progetto", "Piano di Qualifica", "Analisi dei Requisiti" e "Glossario".
         - *Organizzazione del gruppo:* lo sprint è stato dedicato soprattutto alla gestione interna e alla verifica del rispetto del way of working. Il gruppo ha riscontrato difficoltà iniziali nel definire le necessità, i compiti e la suddivisione del lavoro; ora il way of working è definito e verrà applicato con maggiore attenzione.
         - *Sprint 2 e 3:* sono raccolti in un'unica milestone e riguardano la comprensione dell'Analisi dei Requisiti, l'individuazione di ciò che il PoC dovrà presentare e l'avvio della sua realizzazione. Le parti dell'analisi necessarie per il PoC verranno definite al prossimo incontro.
-        - *Sito web della documentazione:* il gruppo lo ha mostrato alla proponente; contiene i documenti approvati e i collegamenti al repository.
+        - *Sito web della documentazione:* il sito web dove vengono conservati i documenti approvati è stato condiviso con la proponente, in modo che in futuro possa consultare rapidamente lo stato dei lavori.
       ],
       decisione: none,
     ),
@@ -144,23 +144,16 @@
   azioni: (
     (
       [A35],
-      [Confermare la disponibilità della proponente per l'incontro in presenza del 2026-12-18.],
-      "Gianluca Carlesso",
-      "DA COMPLETARE",
-      "-----",
-    ),
-    (
-      [A36],
       [Inviare un messaggio o un'email alla proponente per confermare giorno e orario del prossimo incontro di SAL.],
-      RP,
-      "DA COMPLETARE",
+      BG,
+      "2026-12-10",
       "D16",
     ),
     (
-      [A37],
+      [A36],
       [Inviare il verbale alla proponente per l'approvazione e la firma.],
       BG,
-      "DA COMPLETARE",
+      "2026-12-03",
       "-----",
     ),
   ),
