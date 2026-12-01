@@ -18,7 +18,7 @@
   redattore: MMO,
   verificatore: EH,
   uso: "Esterno",
-  stato: "Da verificare",
+  stato: "Approvato",
 
   
 
