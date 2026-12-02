@@ -37,6 +37,8 @@
   (0, 2, 0, 0, 0, 1),
 )
 #let ore-preventivate-sprint-1 = ore-per-ruolo-da-componenti(ore-preventivate-componenti-sprint-1)
+
+
 #let ore-preventivate-componenti-sprint-2 = (
   (0, 0, 0, 0, 0, 0),
   (0, 0, 0, 0, 0, 0),
@@ -46,6 +48,8 @@
   (0, 0, 0, 0, 0, 0),
 )
 #let ore-preventivate-sprint-2 = ore-per-ruolo-da-componenti(ore-preventivate-componenti-sprint-2)
+
+
 #let ore-preventivate-componenti-sprint-3 = (
   (0, 0, 0, 0, 0, 0),
   (0, 0, 0, 0, 0, 0),
@@ -55,6 +59,8 @@
   (0, 0, 0, 0, 0, 0),
 )
 #let ore-preventivate-sprint-3 = ore-per-ruolo-da-componenti(ore-preventivate-componenti-sprint-3)
+
+
 #let ore-preventivate-componenti-sprint-4 = (
   (0, 0, 0, 0, 0, 0),
   (0, 0, 0, 0, 0, 0),
@@ -64,6 +70,8 @@
   (0, 0, 0, 0, 0, 0),
 )
 #let ore-preventivate-sprint-4 = ore-per-ruolo-da-componenti(ore-preventivate-componenti-sprint-4)
+
+
 #let ore-preventivate-componenti-sprint-5 = (
   (0, 0, 0, 0, 0, 0),
   (0, 0, 0, 0, 0, 0),
@@ -77,7 +85,7 @@
 #show: documento.with(
   titolo: "Piano di progetto",
   mostraRegistro: true,
-  versione: "0.2.4",
+  versione: "0.2.5",
   stato: "Da redigere",
   redazione: (RP),
   verifica: (EH, MMI),
@@ -88,6 +96,7 @@
     "Ergon Informatica S.r.l.",
   ),
   registroModifiche: (
+    ("0.2.5", "2026-12-02", "Ristandardizzazione nomenclatura tabelle e immagini con numero dello sprint all'inizio", EH, RP),
     ("0.2.4", "2026-11-27", "Aggiornamento informazioni Sprint 1", RP, MMI),
     ("0.2.3", "2026-11-25", "Aggiornamento template e aggiunta termini presenti nel Glossario", RP, EH),
     ("0.2.2", "2026-11-20", "Prima stesura sezione 5 e sprint 1", RP, EH),
@@ -469,7 +478,7 @@ Le attività da svolgere, definite nei verbali interni ed esterni, sono:
 #pagebreak()
 
 ==== Preventivo ore
-#mostra-tabella-preventivo-ruoli(ore-preventivate-componenti-sprint-1)
+#mostra-tabella-preventivo-ruoli(sprint-1, ore-preventivate-componenti-sprint-1)
 #mostra-preventivo-ruoli(sprint-1, ore-preventivate: ore-preventivate-sprint-1)
 Le ore produttive rappresentano circa il 30% dell'impegno complessivo; il restante 70% è stato dedicato alla creazione dei template e allo studio delle tecnologie, con meno tempo riservato alla stesura dei documenti. Il preventivo iniziale di Lorenca Shiroka è stato contenuto in considerazione dei suoi impegni sportivi.
 #pagebreak()
@@ -523,7 +532,7 @@ Registrare cosa ha funzionato, cosa non ha funzionato e le @azione:pl concrete c
 #mostra-gantt(sprint-2)
 
 ==== Preventivo ore
-#mostra-tabella-preventivo-ruoli(ore-preventivate-componenti-sprint-2)
+#mostra-tabella-preventivo-ruoli(sprint-2, ore-preventivate-componenti-sprint-2)
 #mostra-preventivo-ruoli(sprint-2, ore-preventivate: ore-preventivate-sprint-2)
 
 #pagebreak()
@@ -566,7 +575,7 @@ Registrare risultati, problemi e @azione:pl per lo @sprint successivo.
 #mostra-gantt(sprint-3)
 
 ==== Preventivo ore
-#mostra-tabella-preventivo-ruoli(ore-preventivate-componenti-sprint-3)
+#mostra-tabella-preventivo-ruoli(sprint-3, ore-preventivate-componenti-sprint-3)
 #mostra-preventivo-ruoli(sprint-3, ore-preventivate: ore-preventivate-sprint-3)
 
 #pagebreak()
@@ -609,7 +618,7 @@ Registrare risultati, problemi e @azione:pl per lo @sprint successivo.
 #mostra-gantt(sprint-4)
 
 ==== Preventivo ore
-#mostra-tabella-preventivo-ruoli(ore-preventivate-componenti-sprint-4)
+#mostra-tabella-preventivo-ruoli(sprint-4, ore-preventivate-componenti-sprint-4)
 #mostra-preventivo-ruoli(sprint-4, ore-preventivate: ore-preventivate-sprint-4)
 
 #pagebreak()
@@ -652,7 +661,7 @@ Registrare risultati, problemi e @azione:pl per lo @sprint successivo.
 #mostra-gantt(sprint-5)
 
 ==== Preventivo ore
-#mostra-tabella-preventivo-ruoli(ore-preventivate-componenti-sprint-5)
+#mostra-tabella-preventivo-ruoli(sprint-5, ore-preventivate-componenti-sprint-5)
 #mostra-preventivo-ruoli(sprint-5, ore-preventivate: ore-preventivate-sprint-5)
 
 #pagebreak()

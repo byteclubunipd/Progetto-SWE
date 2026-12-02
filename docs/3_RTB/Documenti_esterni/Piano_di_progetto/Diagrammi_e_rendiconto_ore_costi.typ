@@ -422,23 +422,23 @@
   ore-preventivate,
   abbreviazioni-ruolo,
   rgb("#0F9D8A"),
-  [Preventivo ore per ruolo dello @sprint:cap #dati.numero],
+  [@sprint:cap #dati.numero - Preventivo ore necessarie per ruolo],
 )
 
 #let mostra-consuntivo-ruoli(dati) = grafico-colonne(
   ore-per-ruolo(records-sprint-calcolati(dati)),
   abbreviazioni-ruolo,
   rgb("#8651FF"),
-  [Consuntivo ore per ruolo dello @sprint:cap #dati.numero],
+  [@sprint:cap #dati.numero - Consuntivo ore consumate per ruolo],
 )
 
-#let mostra-tabella-preventivo-ruoli(ore-per-componente) = {
+#let mostra-tabella-preventivo-ruoli(dati, ore-per-componente) = {
   let allocazioni = valida-ore-per-componente(ore-per-componente)
   let righe = componenti-report.enumerate().map(((indice, componente)) =>
     (componente,) + allocazioni.at(indice).map(cella-ore)
   )
   tabella-report(
-    "Preventivo della suddivisione oraria per ruolo",
+    [@sprint:cap #dati.numero - Preventivo delle ore necessarie per ruolo a testa],
     (1.5fr, 0.8fr, 0.8fr, 0.8fr, 0.8fr, 0.9fr, 0.8fr),
     ("Componente",) + abbreviazioni-ruolo,
     righe,
@@ -454,7 +454,7 @@
     (componente,) + valori
   })
   tabella-report(
-    "Consuntivo della suddivisione oraria per ruolo",
+    [@sprint:cap #dati.numero - Consuntivo della suddivisione oraria per ruolo],
     (1.5fr, 0.8fr, 0.8fr, 0.8fr, 0.8fr, 0.9fr, 0.8fr),
     ("Componente",) + abbreviazioni-ruolo,
     righe,
@@ -465,7 +465,7 @@
   let fine-reale = fine-reale-sprint(dati)
   let ritardo = if fine-reale == none { "—" } else { numero-testo(calc.max(0, int((fine-reale - dati.data-fine).days()))) }
   tabella-report(
-    [@sprint:cap #dati.numero: periodo e avanzamento],
+    [@sprint:cap #dati.numero - periodo e avanzamento],
     (1.5fr, 1fr, 1fr, 1fr),
     ("Inizio", "Fine prevista", "Fine reale", "Giorni di ritardo"),
     ((data-testo(dati.data-inizio), data-testo(dati.data-fine), data-testo(fine-reale), ritardo),),
@@ -493,7 +493,7 @@
     (componente,) + valori
   })
   tabella-report(
-    [@sprint:cap #dati.numero: Aggiornamento delle risorse rimanenti (ore)],
+    [@sprint:cap #dati.numero - Aggiornamento delle ore rimanenti per ruolo a testa per @rtb],
     (1.5fr, 0.8fr, 0.8fr, 0.8fr, 0.8fr, 0.9fr, 0.8fr),
     ("Componente",) + abbreviazioni-ruolo,
     righe,
@@ -537,7 +537,7 @@
     text(fill: colori-risorse)[(-#numero-testo(costo-sprint.sum()))]
   }
   tabella-report(
-    [@sprint:cap #dati.numero: Aggiornamento delle risorse rimanenti],
+    [@sprint:cap #dati.numero - Aggiornamento delle risorse rimanenti per @rtb],
     (1.2fr, 0.7fr, 0.65fr, 1fr, 0.95fr, 1.15fr, 1.2fr),
     ("Ruolo", "Costo orario (€/h)", "Ore (h)", [Costo @sprint:cap preventivo (€)], [Costo @sprint:cap consuntivo (€)], "Ore rimanenti (h)", "Budget rimanente (€)"),
     righe-costo + ((
@@ -575,7 +575,7 @@
     numero-testo(budget-rtb-ruolo.at(indice) * costi-ruolo.at(indice) - costi.at(indice)),
   ))
   tabella-report(
-    [Riepilogo @rtb: consuntivo e budget massimo],
+    [Riepilogo @rtb - consuntivo e budget massimo],
     (1.3fr, 0.8fr, 1fr, 1fr, 1fr),
     ("Ruolo", "Ore consuntive (h)", "Costo consuntivo (€)", [Budget @rtb (€)], "Saldo (€)"),
     righe-riepilogo + ((
@@ -740,7 +740,7 @@
         )
       ]
     ],
-    caption: [Diagramma di Burndown dello @sprint:cap #dati.numero],
+    caption: [@sprint:cap #dati.numero - Diagramma di Burndown],
   )
 }
 
@@ -1084,7 +1084,7 @@
     figure(
       kind: image,
       pagina-gantt(dati, prima-pagina),
-      caption: [Diagramma di Gantt dello @sprint:cap #dati.numero],
+      caption: [@sprint:cap #dati.numero - Diagramma di Gantt],
     )
   } else {
     // Il salto è al livello del documento, fuori dalla figura/contenitore.
@@ -1096,7 +1096,7 @@
       #figure(
         kind: image,
         pagina-gantt(dati, seconda-pagina),
-        caption: [Diagramma di Gantt dello @sprint:cap #dati.numero],
+        caption: [@sprint:cap #dati.numero - Diagramma di Gantt],
       )
     ]
   }
