@@ -8,7 +8,7 @@
   autori: (LS,),
   mostraRegistro: false,
   redattore: LS,
-  verificatore: RP,
+  verificatore: MMI,
   uso: "Interno",
   stato: "Da verificare",
 
