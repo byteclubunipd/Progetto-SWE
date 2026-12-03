@@ -1,0 +1,516 @@
+#import "/docs/5_Templates/documento.typ": *
+#import "/docs/3_RTB/Documenti_interni/Glossario.typ": termini
+
+// Norme di Progetto
+// Nomenclatura: Norme_di_Progetto vx.y.z.typ
+
+#show: documento.with(
+  titolo: "Norme di Progetto",
+  mostraRegistro: true,
+  versione: "0.4.0",
+  stato: "In redazione",
+  redazione: EH,
+  verifica: LS,
+  approvazione: RP,
+  uso: "Interno",
+  destinatari: "Tutti i componenti del gruppo ByteClub",
+  proprietario: "ByteClub",
+  registroModifiche: (
+    ("0.4.0", "2026-11-28", "Riorganizzazione del documento e correzione degli errori evidenziati.", EH, LS),
+    ("0.3.1", "2026-11-27", "Evidenziazione dei termini da Glossario.", EH, LS),
+    ("0.3.0", "2026-11-20", "Aggiornamento delle norme per project board, issue, conteggio ore, gestione delle chiavi API e utilizzo del Glossario.", EH, LS),
+    ("0.2.0", "2026-11-16", "Integrazione delle norme relative a gitflow, gestione della documentazione, typst, build, testing e nomenclatura dei commit.", EH, LS),
+    ("0.1.0", "2026-11-13", "Prima stesura del documento.", EH, LS),
+  ),
+  indice: true,
+  glossario: termini,
+  tabelle: true,
+)
+
+= Introduzione
+
+== Scopo del documento
+
+Il presente documento definisce le norme, le procedure e gli strumenti adottati dal gruppo ByteClub per organizzare e gestire le attività relative allo @sviluppo del progetto SmartDashboard.
+
+Le norme hanno lo scopo di stabilire un metodo di lavoro condiviso, favorire la collaborazione tra i componenti e garantire uniformità nello svolgimento delle attività e nella produzione dei prodotti di progetto. Il documento costituisce un riferimento operativo per tutti i membri del gruppo e può essere aggiornato durante il ciclo di vita del progetto in seguito a nuove esigenze o a miglioramenti concordati.
+
+== Scopo del prodotto
+
+Il progetto SmartDashboard, proposto da Ergon Informatica S.r.l., consiste nella realizzazione di una piattaforma di Business Intelligence (BI) end-to-end, self-service e potenziata dall'@intelligenza-artificiale, destinata a supportare l'analisi dei dati aziendali e i processi decisionali.
+
+La piattaforma deve coprire l'intero percorso del dato: dal recupero delle informazioni dal gestionale aziendale (ERP), alla loro conservazione e trasformazione, fino alla consultazione e all'esplorazione mediante @dashboard interattive. L'architettura di riferimento descritta nel @capitolato prevede tre livelli principali:
+
+- *Raw Data Store:* raccoglie una copia fedele e storicizzata dei dati grezzi provenienti dal gestionale;
+- *Data Warehouse:* ospita i dati puliti, trasformati e organizzati secondo un modello dimensionale ottimizzato per l'analisi;
+- *Web App:* comprende @backend e @frontend e mette a disposizione degli utenti le @funzionalita di consultazione e costruzione delle @dashboard.
+
+La web application deve consentire agli utenti autenticati di creare e personalizzare autonomamente le proprie @dashboard tramite un'interfaccia @drag-and-drop, disponendo e ridimensionando @widget su una griglia. La libreria di visualizzazioni prevista comprende grafici, indicatori @kpi, @gauge, tabelle, tabelle pivot e mappe geografiche. Sono inoltre previste @funzionalita di filtraggio interattivo, personalizzazione dell'interfaccia, persistenza delle configurazioni ed esportazione dei contenuti in formati quali PDF ed @excel:cap.
+
+Un elemento distintivo del prodotto è il layer di @intelligenza-artificiale, basato su un modello linguistico (@llm), che opera nel contesto dei dati e delle @dashboard disponibili sulla piattaforma. Le capacità individuate dal @capitolato comprendono la generazione di visualizzazioni a partire da richieste in linguaggio naturale, la produzione di insight automatici, l'assistenza alla @progettazione delle @dashboard e, come estensione, la spiegazione su richiesta di indicatori e grafici.
+
+Le presenti @norme-di-progetto:cap definiscono le procedure, le convenzioni e gli strumenti adottati dal gruppo ByteClub per organizzare e gestire le attività necessarie alla realizzazione di SmartDashboard. La descrizione dettagliata dei requisiti e delle scelte progettuali è demandata ai documenti specifici di progetto.
+== Glossario
+
+La terminologia tecnica e organizzativa utilizzata nel documento è definita nel @glossario:cap di progetto. I termini presenti nel @glossario:cap sono evidenziati nella documentazione e collegati alla relativa definizione.
+
+Chi redige o modifica un documento deve verificare che i termini utilizzati siano coerenti con quelli già definiti. I nuovi termini rilevanti devono essere segnalati per l'inserimento nel @glossario:cap.
+
+== Riferimenti
+
+=== Normativi
+
+I riferimenti normativi comprendono le norme, gli standard e i vincoli contrattuali applicabili al progetto. L'elenco puntuale deve essere mantenuto coerente con i riferimenti indicati negli altri documenti di progetto e con le indicazioni del @proponente.
+
+=== Informativi
+
+Il @capitolato *C7-SD – SmartDashboard: piattaforma di Business Intelligence self-service potenziata da AI*, fornito da Ergon Informatica S.r.l., costituisce il riferimento principale per gli obiettivi, i requisiti e l'architettura di riferimento del prodotto.
+
+Sono riferimenti informativi i documenti e le risorse utilizzati per comprendere il dominio, le tecnologie e le modalità di realizzazione del prodotto. Rientrano in questa categoria i materiali forniti dal @proponente, la documentazione ufficiale degli strumenti adottati e gli altri documenti interni del gruppo.
+
+= Processi Primari
+
+== Fornitura
+
+Il gruppo ByteClub svolge le attività di fornitura in coordinamento con il @proponente Ergon Informatica S.r.l.
+
+Il responsabile costituisce il principale riferimento per i rapporti con il @proponente e coordina la preparazione degli incontri, la raccolta delle informazioni e la comunicazione delle decisioni. Prima di ogni incontro devono essere individuati gli argomenti da discutere e, quando necessario, predisposte domande e richieste di chiarimento.
+
+Le decisioni e le informazioni rilevanti emerse dagli incontri devono essere riportate nei verbali e nei documenti pertinenti. Le attività conseguenti devono essere assegnate ai componenti responsabili e, quando possibile, registrate come @issue con una scadenza.
+
+Il gruppo deve mantenere allineati gli obiettivi di progetto, i vincoli concordati con il @proponente e la @pianificazione delle attività.
+
+== Sviluppo
+
+Il @processo di @sviluppo comprende le attività necessarie alla realizzazione del prodotto, dalla comprensione dei requisiti fino alla verifica del prodotto integrato.
+
+Le attività devono essere pianificate e assegnate in modo da rendere identificabili l'obiettivo, il responsabile, il risultato atteso e le eventuali dipendenze. La project board @github costituisce il riferimento operativo per il monitoraggio delle attività.
+
+=== Analisi-dei-requisiti
+
+L'@analisi-dei-requisiti ha lo scopo di individuare e descrivere le esigenze e i vincoli del prodotto.
+
+I requisiti devono essere formulati in modo chiaro, non ambiguo e verificabile. Quando necessario, il gruppo deve richiedere chiarimenti al @proponente prima di procedere con la @progettazione o l'implementazione.
+
+Le informazioni raccolte devono essere documentate nell'@analisi-dei-requisiti. Ogni requisito deve poter essere identificato e collegato, per quanto possibile, alle attività di @progettazione, @sviluppo e verifica che ne derivano.
+
+Eventuali modifiche ai requisiti devono essere comunicate al gruppo, valutate e tracciate secondo il @processo di gestione dei cambiamenti.
+
+=== Progettazione
+
+La @progettazione definisce le soluzioni architetturali e tecniche con cui soddisfare i requisiti individuati.
+
+Le scelte progettuali devono essere documentate in modo comprensibile e coerente con i requisiti, tenendo conto dei vincoli tecnologici, delle dipendenze e delle caratteristiche del prodotto.
+
+Le decisioni che incidono significativamente sull'architettura o sulle tecnologie adottate devono essere condivise con il gruppo e, quando opportuno, sottoposte al confronto con il @proponente.
+
+=== Codifica
+
+La codifica consiste nella realizzazione delle @funzionalita previste mediante il codice sorgente.
+
+I componenti devono attenersi agli standard di progetto descritti nella sezione dedicata, utilizzare il @repository condiviso e sviluppare le modifiche su branch dedicati, evitando di apportare modifiche direttamente ai branch principali.
+
+Il codice deve essere organizzato in modo leggibile e mantenibile. Le modifiche devono essere circoscritte e coerenti con l'attività assegnata. Quando disponibili, devono essere aggiunti o aggiornati @test automatici relativi alle @funzionalita realizzate.
+
+Le credenziali e le informazioni riservate non devono essere inserite nel codice sorgente o nel @repository.
+
+=== Integrazione
+
+L'integrazione consiste nell'unione delle modifiche realizzate dai diversi componenti e nella verifica della loro compatibilità.
+
+Le modifiche sviluppate su branch dedicati vengono proposte mediante @pull-request:cap. Ogni @pull-request:cap deve avere un titolo descrittivo, spiegare lo scopo delle modifiche e indicare le @issue eventualmente collegate.
+
+Prima dell'integrazione devono essere controllati la coerenza delle modifiche, il corretto funzionamento dei prodotti interessati e l'eventuale presenza di regressioni. L'integrazione in `develop` avviene dopo la revisione e l'approvazione; l'integrazione in `main` avviene quando la versione è considerata stabile e pronta per il rilascio.
+
+In caso di conflitto, il componente coinvolto deve analizzare le modifiche in contrasto e risolverle preservando il lavoro valido degli altri componenti. Se necessario, deve confrontarsi con gli autori delle modifiche interessate. Non devono essere eliminate o sovrascritte modifiche altrui senza averne verificato il contenuto e l'impatto.
+
+=== Testing
+
+Il testing ha lo scopo di individuare malfunzionamenti e verificare che il comportamento del prodotto sia coerente con quanto previsto.
+
+I @test devono essere definiti in relazione ai requisiti e alle @funzionalita implementate. Quando disponibili, devono essere automatizzati e mantenuti aggiornati insieme al codice.
+
+Per la pipeline di generazione della documentazione sono presenti @test automatici nel file `test/test_build_documents.py`. I @test controllano la compilazione, il catalogo HTML, i collegamenti e la gestione degli errori senza richiedere la compilazione effettiva dei documenti @typst.
+
+I @test della pipeline possono essere eseguiti dalla cartella principale del @repository mediante:
+
+```bash
+python -m unittest discover -s test -p "test_build_documents.py" -v
+```
+
+Prima di aprire una @pull-request:cap è consigliato eseguire i @test automatici e, successivamente, la build completa, così da verificare sia il comportamento della pipeline sia la generazione degli artefatti.
+
+= Processi di Supporto
+
+== Documentazione
+
+La documentazione accompagna tutte le fasi del progetto e deve descrivere in modo coerente le decisioni, le attività e i prodotti realizzati.
+
+=== Template e convenzioni
+
+I documenti devono essere redatti utilizzando i template condivisi nella cartella `docs/5_Templates`. I template costituiscono il riferimento comune per struttura e formattazione e non devono essere modificati nella loro struttura generale senza un accordo del gruppo.
+
+La redazione deve rispettare la terminologia del @glossario:cap, mantenere coerenza con gli altri documenti e riportare informazioni corrette, complete e aggiornate.
+
+=== Struttura dei documenti
+
+La documentazione è organizzata all'interno della cartella `docs`, secondo la seguente suddivisione:
+
+- `docs/1_Diario_di_bordo/`: diari di bordo;
+- `docs/2_Candidatura/`: documenti relativi alla candidatura;
+- `docs/3_RTB/`: documenti della fase @rtb:cap;
+- `docs/4_PB/`: documenti della fase @pb:cap;
+- `docs/5_Templates/`: sorgenti @typst riutilizzabili e relativi asset;
+- `docs/6_Output/`: PDF generati, organizzati con una struttura analoga a quella dei sorgenti.
+
+All'interno delle cartelle dedicate ai verbali, i documenti devono essere distinti in `interni/` ed `esterni/`. I file `.gitkeep` possono essere utilizzati per mantenere nel @repository le cartelle altrimenti vuote.
+
+=== Nomenclatura dei documenti
+
+Per verbali e diari di bordo si utilizza il formato:
+
+`[VE/VI/DDB]_YYYY-MM-DD`
+
+dove `VE` identifica un verbale esterno, `VI` un verbale interno e `DDB` un diario di bordo. La data deve essere espressa nel formato anno-mese-giorno.
+
+Per i documenti tecnici si utilizza il formato:
+
+`Nome_documento vx.y.z`
+
+La versione è composta da tre numeri: `x` identifica le modifiche sostanziali al contenuto, `y` le modifiche alla struttura e `z` le modifiche allo stile.
+
+=== Ciclo di vita documentale
+
+Ogni documento attraversa le fasi di redazione, verifica e approvazione.
+
+Il @redattore è responsabile della stesura e dell'aggiornamento del documento. Prima di considerare conclusa la redazione, deve controllare la completezza e la coerenza dei contenuti, il rispetto del template e l'utilizzo corretto della terminologia.
+
+La verifica deve essere svolta da un componente diverso dal @redattore. Deve comprendere almeno:
+
+- correttezza e completezza delle informazioni;
+- coerenza con gli altri documenti;
+- rispetto delle convenzioni redazionali;
+- correttezza della compilazione @typst, quando applicabile.
+
+I documenti devono essere aggiornati quando cambiano le decisioni progettuali o le informazioni in essi contenute. Le modifiche devono essere tracciabili attraverso la cronologia del @repository e, quando previsto, attraverso il registro delle modifiche del documento.
+
+Per ogni riunione rilevante deve essere redatto un verbale utilizzando il template condiviso. Il verbale deve riportare almeno data e tipologia della riunione, luogo o piattaforma, orario, partecipanti e assenti, ordine del giorno, argomenti discussi, decisioni e azioni da svolgere. Le azioni devono essere assegnate ai componenti responsabili e, quando possibile, associate a una scadenza.
+
+=== Strumenti di documentazione
+
+La documentazione viene redatta utilizzando @typst. I template `base.typ`, `documento.typ`, `verbale.typ` e `diario_di_bordo.typ` forniscono rispettivamente impostazioni condivise e strutture per le principali tipologie documentali. I file `*_vuoto.typ` costituiscono versioni minimali da copiare per creare nuovi documenti.
+
+@typst deve essere installato nell'ambiente di lavoro del componente che redige o verifica la documentazione. L'installazione può essere effettuata mediante il gestore di pacchetti disponibile nel sistema operativo:
+
+- Windows: `winget install --id @typst.@typst`;
+- macOS: `brew install @typst`;
+- Linux: `sudo apt install @typst`, se disponibile nella distribuzione, oppure `cargo install @typst-cli`.
+
+L'installazione può essere verificata eseguendo `@typst --version`. I comandi devono essere eseguiti dalla cartella principale del @repository. Per compilare un sorgente in PDF si utilizza:
+
+```bash
+typst compile --root . percorso/sorgente.typ percorso/destinazione.pdf
+```
+
+Per mantenere la compilazione aggiornata durante la modifica del sorgente si può utilizzare:
+
+```bash
+typst watch --root . percorso/sorgente.typ percorso/destinazione.pdf
+```
+
+Gli asset utilizzati dai template devono essere conservati nella cartella `docs/5_Templates/assets/`.
+
+Il gruppo utilizza inoltre script Python e workflow automatizzati per supportare la compilazione e la pubblicazione. Lo script `.@github/scripts/build_documents.py` individua i sorgenti @typst, li compila in PDF, aggiorna il catalogo del sito e prepara i contenuti pubblicabili nella cartella `website/build/`.
+
+La build completa viene avviata dalla cartella principale del @repository mediante:
+
+```bash
+python .@github/scripts/build_documents.py
+```
+
+Il comando richiede che @typst sia installato e aggiorna i PDF in `docs/6_Output/` e il sito generato in `website/build/`. La documentazione destinata alla consultazione viene pubblicata attraverso @github Pages.
+
+== Gestione della Configurazione
+
+=== Versionamento
+
+Il @repository @github del gruppo costituisce il riferimento centrale per la conservazione e la gestione dei prodotti di progetto. Tutti i componenti devono utilizzare il @repository condiviso e mantenere sincronizzata la propria copia locale con quella remota.
+
+Prima di iniziare una nuova attività è opportuno aggiornare il @repository locale, così da ridurre il rischio di conflitti e lavorare su una versione recente dei prodotti.
+
+Le modifiche ai documenti e agli altri artefatti devono essere tracciabili attraverso la cronologia @git. Quando previsto, i documenti devono riportare le informazioni relative alla versione e alle modifiche effettuate, secondo quanto definito dai rispettivi template.
+
+=== Nomenclatura branch
+
+Il gruppo adotta una strategia di branching ispirata a @gitflow. I branch principali sono:
+
+- `main`: contiene le versioni stabili dei prodotti, considerate pronte per il rilascio;
+- `develop`: contiene le modifiche integrate e costituisce il riferimento per lo @sviluppo.
+
+Le attività che richiedono modifiche devono essere svolte su branch dedicati, creati a partire da `develop`. I branch dedicati devono avere una denominazione descrittiva e utilizzare un prefisso coerente con la tipologia dell'attività.
+
+Esempi:
+
+- `feature/gestione-utenti`;
+- `docs/analisi-requisiti`;
+- `fix/correzione-workflow`.
+
+Per i verbali e i diari di bordo si applica la convenzione `[VE/VI/DDB]_YYYY-MM-DD`. Per i documenti tecnici si applica la convenzione `Nome_documento vx.y.z`, descritta nella sezione relativa alla struttura documentale.
+
+=== Repository e struttura
+
+Il @repository @github del gruppo contiene il codice sorgente, la documentazione, i template, gli script e i workflow necessari allo svolgimento del progetto.
+
+La struttura deve mantenere separati i sorgenti @typst dai PDF generati, collocando questi ultimi in `docs/6_Output/`. I componenti devono evitare di introdurre duplicazioni non necessarie e rispettare l'organizzazione delle cartelle condivisa dal gruppo.
+
+== Gestione della Qualità
+
+=== Obiettivi di qualità
+
+Il gruppo si impegna a mantenere i prodotti di progetto corretti, coerenti, comprensibili e manutenibili.
+
+La qualità deve essere considerata durante tutte le fasi del ciclo di vita: analisi, @progettazione, codifica, integrazione, testing e documentazione. Le attività devono essere svolte nel rispetto dei requisiti, delle convenzioni condivise e delle decisioni approvate dal gruppo.
+
+=== Metriche
+
+Il monitoraggio della qualità e dell'avanzamento può utilizzare dati quali:
+
+- numero e stato delle @issue;
+- completamento delle @milestone;
+- rispetto delle scadenze;
+- ore effettivamente impiegate rispetto a quelle preventivate;
+- esito dei @test e delle verifiche;
+- numero e tipologia delle anomalie individuate.
+
+I valori devono essere interpretati in relazione alla fase progettuale e agli obiettivi definiti. Le metriche e le relative modalità di raccolta potranno essere precisate nelle successive versioni del documento e nel @piano-di-qualifica:cap.
+
+== Verifica
+
+=== Analisi statica
+
+L'analisi statica consiste nel controllo dei prodotti senza eseguirli. Può essere applicata al codice sorgente, alla documentazione e ai file di configurazione.
+
+Il controllo deve individuare, quando applicabile, errori evidenti, incongruenze, violazioni delle convenzioni e problemi che possono essere rilevati mediante ispezione o strumenti automatici.
+
+=== Analisi dinamica
+
+L'analisi dinamica consiste nel controllo del comportamento del prodotto durante l'esecuzione. Viene svolta mediante @test, verificando che le @funzionalita si comportino secondo quanto previsto dai requisiti.
+
+I @test devono essere collegati, per quanto possibile, ai requisiti e alle @funzionalita interessate. Gli esiti rilevanti e le anomalie individuate devono essere documentati e comunicati al gruppo.
+
+=== Walkthrough e inspection
+
+Il gruppo può utilizzare revisioni dei prodotti per individuare errori e verificare la conformità alle norme stabilite.
+
+Nel walkthrough il @redattore o l'autore accompagna i revisori nell'esame del prodotto, illustrandone struttura e contenuto. Nell'inspection il prodotto viene esaminato in modo più sistematico rispetto a criteri e convenzioni definiti.
+
+Le anomalie individuate devono essere comunicate al responsabile del prodotto e, quando necessario, registrate come @issue. La revisione deve verificare che le correzioni apportate risolvano i problemi senza introdurne di nuovi.
+
+== Validazione
+
+La @validazione ha lo scopo di accertare che il prodotto realizzato risponda alle esigenze del @proponente e agli obiettivi concordati.
+
+La @validazione deve essere condotta facendo riferimento ai requisiti e alle condizioni d'uso previste. Eventuali discrepanze tra il comportamento atteso e quello osservato devono essere documentate, discusse con il gruppo e, quando necessario, sottoposte al @proponente.
+
+Le modalità e i criteri dettagliati di @validazione devono essere definiti nel @piano-di-qualifica:cap e nei documenti relativi ai requisiti.
+
+= Processi Organizzativi
+
+== Gestione del Processo
+
+Per la gestione e lo @sviluppo del progetto Smart @dashboard, il gruppo ByteClub adotta una metodologia di lavoro ispirata ai principi @agile:cap, organizzando le attività in modo iterativo e incrementale.
+
+Il ciclo di lavoro è suddiviso in @sprint di durata prestabilita, all'inizio dei quali il gruppo definisce gli obiettivi del periodo, seleziona le attività prioritarie dal backlog e le assegna ai componenti sotto forma di @issue sulla project board di @github. Durante lo @sprint, l'avanzamento viene monitorato in modo continuo attraverso l'aggiornamento degli stati delle @issue e mediante incontri periodici di allineamento interno, tra cui la riunione settimanale di coordinamento.
+
+Al termine di ciascuno @sprint il gruppo verifica i risultati raggiunti rispetto a quanto pianificato, analizza le ore effettivamente impiegate e valuta eventuali criticità o scostamenti. Questo approccio consente di adattare tempestivamente la @pianificazione, raccogliere feedback continui anche dal @proponente e migliorare progressivamente sia il prodotto sia i processi interni.
+
+Il gruppo ByteClub è composto da sei membri, che collaborano alla realizzazione del progetto e condividono la responsabilità del risultato finale.
+
+Per organizzare il lavoro vengono individuati i seguenti ruoli:
+
+- *@responsabile:* coordina il gruppo, pianifica le attività, monitora le scadenze e gestisce i rapporti con il @proponente e con il docente;
+- *@amministratore:* gestisce gli strumenti e gli ambienti di lavoro condivisi, il @repository e gli aspetti organizzativi relativi all'infrastruttura;
+- *@analista:* si occupa dell'@analisi-dei-requisiti, della comprensione delle esigenze e della definizione delle @funzionalita;
+- *@progettista:* definisce le soluzioni progettuali e l'organizzazione architetturale del sistema;
+- *@programmatore:* implementa le @funzionalita e si occupa della @manutenzione del codice sorgente;
+- *@verificatore:* controlla la correttezza e la qualità dei prodotti, verificando il rispetto dei requisiti e delle norme.
+
+I ruoli possono essere assegnati e riassegnati in funzione delle esigenze delle singole fasi. L'assegnazione di un ruolo non implica che un componente possa svolgere esclusivamente le attività associate a esso.
+
+All'inizio di ogni periodo di lavoro il gruppo individua i responsabili delle principali attività, tenendo conto di competenze, preferenze, disponibilità, carico di lavoro e necessità di distribuire le responsabilità in modo equilibrato.
+
+Il responsabile coordina le attività, monitora l'avanzamento, verifica il rispetto delle scadenze, facilita la comunicazione e segnala eventuali problemi organizzativi.
+
+Le attività operative sono rappresentate mediante @issue su @github. Ogni @issue deve indicare le informazioni necessarie a identificare e monitorare l'attività. Oltre ai campi standard, la project board utilizza:
+
+- *Ruolo:* ruolo con cui viene svolta l'attività;
+- *@sprint:* periodo di lavoro al quale è associata l'attività;
+- *Data inizio:* data in cui il componente inizia effettivamente a lavorare;
+- *Data fine:* data di completamento dell'attività, comprensiva della revisione e, normalmente, della chiusura della @pull-request:cap;
+- *Priorità:* livello di urgenza, scegliendo tra Critica, Alta, Media e Bassa;
+- *Conteggio:* indica se le ore sono considerate produttive ai fini del monte ore;
+- *Ore impiegate:* tempo effettivamente dedicato, da registrare alla chiusura;
+- *@sviluppo:* @pull-request:cap che realizza e chiude l'@issue.
+
+Ogni @issue può assumere uno dei seguenti cinque stati:
+
+- *Waiting Requirements:* l'attività è in attesa della definizione o del completamento dei requisiti necessari;
+- *Todo:* l'attività è pianificata, ma non è ancora iniziata;
+- *In Progress:* l'attività è attualmente in corso;
+- *Waiting Review:* l'attività è stata completata ed è in attesa di revisione o verifica;
+- *Done:* l'attività è stata completata e le verifiche previste sono concluse.
+
+Gli stati devono essere aggiornati tempestivamente. Alla chiusura di un'@issue devono essere compilati i campi richiesti; quando l'attività e le relative verifiche sono concluse, la @issue deve essere chiusa.
+
+Il gruppo organizza il lavoro in periodi, durante i quali vengono definiti obiettivi e scadenze. Al termine di ciascun periodo vengono valutati il lavoro completato e gli eventuali scostamenti. L'avanzamento viene monitorato attraverso lo stato delle @issue, il completamento delle @milestone, l'aggiornamento dei documenti, le riunioni interne e il rispetto delle scadenze.
+
+Ogni componente deve registrare il tempo dedicato alle attività compilando il campo *Ore impiegate* delle @issue. I dati vengono esportati dalla project board che permette di monitorare le ore per ruolo e le ore rimanenti. Al termine di ogni @sprint il gruppo aggiorna il monte ore, confronta i valori effettivi con quelli preventivati e utilizza i risultati per pianificare lo @sprint successivo e aggiornare il @piano-di-progetto:cap.
+
+== Gestione dell'Infrastruttura
+
+Il gruppo utilizza strumenti condivisi per la gestione del codice, della documentazione, delle attività e della comunicazione.
+
+@github è la piattaforma principale per @repository, branch, @issue, @milestone, @pull-request:cap, project board e pubblicazione della documentazione tramite @github Pages.
+
+@discord viene utilizzato per la comunicazione e per lo svolgimento delle riunioni a distanza. Le comunicazioni relative alle attività devono essere chiare e consentire a tutti i componenti di comprendere decisioni, assegnazioni e modifiche alla @pianificazione.
+
+Le chiavi @api fornite dal @proponente per i servizi OpenAI e Anthropic sono informazioni riservate e possono essere utilizzate per le attività di @sviluppo del @poc:cap e del prodotto finale. Ogni componente deve configurare localmente le credenziali tramite un file `.env`, che non deve essere inserito nel @repository, condiviso o reso pubblico.
+
+Il @repository deve contenere un file `.env.example` con i nomi delle variabili e valori segnaposto, senza credenziali effettive. Quando le chiavi sono necessarie nei workflow automatizzati, devono essere configurate tramite @github-action secrets. Tutti i componenti devono limitare l'utilizzo delle chiavi allo stretto necessario e impedirne la divulgazione.
+
+== Miglioramento del Processo
+
+Le norme costituiscono il riferimento condiviso per l'organizzazione del lavoro del gruppo ByteClub. Il gruppo deve valutare periodicamente l'efficacia delle procedure adottate, anche sulla base delle difficoltà riscontrate, degli scostamenti di @pianificazione e delle anomalie emerse durante lo @sviluppo.
+
+Le proposte di miglioramento devono essere condivise e discusse dal gruppo. Le modifiche approvate devono essere riportate nel presente documento, sottoposte a verifica e tracciate nel registro delle modifiche.
+
+Quando viene individuato un problema operativo o tecnico, questo deve essere comunicato al gruppo e, se necessario, registrato come @issue, descrivendone comportamento, impatto e modalità di risoluzione.
+
+== Formazione
+
+I componenti devono acquisire le conoscenze necessarie per utilizzare correttamente gli strumenti e le tecnologie adottate dal gruppo.
+
+Quando un'attività richiede competenze non ancora disponibili, il gruppo deve individuare il materiale informativo o le attività di approfondimento utili. Le conoscenze acquisite che risultano rilevanti per il lavoro comune devono essere condivise con gli altri componenti e, quando opportuno, riportate nella documentazione.
+
+= Standard di Progetto
+
+== Norme di codifica
+
+=== Convenzioni sui nomi
+
+I nomi di file, variabili, funzioni, classi e altri elementi del codice devono essere descrittivi e coerenti con le convenzioni del linguaggio e del framework utilizzati.
+
+La convenzione specifica da applicare deve essere uniforme all'interno dello stesso modulo o componente. Quando il progetto adotta uno standard ufficiale per una tecnologia, tale standard costituisce il riferimento principale.
+
+=== Indentazione e formattazione
+
+Il codice deve essere formattato in modo uniforme e leggibile. L'indentazione, gli spazi e le interruzioni di riga devono seguire le convenzioni del linguaggio o gli strumenti di formattazione adottati.
+
+Le modifiche di sola formattazione devono essere mantenute, per quanto possibile, separate dalle modifiche funzionali, così da facilitare la revisione.
+
+=== Commenti e intestazioni
+
+I commenti devono chiarire le parti del codice il cui scopo o funzionamento non risulta immediatamente evidente. Devono essere mantenuti aggiornati e non devono ripetere semplicemente ciò che è già espresso dal codice.
+
+Le intestazioni dei file devono essere utilizzate quando previste dalle convenzioni della tecnologia o del progetto.
+
+=== Lingua
+
+La documentazione di progetto è redatta in lingua italiana, salvo termini tecnici, nomi propri, identificatori e convenzioni che è opportuno mantenere nella lingua originale.
+
+Nel codice sorgente, i nomi degli identificatori e i commenti devono seguire una convenzione uniforme per ciascun componente. La scelta deve privilegiare chiarezza e coerenza.
+
+== Strumenti
+
+=== Controllo di versione (Git)
+
+@git:cap viene utilizzato per il controllo di versione dei prodotti. I componenti devono effettuare commit coerenti e circoscritti, con messaggi chiari e concisi.
+
+Il gruppo adotta una versione semplificata della convenzione Conventional Commits, secondo il formato:
+
+`<tipo>: <descrizione>`
+
+Le tipologie ammesse sono:
+#figure(
+  table(
+    columns: (1fr, 2fr),
+    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    [#strong[Tipo]], [#strong[Utilizzo]],
+    [feat], [Aggiunta di una funzionalità.],
+    [fix], [Correzione di un bug.],
+    [docs], [Modifiche alla documentazione.],
+    [style], [Modifiche alla formattazione del codice.],
+    [refactor], [Riorganizzazione del codice.],
+    [test], [Aggiunta o modifica dei test.],
+    [chore], [Attività di @manutenzione e configurazione.],
+  ),
+  caption: [Tipologie di commit]
+) <nome_tabella>
+
+Esempi:
+
+```text
+feat: add user registration
+fix: correct login validation
+docs: update installation instructions
+style: improve navigation layout
+refactor: simplify database connection
+test: add registration tests
+chore: update gitignore
+```
+
+=== Comunicazione
+
+La comunicazione interna avviene principalmente tramite @discord. Il canale utilizzato deve permettere di condividere informazioni operative, coordinare le attività e organizzare le riunioni.
+
+Le decisioni rilevanti non devono rimanere esclusivamente nei messaggi: devono essere riportate nei verbali o nei documenti pertinenti. Eventuali strumenti alternativi potranno essere adottati dal gruppo in seguito a una @decisione condivisa.
+
+Le riunioni interne sono utilizzate per coordinare il lavoro, discutere problemi e prendere decisioni organizzative e progettuali. Il gruppo ha stabilito una riunione interna con cadenza settimanale, indicativamente il venerdì alle ore 14:30; variazioni di data o orario devono essere comunicate a tutti i componenti.
+
+Le riunioni esterne coinvolgono soggetti al di fuori del gruppo, come il @proponente o il docente. Il responsabile coordina l'organizzazione degli incontri e i rapporti con gli interlocutori.
+
+=== Ticketing e Issue tracking
+
+@github Issues e @github Projects vengono utilizzati per descrivere, assegnare e monitorare le attività. Le @issue devono avere un titolo chiaro e una descrizione sufficiente a comprendere il risultato atteso. Devono essere valorizzati i campi previsti dalla project board e mantenuti aggiornati stato, assegnatario, priorità e scadenza, quando applicabili.
+
+Le @milestone raggruppano le attività in funzione di traguardi significativi. Ogni @milestone deve identificare un risultato, contenere le attività necessarie al suo completamento e avere una scadenza indicativa.
+
+=== Build automation
+
+Gli script e i workflow automatizzati sono utilizzati per ridurre le attività manuali e rendere ripetibili la compilazione e la pubblicazione della documentazione.
+
+La pipeline dei documenti utilizza lo script `.@github/scripts/build_documents.py` e i workflow presenti in `.@github/workflows/`. Le modalità di esecuzione e i comandi sono descritti nella sezione relativa agli strumenti di documentazione.
+
+=== IDE e editor
+
+I componenti possono utilizzare l'IDE o l'editor più adatto alle attività assegnate, purché gli strumenti scelti consentano di rispettare le convenzioni di progetto e di utilizzare correttamente le tecnologie adottate.
+
+Le configurazioni personali dell'ambiente di @sviluppo non devono introdurre dipendenze non condivise o impedire agli altri componenti di compilare ed eseguire i prodotti.
+
+= Gestione dei Cambiamenti
+
+== Change request
+
+Qualsiasi componente può segnalare la necessità di modificare requisiti, documenti, codice, procedure o altri prodotti di progetto.
+
+Le richieste di modifica devono essere descritte in modo da chiarire il motivo della richiesta, gli elementi interessati, il risultato atteso e le eventuali conseguenze note. Quando la modifica richiede attività operative, deve essere registrata mediante una @issue o collegata a una @issue esistente.
+
+== Processo di approvazione
+
+Le richieste di modifica devono essere condivise con il gruppo e valutate in relazione a impatto, priorità, impegno richiesto, dipendenze e coerenza con gli obiettivi di progetto.
+
+Le modifiche che incidono sui requisiti o su decisioni concordate con il @proponente devono essere sottoposte al confronto con quest'ultimo, quando necessario. Le modifiche ai prodotti software e alla documentazione devono seguire le procedure di revisione e integrazione definite nelle sezioni precedenti.
+
+Una modifica non deve essere considerata approvata fino a quando il gruppo non abbia concordato come procedere e, quando applicabile, aggiornato la @pianificazione e i documenti interessati.
+
+== Tracciabilità modifiche
+
+Le modifiche devono essere tracciabili attraverso gli strumenti adottati dal gruppo:
+
+- le @issue descrivono le attività e le richieste;
+- le @pull-request:cap documentano le modifiche proposte e la relativa revisione;
+- la cronologia @git conserva le modifiche ai file;
+- il registro delle modifiche dei documenti riporta le revisioni documentali;
+- i verbali registrano le decisioni rilevanti prese durante le riunioni.
+
+Quando possibile, @issue, @pull-request:cap, commit e documenti interessati devono essere collegati tra loro, così da consentire di ricostruire il motivo della modifica e il percorso seguito per la sua approvazione e realizzazione.
