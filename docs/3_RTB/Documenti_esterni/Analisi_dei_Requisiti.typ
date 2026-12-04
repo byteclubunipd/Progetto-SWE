@@ -10,7 +10,7 @@
 
 #show: documento.with(
   titolo: "Analisi dei Requisiti",
-  versione: "0.1.6",
+  versione: "0.2.0",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -22,6 +22,7 @@
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
+    ("0.2.0", "2026-12-04", "Aggiunti requisiti funzionali obbligatori", EH, MMI),
     ("0.1.6", "2026-11-26", "Corretti errori e modificato il documento in base alle indicazioni ricevute dopo la verifica", BG, LS),
     ("0.1.5", "2026-11-24", "Modificato codice del documento per interagire con i termini tecnici presenti nel glossario", BG, LS),
     ("0.1.4", "2026-11-17", "Aggiunto paragrafo 2.2, 3; inizializzati paragrafi 2.3, 3.1, 3.2, 3.3, 3.4, 3.5", BG, LS),
