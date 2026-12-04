@@ -171,17 +171,114 @@ Vengono ora descritti i requisiti individuati dal gruppo ByteClub.\ I requisiti 
 - *Qualità*: requisiti che individuano la qualità del @progetto realizzato.
 - *Vincolo*: requisiti che individuano le restrizioni del sistema, come ad esempio l’utilizzo di determinate tecnologie e di specifiche caratteristiche tecniche.
 Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(linkNormeProgetto)[#underline[@norme-di-progetto]].
+
 == Requisiti funzionali
 === Requisiti funzionali obbligatori
+==== RFOB1 Gestione dei dati
 #figure(
   table(
-    columns: (0.4fr, 1fr, 0.4fr),
+    columns: (0.2fr, 1fr, 0.3fr),
     fill: (col, row) => if row == 0 { rgb("e8e8e8") },
     [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
-    [Codice requisito], [Testo della descrizione], [Link al riferimento],
+    [RFOB1.1], [Il sistema deve consentire l'acquisizione dei dati provenienti dal gestionale aziendale (ERP).], [Capitolato],
+    [RFOB1.2], [Il sistema deve consentire la memorizzazione dei dati grezzi in un archivio dedicato (Raw Data Store).], [Capitolato],
+    [RFOB1.3], [Il sistema deve consentire la trasformazione e la pulizia dei dati acquisiti.], [],
+    [RFOB1.4], [Il sistema deve consentire il consolidamento dei dati in un Data Warehouse.], [],
+    [RFOB1.5], [Il sistema deve organizzare i dati secondo un modello dimensionale adatto alle interrogazioni analitiche.], [],
   ),
-  caption: [Requisiti funzionali obbligatori]
+  caption: [RFOB1 - Gestione dei dati]
 ) <RequisitiFunzionaliObbligatori>
+==== RFOB2 Autenticazione e gestione utenti
+#figure(
+  table(
+    columns: (0.2fr, 1fr, 0.3fr),
+    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
+    [RFOB2.1], [Il sistema deve consentire agli utenti di autenticarsi.], [Capitolato],
+    [RFOB2.2], [Il sistema deve consentire agli utenti autenticati di accedere alle proprie dashboard.], [Capitolato],
+    [RFOB2.3], [Il sistema deve associare le configurazioni delle dashboard al rispettivo utente.], []
+  ),
+  caption: [RFOB2 – Autenticazione e gestione utenti]
+) <RequisitiFunzionaliObbligatori>
+==== RFOB3 Creazione e gestione delle dashboard
+#figure(
+  table(
+    columns: (0.2fr, 1fr, 0.3fr),
+    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
+    [RFOB3.1], [Il sistema deve consentire agli utenti di creare dashboard personalizzate.], [],
+    [RFOB3.2], [Il sistema deve consentire l'aggiunta di widget mediante un'interfaccia drag & drop.], [],
+    [RFOB3.3], [Il sistema deve consentire il posizionamento e il ridimensionamento dei widget su una griglia.], [],
+    [RFOB3.3], [Il sistema deve consentire la modifica delle dashboard esistenti.], [],
+    [RFOB3.4], [Il sistema deve consentire il salvataggio delle configurazioni delle dashboard.], [],
+    [RFOB3.5], [Il sistema deve consentire il recupero delle dashboard precedentemente salvate.], [],
+  ),
+  caption: [RFOB3 – Autenticazione e gestione utenti]
+) <RequisitiFunzionaliObbligatori>
+==== RFOB4 Gestione dei widget
+#figure(
+  table(
+    columns: (0.2fr, 1fr, 0.3fr),
+    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
+    [RFOB4.1], [Il sistema deve consentire la creazione di grafici a barre.], [],
+    [RFOB4.2], [Il sistema deve consentire la creazione di grafici a linee.], [],
+    [RFOB4.3], [Il sistema deve consentire la creazione di grafici a torta.], [],
+    [RFOB4.4], [Il sistema deve consentire la visualizzazione di indicatori KPI.], [],
+    [RFOB4.5], [Il sistema deve consentire la creazione di indicatori a quadrante (gauge).], [],
+    [RFOB4.6], [Il sistema deve consentire la visualizzazione dei dati mediante tabelle.], [],
+    [RFOB4.7], [Il sistema deve consentire la visualizzazione dei dati mediante tabelle pivot.], [],
+    [RFOB4.8], [Il sistema deve consentire la visualizzazione di mappe geografiche.], [],
+    [RFOB4.9], [Il sistema deve consentire la configurazione dei widget in base ai dati da visualizzare.], []
+  ),
+  caption: [RFOB4 - Gestione dei widget]
+) <RequisitiFunzionaliObbligatori>
+==== RFOB5 Interazione con i dati
+#figure(
+  table(
+    columns: (0.2fr, 1fr, 0.3fr),
+    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
+    [RFOB5.1], [Il sistema deve consentire l'applicazione di filtri trasversali alle dashboard.], [],
+    [RFOB5.2], [Il sistema deve consentire il filtraggio dei dati per periodo temporale.], [],
+    [RFOB5.3], [Il sistema deve consentire il filtraggio dei dati per area geografica.], [],
+    [RFOB5.4], [Il sistema deve consentire il filtraggio dei dati per linea di prodotto.], [],
+    [RFOB5.5], [Il sistema deve consentire il filtraggio dei dati per agente.], [],
+    [RFOB5.6], [Il sistema deve consentire l'esplorazione interattiva dei dati a diversi livelli di dettaglio.], [],
+  ),
+  caption: [RFOB5 - Interazione con i dati]
+) <RequisitiFunzionaliObbligatori>
+==== RFOB6 Esportazione
+#figure(
+  table(
+    columns: (0.2fr, 1fr, 0.3fr),
+    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
+    [RFOB6.1], [Il sistema deve consentire l'esportazione delle dashboard in formato PDF.], [],
+    [RFOB6.2], [Il sistema deve consentire l'esportazione dei dati delle dashboard in formato Excel.], [],
+  ),
+  caption: [RFOB6 - Esportazione]
+) <RequisitiFunzionaliObbligatori>
+==== RFOB7 Assistente basato sull'intelligenza artificiale
+#figure(
+  table(
+    columns: (0.2fr, 1fr, 0.3fr),
+    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
+    [RFOB7.1], [Il sistema deve mettere a disposizione un assistente AI integrato nell'interfaccia della web application.], [],
+    [RFOB7.2], [Il sistema deve consentire agli utenti di formulare richieste relative ai dati utilizzando il linguaggio naturale.], [],
+    [RFOB7.3], [L'assistente AI deve interpretare le richieste dell'utente utilizzando il modello dei dati disponibile.], [],
+    [RFOB7.4], [Il sistema deve consentire la generazione automatica di visualizzazioni a partire dalle richieste in linguaggio naturale.], [],
+    [RFOB7.5], [Il sistema deve consentire all'assistente AI di individuare e proporre widget pertinenti alle richieste dell'utente.], [],
+    [RFOB7.6], [Il sistema deve consentire all'assistente AI di suggerire modifiche e integrazioni alla dashboard corrente.], [],
+    [RFOB7.7], [Il sistema deve consentire l'individuazione automatica di anomalie nei dati visualizzati.], [],
+    [RFOB7.8], [Il sistema deve consentire l'individuazione di tendenze, stagionalità e scostamenti significativi.], [],
+    [RFOB7.9], [Il sistema deve presentare gli insight individuati mediante brevi descrizioni testuali.], [],
+    [RFOB7.10], [Il sistema deve consentire all'utente di richiedere spiegazioni relative a specifici grafici o indicatori @kpi.], [],
+  ),
+  caption: [RFOB7 - Assistente basato sull'intelligenza artificiale]
+) <RequisitiFunzionaliObbligatori>
+
 === Requisiti funzionali desiderabili
 #figure(
   table(
