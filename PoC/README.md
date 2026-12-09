@@ -104,6 +104,7 @@ Il servizio risponde su `http://127.0.0.1:8000`. La pagina `http://127.0.0.1:800
 | `GET /salute` | stato del servizio, presenza del database e delle chiavi (senza mostrarle) | gratuito |
 | `GET /db/tabelle` | tabelle del database con il numero di righe | gratuito |
 | `GET /db/fatturato?anno=2025` | fatturato netto per canale calcolato sul DWH | gratuito |
+| `POST /db/pivot` | valida la specifica dashboard e restituisce pivot e dati aggregati per i chart | gratuito |
 | `GET /llm/anthropic/modelli` | modelli disponibili con la chiave Anthropic | gratuito |
 | `GET /llm/openai/modelli` | modelli disponibili con la chiave OpenAI | gratuito |
 | `POST /llm/anthropic/prova` | invia una domanda breve a Claude e restituisce risposta, tempo e token | consuma credito |
@@ -122,6 +123,24 @@ pytest
 ```
 
 `test_app.py` simula le risposte dei provider, quindi non consuma credito e funziona anche senza chiavi.
+
+## Frontend PoC: chart, pivot e layout
+
+Il frontend statico in `frontend/` confronta Apache ECharts e Plotly.js; Tabulator mostra i risultati pivot calcolati da DuckDB e GridStack rende le card trascinabili e ridimensionabili. Il file `frontend/dashboard-spec.json` definisce in modo statico e deterministico righe, colonne, misura, filtri, chart e layout iniziale. La stessa specifica viene validata con modelli Pydantic da `POST /db/pivot`; dimensioni e filtri sono allowlist e il browser riceve solo dati aggregati, mai la fact table.
+
+Avviare il server FastAPI dalla cartella `PoC`:
+
+```bash
+uvicorn app:app --reload
+```
+
+In un secondo terminale, servire la pagina statica:
+
+```bash
+python -m http.server 5173 --directory frontend
+```
+
+Aprire `http://127.0.0.1:5173`, connettersi a `http://127.0.0.1:8000` e usare il pulsante **Sposta** nell'intestazione delle card per modificarne la disposizione. Il JSON della specifica è consultabile in pagina; il layout aggiornato è mostrato come anteprima, senza persistenza sul server in questa PoC. Tabulator, GridStack, ECharts e Plotly.js sono caricati da CDN con versioni fissate in `frontend/index.html`.
 
 ### Risultati della prova del 2026-11-25
 
@@ -155,3 +174,27 @@ Formato dei CSV: codifica UTF-8, separatore `;`, punto decimale, intestazione in
 7. **Token di ragionamento di OpenAI.** Per una risposta di una sola parola, `gpt-5-mini` ha conteggiato 109 token in uscita e ha impiegato quasi 5 secondi, perché i token del ragionamento interno sono fatturati come output. Nel progetto andrà valutato il compromesso tra costo, tempi di risposta e qualità dei due provider.
 8. **Ragionamento sempre attivo su Claude Opus 5.5.** Su questo modello il ragionamento non si può disattivare: la prova usa il livello di impegno più basso (`effort: low`) per contenere costi e tempi. Le richieste usano anche il fallback automatico lato server (`fallbacks: "default"`), che in caso di rifiuto ripete la richiesta su un altro modello.
 9. **Nessuna autenticazione.** Gli endpoint `prova` consumano il credito messo a disposizione da Ergon e non richiedono login: il servizio va avviato solo in locale e non va esposto in rete.
+
+## Test 8: modifica della dashboard con AI
+
+Due LLM (OpenAI e Anthropic) ricevono lo stesso prompt, lo stesso schema e le stesse regole, e modificano una dashboard tipizzata (spec v2: sezioni per azienda e card `kpi`, `bar`, `line`, `pie`, `gauge`, `table`, `pivot`). Il modello sceglie tipo, parametri, dimensione (S, M, L, XL) e posizione semantica; le coordinate le calcola il server con un packer deterministico (12 colonne, nessuna sovrapposizione). La sezione `acme` è protetta (variabile `PROTECTED_SECTIONS`).
+
+| File | Ruolo |
+|---|---|
+| `dashboard_v2.py` | modelli Pydantic, operazioni, packer, invarianti, sezioni protette |
+| `ai_edit.py` | prompt di sistema, schema strict, adapter OpenAI/Anthropic, un solo retry |
+| `app.py` | `GET /dashboard/v2/seed`, `POST /ai/edit`, `POST /db/widget-data` |
+| `config.yaml` | assunzioni A1-A4, catalogo reale, prezzi dei token (vuoti) |
+| `tests/ai/` | `scenario.yaml` (20 turni), `run_test8.py`, test "oracolo" |
+| `frontend/ai.html`, `ai.js` | pannello di prova con rendering per sezione |
+
+Nel `.env` servono anche `OPENAI_MODEL` e `ANTHROPIC_MODEL` per il test automatico (nessun modello è scelto nel codice del test); scegliere due modelli di fascia equivalente.
+
+```bash
+pip install -r requirements.txt
+pytest test_dashboard_v2.py tests/ai           # senza chiamare LLM né consumare credito
+python tests/ai/run_test8.py --providers mock --repeats 1   # collauda harness e report, senza chiavi
+python tests/ai/run_test8.py --providers openai,anthropic --repeats 5   # consuma credito
+```
+
+Il report finisce in `out/test8/<data-ora>/` (`report.md`, `summary.csv`, `results.jsonl`). I turni sono sequenziali (un errore iniziale può propagarsi). Il DWH ha solo le dimensioni `anno` e `canale` e nessuna colonna azienda né geografica: `azienda` è un'etichetta di sezione e la richiesta di una mappa deve essere rifiutata. Per provare a mano il pannello: avviare FastAPI, servire `frontend/` come sopra e aprire `http://127.0.0.1:5173/ai.html`.

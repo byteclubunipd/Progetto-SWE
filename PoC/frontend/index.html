@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Confronto ECharts e Plotly.js con pivot Tabulator e layout GridStack."
+    />
+    <title>SmartDashboard — confronto chart</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link rel="stylesheet" href="./styles.css" />
+    <!-- Rimossi i link a gridstack-extra.min.css che non esiste -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/gridstack@14.1.0/dist/gridstack.min.css"
+    />
+    <link
+      rel="stylesheet"
+      id="tabulator-css"
+      href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/css/tabulator_midnight.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/simple-table-core@4.3.4/dist/styles.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.3.1/plotly.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gridstack@14.1.0/dist/gridstack-all.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/js/tabulator.min.js"></script>
+    <!-- Necessari a Tabulator per download("xlsx") e download("pdf") -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.31/dist/jspdf.plugin.autotable.min.js"></script>
+    <script type="module">
+        import { SimpleTableVanilla } from "https://unpkg.com/simple-table-core@4.3.4/dist/index.es.js";
+        window.SimpleTableVanilla = SimpleTableVanilla;
+    </script>
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="./tests.js"></script>
+  </head>
+  <body class="min-w-[320px] m-0 bg-slate-900 text-slate-100">
+    <main class="w-[min(1500px,calc(100%-40px))] mx-auto py-8">
+      <header class="flex items-center justify-between gap-4 mb-6">
+        <div>
+          <p class="text-blue-400 text-xs font-bold uppercase tracking-widest">PoC SmartDashboard</p>
+          <h1 class="text-4xl font-bold mt-1 mb-2">Confronto librerie charting</h1>
+          <p class="text-slate-400 leading-relaxed max-w-[760px]">
+            ECharts e Plotly ricevono gli stessi dati aggregati da FastAPI. La pivot
+            e il layout trascinabile sono definiti da una specifica JSON tipizzata.
+          </p>
+        </div>
+        <span id="connection-status" class="flex-none px-3 py-2 border border-slate-700 rounded-full bg-slate-800 text-slate-400 text-sm" role="status">Non connesso</span>
+        <button id="theme-toggle" type="button" class="flex-none px-3 py-2 border border-slate-700 rounded-lg bg-slate-800 text-slate-300 text-sm">Tema chiaro/scuro</button>
+      </header>
+
+      <section class="border border-slate-700 rounded-2xl bg-slate-800 shadow-lg p-5 mb-4" aria-labelledby="connection-title">
+        <div class="flex items-center justify-between gap-4 mb-4">
+          <h2 id="connection-title" class="text-lg font-bold">Backend</h2>
+          <span class="text-slate-400 text-sm">Locale o remoto tramite tunnel SSH</span>
+        </div>
+        <form id="connection-form" class="flex items-end justify-start flex-wrap gap-4">
+          <label class="flex-1 min-w-[300px] grid gap-1.5 text-slate-200 text-sm font-semibold">
+            URL FastAPI
+            <input
+              id="backend-url"
+              name="backend-url"
+              type="url"
+              autocomplete="url"
+              spellcheck="false"
+              class="min-h-[40px] px-3 py-2 border border-slate-600 rounded-lg bg-slate-900 text-slate-100"
+              required
+            />
+          </label>
+          <label class="grid gap-1.5 text-slate-200 text-sm font-semibold">
+            Anno
+            <select id="year" class="min-h-[40px] px-3 py-2 border border-slate-600 rounded-lg bg-slate-900 text-slate-100">
+              <option value="2025" selected>2025</option>
+            </select>
+          </label>
+          <label class="grid gap-1.5 text-slate-200 text-sm font-semibold">
+            Tipo grafico
+            <select id="chart-type" class="min-h-[40px] px-3 py-2 border border-slate-600 rounded-lg bg-slate-900 text-slate-100">
+              <option value="bar">Barre</option>
+              <option value="line">Linee</option>
+              <option value="pie">Torta</option>
+              <option value="gauge">Gauge (demo)</option>
+            </select>
+          </label>
+          <label id="target-control" class="grid gap-1.5 text-slate-200 text-sm font-semibold" hidden>
+            Target gauge (€)
+            <input id="gauge-target" type="number" min="0" step="any" class="min-h-[40px] px-3 py-2 border border-slate-600 rounded-lg bg-slate-900 text-slate-100" />
+          </label>
+          <button type="submit" class="min-h-[40px] px-4 py-2 border-0 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700 disabled:opacity-65">Connetti e carica</button>
+        </form>
+        <p id="data-status" class="text-slate-400 text-sm mt-3" role="status">
+          Imposta l'indirizzo del backend e carica i dati per iniziare.
+        </p>
+      </section>
+
+      <section class="flex items-stretch gap-4 mb-4" aria-label="Riepilogo dati">
+        <article class="flex-1 grid gap-2 p-5 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
+          <span class="text-slate-400 text-sm">Fatturato netto totale</span>
+          <strong id="total-value" class="text-2xl tabular-nums">—</strong>
+        </article>
+        <article class="flex-1 grid gap-2 p-5 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
+          <span class="text-slate-400 text-sm">Categorie restituite</span>
+          <strong id="category-count" class="text-2xl tabular-nums">—</strong>
+        </article>
+        <article class="flex-1 grid gap-2 p-5 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
+          <span class="text-slate-400 text-sm">Tempo risposta API</span>
+          <strong id="api-time" class="text-2xl tabular-nums">—</strong>
+        </article>
+      </section>
+
+      <section class="grid-stack mb-4" id="dashboard-grid" aria-label="Dashboard trascinabile">
+        <div class="grid-stack-item" gs-id="pivot-table" id="widget-pivot-table">
+          <article class="grid-stack-item-content panel flex min-w-0 h-full flex-col overflow-visible p-4 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h2 class="text-lg font-bold">PivotSpec — Tabulator</h2>
+                <p class="text-slate-400 text-sm">Aggregazione DuckDB server-side; righe e colonne dalla specifica JSON.</p>
+              </div>
+              <button class="widget-handle flex-none px-3 py-1.5 border border-slate-700 rounded-lg bg-slate-900 text-slate-400 text-sm cursor-move" type="button" aria-label="Trascina la card pivot">Sposta</button>
+            </div>
+            <p id="pivot-status" class="text-slate-400 text-sm mt-3 min-h-[1.3em]" role="status">In attesa della connessione al backend.</p>
+            <div id="pivot-table" class="min-h-0 flex-auto w-full overflow-auto" aria-label="Tabella pivot Tabulator"></div>
+          </article>
+        </div>
+        <div class="grid-stack-item" gs-id="simple-table" id="widget-simple-table">
+          <article class="grid-stack-item-content panel flex min-w-0 h-full flex-col overflow-visible p-4 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h2 class="text-lg font-bold">Simple Table</h2>
+                <p class="text-slate-400 text-sm">Visualizzazione dati semplice.</p>
+              </div>
+              <button class="widget-handle flex-none px-3 py-1.5 border border-slate-700 rounded-lg bg-slate-900 text-slate-400 text-sm cursor-move" type="button" aria-label="Trascina la card simple table">Sposta</button>
+            </div>
+            <div id="simple-table" class="min-h-0 flex-auto w-full overflow-auto" aria-label="Tabella semplice"></div>
+          </article>
+        </div>
+        <div class="grid-stack-item" gs-id="echarts-chart" id="widget-echarts-chart">
+          <article class="grid-stack-item-content panel flex min-w-0 h-full flex-col overflow-visible p-4 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h2 class="text-lg font-bold">Apache ECharts</h2>
+                <p class="text-slate-400 text-sm">Chart standard, gauge nativa</p>
+              </div>
+              <button class="widget-handle flex-none px-3 py-1.5 border border-slate-700 rounded-lg bg-slate-900 text-slate-400 text-sm cursor-move" type="button" aria-label="Trascina la card ECharts">Sposta</button>
+            </div>
+            <div id="echarts-chart" class="w-full min-h-[220px] flex-auto" role="img" aria-label="Grafico ECharts"></div>
+          </article>
+        </div>
+        <div class="grid-stack-item" gs-id="plotly-chart" id="widget-plotly-chart">
+          <article class="grid-stack-item-content panel flex min-w-0 h-full flex-col overflow-visible p-4 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h2 class="text-lg font-bold">Plotly.js</h2>
+                <p class="text-slate-400 text-sm">Chart interattivo, trace indicator per gauge</p>
+              </div>
+              <button class="widget-handle flex-none px-3 py-1.5 border border-slate-700 rounded-lg bg-slate-900 text-slate-400 text-sm cursor-move" type="button" aria-label="Trascina la card Plotly">Sposta</button>
+            </div>
+            <div id="plotly-chart" class="w-full min-h-[220px] flex-auto" role="img" aria-label="Grafico Plotly"></div>
+          </article>
+        </div>
+      </section>
+
+      <details class="border border-slate-700 rounded-2xl bg-slate-800 shadow-lg p-5 mb-4" id="test-panel">
+        <summary class="cursor-pointer font-bold text-slate-100">Test di valutazione</summary>
+        <p class="text-slate-400 text-sm mt-3">Prima usa "Connetti e carica". T1 riconcilia i totali, T2 misura la pivot client-side, T3 il tema, T4 le capacità di export, T5 il salvataggio layout, T6 la parità dei chart, T7 latenza e concorrenza.</p>
+        <button id="run-tests" type="button" class="mt-3 min-h-[40px] px-4 py-2 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700">Esegui tutti i test</button>
+        <pre id="test-output" class="mt-3 max-h-[360px] overflow-auto p-3 rounded-lg bg-slate-900 text-xs text-slate-300"></pre>
+      </details>
+
+      <details class="border border-slate-700 rounded-2xl bg-slate-800 shadow-lg p-5 mb-4">
+        <summary class="cursor-pointer font-bold text-slate-100">Specifiche statiche del test</summary>
+        <p class="text-slate-400 text-sm mt-3">JSON non generato dall'AI; il backend lo valida prima di interrogare DuckDB.</p>
+        <pre id="spec-preview" class="max-h-[360px] overflow-auto p-3 rounded-lg bg-slate-900 text-xs text-slate-300"></pre>
+      </details>
+
+      <footer class="p-4 pt-0 text-slate-500 text-sm leading-relaxed">
+        I grafici ECharts e Plotly usano lo stesso endpoint e gli stessi valori.
+        Il confronto visivo non sostituisce benchmark ripetuti su dati e browser
+        rappresentativi.
+      </footer>
+    </main>
+  </body>
+</html>

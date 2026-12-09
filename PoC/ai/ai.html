@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartDashboard — test 8 (AI)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/css/tabulator.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/js/tabulator.min.js"></script>
+  <style>
+    :root { color-scheme: light dark; --bd: #8884; --muted: #888; }
+    body { font-family: system-ui, sans-serif; margin: 0 auto; padding: 24px; max-width: 1500px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 12px; }
+    textarea { flex: 1 1 420px; min-height: 64px; } input, select, textarea, button { font: inherit; padding: 6px 10px; }
+    pre { max-height: 220px; overflow: auto; border: 1px solid var(--bd); border-radius: 8px; padding: 8px; font-size: .78rem; }
+    section { margin: 20px 0; } h2 { font-size: 1.05rem; margin: 0 0 8px; }
+    .badge { font-size: .7rem; border: 1px solid var(--bd); border-radius: 999px; padding: 1px 8px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 64px; gap: 10px; }
+    .card { border: 1px solid var(--bd); border-radius: 12px; padding: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .card h3 { margin: 0 0 6px; font-size: .9rem; } .card .corpo { flex: 1; min-height: 0; }
+    .kpi { font-size: 1.8rem; font-weight: 700; display: grid; place-items: center; height: 100%; }
+    .vuota { color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <h1>Test 8 — modifica della dashboard con AI</h1>
+  <div class="bar">
+    <label>Backend <input id="url" value="http://127.0.0.1:8000" /></label>
+    <label>Provider <select id="provider"><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option></select></label>
+  </div>
+  <div class="bar">
+    <textarea id="prompt" maxlength="1000" placeholder="Es.: In ALFA aggiungi un KPI con il fatturato netto totale, piccolo, in alto a sinistra."></textarea>
+    <button id="applica">Applica</button><button id="annulla">Annulla ultima modifica</button><button id="reset">Ricomincia</button>
+  </div>
+  <p id="stato" class="vuota" role="status"></p>
+  <pre id="ops" aria-label="Operazioni applicate"></pre>
+  <main id="dashboard"></main>
+  <script src="./ai.js"></script>
+</body>
+</html>
