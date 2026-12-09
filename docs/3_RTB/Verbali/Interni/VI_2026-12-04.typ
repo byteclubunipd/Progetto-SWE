@@ -8,7 +8,7 @@
   autori: (MMI,),
   mostraRegistro: false,
   redattore: MMI,
-  verificatore: MMO,
+  verificatore: LS,
   uso: "Interno",
   stato: "Da verificare",
 
@@ -43,9 +43,9 @@
       descrizione: [
         Il gruppo ha aperto la riunione esaminando lo stato di avanzamento delle attività pianificate per il secondo sprint, confrontando il lavoro svolto con gli obiettivi definiti nella riunione interna del 2026-11-27.
 
-        Per quanto riguarda l'Analisi dei Requisiti, i requisiti funzionali obbligatori sono stati completati dagli Analisti, ma non sono ancora stati caricati sul repository. Il gruppo ha quindi sottolineato la necessità di procedere al loro caricamento, in modo da sottoporli alla verifica e alla consultazione da parte di tutti i membri.
+        Per quanto riguarda l'Analisi dei Requisiti, i requisiti funzionali obbligatori sono stati completati dagli Analisti e sono attualmente in fase di verifica, al termine della quale saranno resi disponibili alla consultazione da parte di tutti i membri.
 
-        Restano invece da affrontare i requisiti funzionali desiderabili, i requisiti di qualità, i requisiti di vincolo e i casi d'uso, le cui attività non sono ancora state avviate. Il gruppo ha evidenziato che tali attività dovranno essere portate avanti con priorità nei giorni rimanenti, considerata la conclusione del secondo sprint prevista per il 2026-12-11.
+        È inoltre in corso la definizione dei requisiti di qualità, mentre restano ancora da avviare le attività relative ai requisiti funzionali desiderabili, ai requisiti di vincolo e ai casi d'uso. Il gruppo ha evidenziato che tali attività dovranno essere portate avanti con priorità nei giorni rimanenti, considerata la conclusione del secondo sprint prevista per il 2026-12-11.
       ],
       decisione: none,
     ),
@@ -55,7 +55,7 @@
       descrizione: [
         Durante la discussione relativa ai casi d'uso sono emersi alcuni dubbi sulla modellazione degli attori nei diagrammi UML, in particolare riguardo al ruolo che determinati attori assumono nell'accesso alle proprie schede.
 
-        Il confronto si è concentrato soprattutto sull'attore denominato "Amministratore" e sui diversi stati in cui esso può trovarsi durante l'interazione con il sistema, aspetto che incide sul modo in cui vengono rappresentati i casi d'uso e le relazioni tra gli attori.
+        Il confronto si è concentrato soprattutto sull'attore denominato "Amministratore" e sui diversi stati in cui esso può trovarsi durante l'interazione con il sistema, aspetto che incide sul modo in cui vengono rappresentati i casi d'uso e le relazioni tra gli attori. In particolare, il dubbio riguardava se i diversi stati dell'Amministratore debbano essere rappresentati come attori distinti oppure come un unico attore, e a quali schede esso possa accedere in ciascuno di tali stati.
 
         Il gruppo ha ritenuto che la risposta a tali dubbi possa essere individuata attraverso una rilettura più attenta degli appunti raccolti durante le lezioni e degli incontri con la proponente, prima di apportare modifiche ai diagrammi.
       ],
@@ -71,7 +71,7 @@
 
         Per questo motivo è stata richiesta una descrizione più accurata dei tag utilizzati nelle issue e la definizione di un intervallo di tempo prestabilito entro il quale completare l'inizializzazione delle issue all'avvio di ogni sprint.
       ],
-      decisione: "All'inizio di ogni sprint tutte le issue vengono create entro due giorni lavorativi, accompagnate da una descrizione più accurata dei tag utilizzati.",
+      decisione: "Il gruppo crea le issue relative alle attività pianificate entro i primi due giorni lavorativi di ogni sprint, accompagnandole con una descrizione più accurata dei tag utilizzati.",
     ),
     (
       id: 34,
@@ -79,23 +79,23 @@
       descrizione: [
         Il gruppo ha discusso la possibilità di automatizzare parte del lavoro di redazione dei verbali interni, che attualmente richiede allo scriba di prendere appunti in modo continuativo durante l'intera riunione, con il rischio di tralasciare dettagli rilevanti della discussione.
 
-        È stata quindi proposta la realizzazione di un bot Discord in Python in grado di registrare l'audio delle riunioni svolte sul canale vocale del gruppo, così da disporre di una registrazione completa da cui ricavare la trascrizione a supporto della stesura dei verbali.
+        È stata quindi proposta la realizzazione di un bot Discord in Python in grado di registrare l'audio delle riunioni svolte sul canale vocale del gruppo, così da disporre di una registrazione completa da cui ricavare automaticamente una trascrizione testuale a supporto della stesura dei verbali.
 
         Il gruppo ha ritenuto la proposta utile a ridurre il tempo dedicato alla redazione dei verbali e a migliorarne la completezza e l'accuratezza.
       ],
-      decisione: "Il gruppo realizza un bot Discord in Python per la registrazione audio delle riunioni interne svolte sul canale vocale, a supporto della redazione dei verbali.",
+      decisione: "Il gruppo realizza un bot Discord in Python che registra l'audio delle riunioni interne svolte sul canale vocale e ne produce automaticamente una trascrizione, a supporto della redazione dei verbali.",
     ),
     (
       id: 35,
       titolo: "Orario dell'incontro in presenza con Ergon a Castelfranco",
       descrizione: [
-        Il gruppo ha ricevuto da Ergon Informatica S.r.l. la conferma dell'incontro in presenza presso la sede di Castelfranco, insieme alla possibilità di scegliere liberamente l'orario dell'incontro nel corso del pomeriggio.
+        Il gruppo ha ricevuto da Ergon Informatica S.r.l. la conferma dell'incontro in presenza del 2026-12-14 presso la sede di Castelfranco, insieme alla possibilità di scegliere liberamente l'orario dell'incontro nel corso del pomeriggio.
 
         Prima di fissare l'orario, il gruppo ha verificato gli orari dei treni disponibili, in modo da garantire la partecipazione dei membri che raggiungeranno la sede con i mezzi pubblici.
 
-        Sulla base di tale verifica, è stato individuato come orario più adatto le ore 15:00, che verrà comunicato alla proponente.
+        Dopo aver consultato gli orari dei treni, il gruppo ha deciso di proporre a Ergon le 15:00 per l'incontro del 2026-12-14.
       ],
-      decisione: "Il gruppo propone a Ergon le ore 15:00 come orario dell'incontro in presenza presso la sede di Castelfranco, in attesa di conferma da parte della proponente.",
+      decisione: "Il gruppo propone a Ergon le ore 15:00 come orario dell'incontro in presenza del 2026-12-14 presso la sede di Castelfranco, in attesa di conferma da parte della proponente.",
     ),
   ),
 
@@ -114,7 +114,7 @@
     ([A48], [Non iniziata], [Valutare le librerie di layout (issue \#99)]),
     ([A49], [Non iniziata], [Valutare le librerie di charting (issue \#100)]),
     ([A50], [Non iniziata], [Definire i requisiti funzionali desiderabili (issue \#102)]),
-    ([A51], [Non iniziata], [Definire i requisiti non funzionali (issue \#104)]),
+    ([A51], [In corso], [Definire i requisiti non funzionali (issue \#104)]),
     ([A52], [Non iniziata], [Definire i requisiti di vincolo (issue \#106)]),
   ),
 
