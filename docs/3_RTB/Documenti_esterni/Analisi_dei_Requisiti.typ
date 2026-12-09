@@ -290,16 +290,6 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
   ),
   caption: [Requisiti funzionali desiderabili]
 ) <RequisitiFunzionaliDesiderabili>
-=== Requisiti funzionali opzionali
-#figure(
-  table(
-    columns: (0.4fr, 1fr, 0.4fr),
-    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
-    [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
-    [Codice requisito], [Testo della descrizione], [Link al riferimento],
-  ),
-  caption: [Requisiti funzionali opzionali]
-) <RequisitiFunzionaliOpzionali>
 == Requisiti di qualità
 === Requisiti di qualità obbligatori
 #figure(
