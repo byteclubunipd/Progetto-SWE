@@ -164,7 +164,70 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
 #pagebreak()
 
 == Lista casi d'uso
-=== UC_01: ???
+=== UC_01: Autenticazione con username e password <uc-login>
+
+#figure(
+  image("Assets/autenticazione.svg", width: 100%),
+  caption: [Casi d'uso relativi all'autenticazione],
+) <fig-autenticazione>
+
+*Attore primario:* Utente.
+
+*Precondizioni:* L'utente dispone di un account e non ha ancora effettuato
+l'accesso al sistema.
+
+*Trigger:* L'utente richiede di accedere a SmartDashboard.
+
+*Scenario principale:*
++ L'utente inserisce il proprio username e la propria password.
++ L'utente conferma la richiesta di accesso.
++ Il sistema riconosce le credenziali e consente all'utente di accedere
+  alle funzionalità previste dal suo ruolo.
+
+*Postcondizioni:* L'autenticazione è avvenuta correttamente e l'utente
+ha accesso alle funzionalità associate al proprio ruolo.
+
+*Estensioni:*
+- Se le credenziali inserite non sono valide, l'utente visualizza
+  un messaggio di errore (si veda @uc-errore-login).
+- Se l'utente accede per la prima volta con le credenziali fornite
+  dall'amministratore di gestione, il sistema richiede la modifica
+  della password prima di consentire l'accesso alle funzionalità
+  del ruolo (si veda @uc-password-iniziale).
+
+=== UC_02: Visualizzazione dell'errore di autenticazione <uc-errore-login>
+
+*Attore primario:* Utente.
+
+*Precondizioni:* L'utente ha inviato una richiesta di accesso
+con username e password.
+
+*Trigger:* Il sistema rileva che le credenziali inserite non sono valide.
+
+*Scenario principale:*
++ Il sistema mostra un messaggio che informa l'utente che le credenziali
+  inserite non sono valide.
++ L'utente visualizza il messaggio nella schermata di accesso.
+
+*Postcondizioni:* L'utente rimane non autenticato e può effettuare
+un nuovo tentativo di accesso.
+
+=== UC_03: Modifica della password al primo accesso <uc-password-iniziale>
+
+*Attore primario:* Utente.
+
+*Precondizioni:* L'utente sta effettuando il primo accesso e il sistema
+ha riconosciuto le credenziali fornite dall'amministratore di gestione.
+
+*Trigger:* Il sistema richiede all'utente di sostituire la password iniziale.
+
+*Scenario principale:*
++ L'utente inserisce una nuova password.
++ L'utente invia la richiesta di modifica.
++ Il sistema registra la nuova password in sostituzione di quella iniziale.
+
+*Postcondizioni:* La password iniziale è stata sostituita.
+Per gli accessi successivi, l'utente utilizza la nuova password.
 #pagebreak()
 
 = Requisiti
@@ -292,16 +355,91 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
   caption: [Requisiti funzionali desiderabili]
 ) <RequisitiFunzionaliDesiderabili>
 == Requisiti di qualità
+
 === Requisiti di qualità obbligatori
+
 #figure(
   table(
     columns: (0.4fr, 1fr, 0.4fr),
     fill: (col, row) => if row == 0 { rgb("e8e8e8") },
     [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
-    [Codice requisito], [Testo della descrizione], [Link al riferimento],
+
+    [RQ-01],
+    [L’interfaccia web deve adattare la disposizione dei contenuti
+    alle dimensioni dello schermo, mantenendo consultabili dashboard
+    e tabelle su desktop e tablet.],
+    [#link(linkCapitolato)[C7 §2.1],
+     #link(linkVerbaleEsterno)[VE 13/11/2026, D18.3]],
+
+    [RQ-02],
+    [La piattaforma deve mantenere contenuti i tempi di caricamento
+    delle dashboard anche per dataset di grandi dimensioni.],
+    [#link(linkCapitolato)[C7 §2.1]],
+
+    [RQ-03],
+    [Il sistema deve verificare la coerenza delle risposte generate
+    dall’assistente AI con i dati e i metadati utilizzati per
+    rispondere alla richiesta.],
+    [#link(linkCapitolato)[C7 §3]],
+
+    [RQ-09],
+    [Il sistema deve impedire a un utente autenticato di consultare
+    o modificare una dashboard per la quale non dispone dei permessi,
+    anche in caso di richiesta diretta tramite API.],
+    [#link(linkCapitolato)[C7 §2.1], Analisi interna del gruppo],
   ),
-  caption: [Requisiti di qualità obbligatori]
+  caption: [Requisiti di qualità obbligatori],
 ) <RequisitiQualitaObbligatori>
+
+=== Requisiti di qualità desiderabili
+
+#let fonteIssue104 = link(
+  "https://github.com/ByteClubUnipd/Progetto-SWE/issues/104"
+)[Issue 104]
+
+#figure(
+  table(
+    columns: (0.4fr, 1fr, 0.4fr),
+    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
+
+    [RQ-04],
+    [Per dataset fino a 100.000 righe, il tempo trascorso tra la
+    richiesta di elaborazione di una tabella pivot e la disponibilità
+    del risultato deve essere inferiore a 2 secondi.],
+    [#fonteIssue104],
+
+    [RQ-05],
+    [A parità di dati, filtri, raggruppamenti e funzione di
+    aggregazione, i valori aggregati e i totali generali mostrati
+    nelle diverse visualizzazioni devono corrispondere a quelli
+    calcolati sui dati restituiti dalle API.],
+    [#fonteIssue104],
+
+    [RQ-06],
+    [Per un’operazione eseguita sullo stesso dataset da più utenti
+    contemporaneamente, il tempo di risposta deve rientrare nella
+    soglia prevista per il carico di prova. Il numero di richieste
+    simultanee e la soglia di latenza sono da concordare.],
+    [#fonteIssue104],
+
+    [RQ-07],
+    [Per la selezione esportata, le intestazioni, i valori e le
+    aggregazioni presenti nel file devono corrispondere a quelli
+    della visualizzazione di origine al momento dell’esportazione,
+    senza omissioni.],
+    [#fonteIssue104,
+     #link(linkVerbaleEsterno)[VE 13/11/2026, D18.4]],
+
+    [RQ-08],
+    [Al passaggio tra tema chiaro e tema scuro, tutti i widget devono
+    adottare il tema selezionato senza richiedere il ricaricamento
+    della pagina. Testi, etichette e valori devono rimanere leggibili
+    in entrambi i temi.],
+    [#fonteIssue104, #link(linkCapitolato)[C7 §2.1]],
+  ),
+  caption: [Requisiti di qualità desiderabili],
+) <RequisitiQualitaDesiderabili>
 == Requisiti di vincolo
 === Requisiti di vincolo obbligatori
 #figure(
@@ -309,7 +447,33 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
     columns: (0.4fr, 1fr, 0.4fr),
     fill: (col, row) => if row == 0 { rgb("e8e8e8") },
     [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
-    [Codice requisito], [Testo della descrizione], [Link al riferimento],
+    [RV-01],
+    [L’architettura deve mantenere la separazione logica tra i componenti
+    che acquisiscono i dati, quelli che li elaborano per l’analisi
+    e quelli che li presentano tramite l’applicazione web.],
+    [#link(linkCapitolato)[C7 §2.2]],
+
+    [RV-02],
+    [L’assistente AI deve operare esclusivamente sui dati e sui metadati
+    messi a disposizione dalla piattaforma.],
+    [#link(linkCapitolato)[C7 §3]],
+
+    [RV-03],
+    [Le interrogazioni rivolte al livello dati non devono essere esposte
+    direttamente al frontend.],
+    [#link(linkCapitolato)[C7 §3]],
+
+    [RV-04],
+    [Il codice sorgente prodotto deve essere reso disponibile tramite
+    un repository pubblico.],
+    [#link(linkCapitolato)[C7 §5]],
+
+    [RV-05],
+    [La documentazione di progetto deve descrivere l’architettura e le
+    tecnologie utilizzate, lo schema della base di dati, il modello
+    dimensionale del data warehouse e il funzionamento della piattaforma,
+    con particolare riferimento al layer di intelligenza artificiale.],
+    [#link(linkCapitolato)[C7 §5]],
   ),
   caption: [Requisiti di vincolo obbligatori]
 ) <RequisitiVincoloObbligatori>
@@ -330,8 +494,8 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
       fill: (col, row) => if row == 0 { rgb("e8e8e8") },
       [#strong[Tipologia]], [#strong[Obbligatori]], [#strong[Desiderabili]], [#strong[Opzionali]],
       [*Funzionali*], [x], [y], [z],
-      [*Qualità*], [x], [y], [z],
-      [*Vincolo*], [x], [y], [z],
+      [*Qualità*], [4], [5], [0],
+      [*Vincolo*], [5], [0], [0],
     ),
     caption: [Riepilogo dei requisiti]
   ) <RiepilogoRequisiti>
