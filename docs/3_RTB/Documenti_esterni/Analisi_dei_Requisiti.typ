@@ -10,7 +10,7 @@
 
 #show: documento.with(
   titolo: "Analisi dei Requisiti",
-  versione: "0.2.0",
+  versione: "0.3.0",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -22,6 +22,7 @@
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
+    ("0.3.0", "2026-12-06", "Aggiunti requisiti funzionali desiderabili", EH, MMI),
     ("0.2.0", "2026-12-04", "Aggiunti requisiti funzionali obbligatori", EH, MMI),
     ("0.1.6", "2026-11-26", "Corretti errori e modificato il documento in base alle indicazioni ricevute dopo la verifica", BG, LS),
     ("0.1.5", "2026-11-24", "Modificato codice del documento per interagire con i termini tecnici presenti nel glossario", BG, LS),
@@ -145,7 +146,7 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
 #pagebreak()
 == Attori
 #figure(
-  image("Assets/attori.svg", width: 60%),
+  image("Assets/attori.svg", width: 30%),
   caption: [Attori principali del sistema SmartDashboard]
 ) \
 #figure(
@@ -153,10 +154,10 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
     columns: (0.4fr, 1fr),
     fill: (col, row) => if row == 0 { rgb("e8e8e8") },
     [#strong[Attore]], [#strong[Descrizione]],
-    [Utente], [Indica quando il @caso-d-uso è generico e può essere eseguito da qualsiasi @attore.],
-    [Dipendente], [Accede al sistema per visualizzare e analizzare i dati aziendali tramite le @dashboard.],
-    [@amministratore:cap], [Gestisce gli utenti e i relativi permessi; crea delle @dashboard aziendali.],
-    [@amministratore:cap di gestione], [Crea altri utenti, ne imposta i ruoli e gli abilita o disabilita le autorizzazioni; ha accesso alle impostazioni generali della piattaforma (configurazione @api).],
+    [Utente non autenticato], [Accede alla piattaforma senza aver effettuato l'autenticazione e può utilizzare le funzionalità pubbliche, come l'accesso al sistema.],
+    [Utente autenticato], [Accede al sistema per visualizzare le @dashboard per cui possiede i permessi, consultare i dati ed effettuare richieste all'assistente AI.],
+    [@amministratore:cap], [Oltre alle funzionalità dell'utente autenticato, crea nuove @dashboard e assegna agli utenti i relativi permessi di visualizzazione.],
+    [@amministratore:cap di gestione], [Oltre alle funzionalità dell'utente amministratore, crea e gestisce gli altri utenti, ne modifica i ruoli, abilita o disabilita funzionalità e accede alle impostazioni generali della piattaforma, comprese le configurazioni delle @api degli LLM e gli eventuali limiti di utilizzo.],
   ),
   caption: [Descrizione attori]
 ) <Attori>
