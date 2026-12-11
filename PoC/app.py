@@ -1,23 +1,41 @@
 import os
 import time
+import threading
+from collections import defaultdict, deque
 from pathlib import Path
+from typing import Literal, Optional
 
 import anthropic
 import duckdb
 import openai
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+
+import ai_edit
+import dashboard_v2 as v2
 
 CARTELLA = Path(__file__).resolve().parent
-DATABASE = CARTELLA / 'acme.duckdb'
 
 load_dotenv(CARTELLA / '.env')
 
+percorso_database = Path(os.getenv('DATABASE_PATH') or 'acme.duckdb').expanduser()
+DATABASE = percorso_database if percorso_database.is_absolute() else CARTELLA / percorso_database
+ORIGINI_CONSENTITE = [
+    origine.strip()
+    for origine in os.getenv(
+        'CORS_ORIGINS',
+        'http://localhost:5173,http://127.0.0.1:5173',
+    ).split(',')
+    if origine.strip()
+]
 MODELLO_ANTHROPIC = os.getenv('ANTHROPIC_MODEL') or 'claude-opus-5-5'
 MODELLO_OPENAI = os.getenv('OPENAI_MODEL') or 'gpt-5-mini'
 TIMEOUT = 60.0
+
+WIDGET_TABELLA = {'pivot-table', 'simple-table'}
 
 FATTURATO_NETTO = '''
     SUM(COALESCE(f.ven_lordo, 0)
@@ -29,16 +47,209 @@ FATTURATO_NETTO = '''
 '''
 
 app = FastAPI(title='PoC SmartDashboard', version='0.1.0')
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ORIGINI_CONSENTITE,
+    allow_methods=['*'],
+    allow_headers=['*'],
+)
+
+
+Dimensione = Literal['anno', 'canale']
+MISURA = 'fatturato_netto'
+LIMITE_RIGHE_PIVOT = 500
+LIMITE_COLONNE_PIVOT = 50
+
+
+class ModelloStrict(BaseModel):
+    model_config = ConfigDict(extra='forbid')
 
 
 class Prova(BaseModel):
     domanda: str = Field(default='Rispondi soltanto con la parola: funziona', max_length=500)
 
 
+class FiltroAnno(ModelloStrict):
+    campo: Literal['anno']
+    operatore: Literal['between']
+    valore: tuple[int, int]
+
+    @model_validator(mode='after')
+    def controlla_intervallo(self):
+        inizio, fine = self.valore
+        if inizio < 2010 or fine > 2026 or inizio > fine:
+            raise ValueError('Il filtro anno deve essere compreso tra 2010 e 2026.')
+        return self
+
+
+class PivotSpec(ModelloStrict):
+    righe: list[Dimensione] = Field(min_length=1, max_length=1)
+    colonne: list[Dimensione] = Field(default_factory=list, max_length=1)
+    misura: Literal['fatturato_netto'] = MISURA
+    aggregazione: Literal['sum'] = 'sum'
+    filtri: list[FiltroAnno] = Field(min_length=1, max_length=1)
+    limite: int = Field(default=100, ge=1, le=LIMITE_RIGHE_PIVOT)
+
+    @model_validator(mode='after')
+    def controlla_dimensioni(self):
+        if set(self.righe) & set(self.colonne):
+            raise ValueError('Una dimensione non può comparire sia nelle righe sia nelle colonne.')
+        return self
+
+
+class ChartSpec(ModelloStrict):
+    id: Literal['echarts-chart', 'plotly-chart']
+    renderer: Literal['echarts', 'plotly']
+    tipo: Literal['bar', 'line', 'pie', 'gauge'] = 'bar'
+    x: Literal['canale']
+    y: Literal['fatturato_netto'] = MISURA
+    titolo: str = Field(min_length=1, max_length=120)
+
+    @model_validator(mode='after')
+    def controlla_renderer(self):
+        renderer_atteso = 'echarts' if self.id == 'echarts-chart' else 'plotly'
+        if self.renderer != renderer_atteso:
+            raise ValueError('Renderer e identificativo del grafico non corrispondono.')
+        return self
+
+
+class LayoutWidget(ModelloStrict):
+    id: Literal['pivot-table', 'simple-table', 'echarts-chart', 'plotly-chart']
+    tipo: Literal['table', 'chart']
+    x: int = Field(ge=0, le=11)
+    y: int = Field(ge=0, le=1000)
+    w: int = Field(ge=1, le=12)
+    h: int = Field(ge=1, le=20)
+
+    @model_validator(mode='after')
+    def controlla_tipo_widget(self):
+        tipo_atteso = 'table' if self.id in WIDGET_TABELLA else 'chart'
+        if self.tipo != tipo_atteso:
+            raise ValueError('Tipo e identificativo del widget non corrispondono.')
+        if self.x + self.w > 12:
+            raise ValueError('Il widget supera il numero di colonne della griglia.')
+        return self
+
+
+class LayoutSpec(ModelloStrict):
+    colonne: Literal[12] = 12
+    widget: list[LayoutWidget] = Field(min_length=2, max_length=4)
+
+    @model_validator(mode='after')
+    def controlla_widget_univoci(self):
+        ids = [widget.id for widget in self.widget]
+        if len(ids) != len(set(ids)) or 'pivot-table' not in ids:
+            raise ValueError('Il layout deve avere widget univoci e includere pivot-table.')
+        return self
+
+
+class DashboardSpec(ModelloStrict):
+    versione: Literal[1] = 1
+    pivot: PivotSpec
+    grafici: list[ChartSpec] = Field(min_length=1, max_length=2)
+    layout: LayoutSpec
+
+    @model_validator(mode='after')
+    def controlla_riferimenti(self):
+        chart_ids = [chart.id for chart in self.grafici]
+        if len(chart_ids) != len(set(chart_ids)):
+            raise ValueError('Ogni renderer può comparire una sola volta.')
+        dimensions = set(self.pivot.righe + self.pivot.colonne)
+        for chart in self.grafici:
+            if chart.x not in dimensions:
+                raise ValueError('Gli assi del grafico devono essere dimensioni presenti nella pivot.')
+        # Check that all chart IDs and 'pivot-table' are present in the layout
+        expected = set(chart_ids) | {'pivot-table'}
+        actual = {widget.id for widget in self.layout.widget}
+        if not expected.issubset(actual):
+            raise ValueError('Il layout deve contenere almeno la tabella pivot e i grafici configurati.')
+        return self
+
+
 def connessione():
     if not DATABASE.exists():
         raise HTTPException(503, 'Database non trovato: eseguire prima crea_database.py')
     return duckdb.connect(str(DATABASE), read_only=True)
+
+
+def risultato_pivot(con, spec):
+    dimensioni_sql = {'anno': 'cal.anno', 'canale': 'cn.des_cod'}
+    dimensioni = spec.righe + spec.colonne
+    select_dimensioni = ', '.join(
+        f'{dimensioni_sql[nome]} AS {nome}' for nome in dimensioni
+    )
+    group_by = ', '.join(dimensioni_sql[nome] for nome in dimensioni)
+    inizio_anno, fine_anno = spec.filtri[0].valore
+    query = f'''
+        SELECT {select_dimensioni}, {FATTURATO_NETTO} AS {MISURA}
+        FROM dwh.fact_fatturato f
+        JOIN dwh.dim_calendario_custom cal ON f.id_anno_mese = cal.id
+        JOIN dwh.dim_tabgen cn ON f.sk_id_canale = cn.sk_id AND cn.tipo_tab = 'CN'
+        WHERE cal.anno BETWEEN ? AND ?
+        GROUP BY {group_by}
+        ORDER BY {group_by}
+        LIMIT ?
+    '''
+    righe = con.execute(
+        query,
+        [inizio_anno, fine_anno, LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT + 1],
+    ).fetchall()
+    if len(righe) > LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT:
+        raise HTTPException(422, 'Risultato pivot troppo ampio; restringere il filtro.')
+
+    indici_righe = list(range(len(spec.righe)))
+    indici_colonne = list(range(len(spec.righe), len(dimensioni)))
+    chiavi_righe = list(dict.fromkeys(tuple(row[i] for i in indici_righe) for row in righe))
+    chiavi_colonne = sorted(
+        {tuple(row[i] for i in indici_colonne) for row in righe},
+    ) if indici_colonne else [()]
+    if len(chiavi_righe) > spec.limite:
+        raise HTTPException(422, 'Numero di righe pivot superiore al limite richiesto.')
+    if len(chiavi_colonne) > LIMITE_COLONNE_PIVOT:
+        raise HTTPException(422, 'Numero di colonne pivot superiore al limite consentito.')
+
+    colonne = [
+        {'title': nome.replace('_', ' ').title(), 'field': nome}
+        for nome in spec.righe
+    ]
+    for chiave in chiavi_colonne:
+        if indici_colonne:
+            nome_colonna = ' / '.join(str(value) for value in chiave)
+            colonne.append({'title': nome_colonna, 'field': nome_colonna, 'hozAlign': 'right'})
+        else:
+            colonne.append({'title': 'Fatturato netto', 'field': MISURA, 'hozAlign': 'right'})
+    if indici_colonne:
+        colonne.append({'title': 'Totale', 'field': 'totale', 'hozAlign': 'right'})
+
+    valori_pivot = {}
+    for row in righe:
+        chiave_riga = tuple(row[i] for i in indici_righe)
+        chiave_colonna = tuple(row[i] for i in indici_colonne)
+        valori_pivot[(chiave_riga, chiave_colonna)] = float(row[-1] or 0)
+
+    righe_pivot = []
+    for chiave_riga in chiavi_righe:
+        record = {nome: valore for nome, valore in zip(spec.righe, chiave_riga)}
+        valori = []
+        for chiave_colonna in chiavi_colonne:
+            importo = valori_pivot.get((chiave_riga, chiave_colonna), 0)
+            valori.append(importo)
+            if indici_colonne:
+                record[' / '.join(str(value) for value in chiave_colonna)] = round(importo, 2)
+            else:
+                record[MISURA] = round(importo, 2)
+        if indici_colonne:
+            record['totale'] = round(sum(valori), 2)
+        righe_pivot.append(record)
+
+    chart_data = [
+        {
+            **{nome: row[i] for i, nome in enumerate(dimensioni)},
+            MISURA: round(float(row[-1] or 0), 2),
+        }
+        for row in righe
+    ]
+    return {'columns': colonne, 'rows': righe_pivot, 'chart_data': chart_data}
 
 
 def chiave(nome):
@@ -141,6 +352,20 @@ def fatturato(anno: int = Query(2025, ge=2010, le=2026)):
     }
 
 
+@app.post('/db/pivot')
+def pivot(dashboard: DashboardSpec):
+    con = connessione()
+    try:
+        risultato = risultato_pivot(con, dashboard.pivot)
+    finally:
+        con.close()
+    return {
+        **risultato,
+        'grafici': [chart.model_dump() for chart in dashboard.grafici],
+        'layout': dashboard.layout.model_dump(),
+    }
+
+
 @app.get('/llm/anthropic/modelli')
 def modelli_anthropic():
     try:
@@ -209,3 +434,102 @@ def prova_openai(prova: Prova = Prova()):
             'output': risposta.usage.output_tokens,
         },
     }
+
+
+# ---------------------------------------------------------------- Test 8: dashboard v2 e modifica con LLM
+LIMITE_RICHIESTE_AI = int(os.getenv('AI_RATE_LIMIT_PER_MINUTE') or 10)
+_richieste_ai = defaultdict(deque)
+_blocco_rate = threading.Lock()
+
+
+def controlla_rate_limit(origine):
+    adesso = time.monotonic()
+    with _blocco_rate:
+        coda = _richieste_ai[origine]
+        while coda and adesso - coda[0] > 60:
+            coda.popleft()
+        if len(coda) >= LIMITE_RICHIESTE_AI:
+            raise HTTPException(429, 'Troppe richieste a /ai/edit: riprovare tra un minuto.')
+        coda.append(adesso)
+
+
+def chiamata_provider(provider):
+    """Restituisce la funzione chiama(system, utente) del provider (sostituibile nei test)."""
+    if provider == 'anthropic':
+        return ai_edit.chiamata_anthropic(client_anthropic(), MODELLO_ANTHROPIC)
+    return ai_edit.chiamata_openai(client_openai(), MODELLO_OPENAI)
+
+
+class RichiestaAI(ModelloStrict):
+    provider: Literal['openai', 'anthropic']
+    prompt: str = Field(min_length=1, max_length=1000)
+    stato: Optional[v2.Stato] = None
+
+
+@app.get('/dashboard/v2/seed')
+def seed_v2():
+    return v2.seed().model_dump(mode='json', exclude_none=True)
+
+
+@app.post('/ai/edit')
+def ai_edit_endpoint(richiesta: RichiestaAI, request: Request):
+    controlla_rate_limit(request.client.host if request.client else 'locale')
+    stato = richiesta.stato or v2.seed()
+    try:
+        v2.verifica_stato_cliente(stato)
+    except v2.ErroreOperazione as errore:
+        raise HTTPException(422, str(errore))
+    chiama = chiamata_provider(richiesta.provider)
+    try:
+        esito = ai_edit.esegui_modifica(chiama, richiesta.prompt, stato)
+    except ERRORI_PROVIDER as errore:
+        raise errore_provider(richiesta.provider, errore)
+    esito['stato_nuovo'] = esito['stato_nuovo'].model_dump(mode='json', exclude_none=True)
+    return esito
+
+
+DIMENSIONI_WIDGET_SQL = {'anno': 'cal.anno', 'canale': 'cn.des_cod'}
+
+
+def dati_widget(con, widget):
+    """Dati aggregati di un widget validato: gli identificatori SQL vengono solo da allowlist."""
+    anni = list(widget.anni or (v2.ANNO_MIN, v2.ANNO_MAX))
+    dal = f'''
+        FROM dwh.fact_fatturato f
+        JOIN dwh.dim_calendario_custom cal ON f.id_anno_mese = cal.id
+        JOIN dwh.dim_tabgen cn ON f.sk_id_canale = cn.sk_id AND cn.tipo_tab = 'CN'
+        WHERE cal.anno BETWEEN ? AND ?
+    '''
+    if widget.tipo in ('kpi', 'gauge'):
+        valore = con.execute(f'SELECT {FATTURATO_NETTO} {dal}', anni).fetchone()[0] or 0
+        return {'tipo': widget.tipo, 'valore': round(float(valore), 2), 'target': widget.target}
+    if widget.tipo == 'pivot':
+        spec = PivotSpec(
+            righe=widget.righe, colonne=widget.colonne or [],
+            filtri=[{'campo': 'anno', 'operatore': 'between', 'valore': anni}],
+            limite=min(widget.limite or 100, LIMITE_RIGHE_PIVOT),
+        )
+        return {'tipo': 'pivot', **risultato_pivot(con, spec)}
+    dimensioni = [widget.dim_x] if widget.tipo in ('bar', 'line', 'pie') else list(widget.righe)
+    sql_dim = [DIMENSIONI_WIDGET_SQL[d] for d in dimensioni]
+    ordine = f'{MISURA} {"ASC" if widget.ordinamento == "asc" else "DESC"}' if (
+        widget.ordinamento or widget.tipo in ('table', 'pie')
+    ) else ', '.join(sql_dim)
+    righe = con.execute(f'''
+        SELECT {', '.join(f'{s} AS {d}' for s, d in zip(sql_dim, dimensioni))}, ROUND({FATTURATO_NETTO}, 2) AS {MISURA}
+        {dal} GROUP BY {', '.join(sql_dim)} ORDER BY {ordine} LIMIT ?
+    ''', [*anni, widget.limite or v2.LIMITE_MAX]).fetchall()
+    return {
+        'tipo': widget.tipo,
+        'dimensioni': dimensioni,
+        'righe': [{**dict(zip(dimensioni, r[:-1])), MISURA: float(r[-1] or 0)} for r in righe],
+    }
+
+
+@app.post('/db/widget-data')
+def widget_data(widget: v2.Widget):
+    con = connessione()
+    try:
+        return dati_widget(con, widget)
+    finally:
+        con.close()
