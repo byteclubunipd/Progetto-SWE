@@ -1,6 +1,7 @@
 import duckdb
+from pathlib import Path
 
-conn = duckdb.connect(r'E:\smartdashboard\acme.duckdb', read_only=True)
+conn = duckdb.connect(Path(__file__).resolve().parents[2] / 'acme.duckdb', read_only=True)
 
 # Test 2024 data
 query_2024 = """

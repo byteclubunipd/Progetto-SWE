@@ -1,7 +1,7 @@
 data/
 *.duckdb
 *.duckdb.wal
-
+out/
 .env
 .env.*
 !.env.example

@@ -368,8 +368,7 @@ async function loadPivot(baseUrl) {
                     console.info("SimpleTable edit (solo locale):", { accessor, newValue, row });
                 },
             });
-            // Nelle demo 4.x non compare mount(): lo chiamo solo se nulla è stato disegnato.
-            if (!simpleTableElement.hasChildNodes()) simpleTableInstance.mount?.();
+            simpleTableInstance.mount(); // Quick Start (vanilla): dopo il costruttore serve sempre mount()
         } catch (error) {
             console.error("SimpleTable initialization failed:", error);
             setStatus(pivotStatus, `Pivot caricata, Simple Table non disponibile: ${error.message}`, "error");

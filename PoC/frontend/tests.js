@@ -19,11 +19,26 @@ function rec(name, pass, detail) {
 
 async function mountTemp(options) {
     const host = document.createElement("div");
-    host.style.cssText = "position:fixed;left:-9999px;top:0;width:900px;height:400px";
+    // Con layout reale ma invisibile: fuori schermo (left:-9999px) la virtualizzazione potrebbe non disegnare nulla.
+    host.style.cssText = "position:fixed;left:0;top:0;width:900px;height:400px;opacity:0;pointer-events:none;z-index:-1";
     document.body.append(host);
     const table = new window.SimpleTableVanilla(host, { height: "400px", ...options });
-    if (!host.hasChildNodes()) table.mount?.();
+    table.mount(); // Quick Start (vanilla): il costruttore non basta, serve mount()
     return { table, host };
+}
+
+// Le API di pivot/export stanno sull'istanza o su getAPI(), a seconda della versione.
+const apiDi = (table, metodo) => [table, table.getAPI?.()].find((o) => typeof o?.[metodo] === "function");
+
+// Attende che la pivot produca righe (si calcola in modo asincrono). Restituisce righe e millisecondi.
+async function attendiPivot(table, timeoutMs = 20000) {
+    const inizio = performance.now();
+    while (performance.now() - inizio < timeoutMs) {
+        const righe = apiDi(table, "getPivotedRows")?.getPivotedRows?.();
+        if (Array.isArray(righe) && righe.length) return { righe, ms: performance.now() - inizio };
+        await sleep(50);
+    }
+    return { righe: [], ms: performance.now() - inizio };
 }
 
 const COLS = [
@@ -58,13 +73,8 @@ async function t1() {
     const { table, host } = await mountTemp({
         columns: COLS, rows: withIds, pivot: PIVOT, getRowId: ({ row }) => String(row.id),
     });
-    await sleep(400);
-    let pivoted = [];
-    let source = "nessuno";
-    for (const m of ["getPivotedRows", "getAllRows", "getVisibleRows"]) {
-        const r = table[m]?.();
-        if (Array.isArray(r) && r.length) { pivoted = r; source = m; break; }
-    }
+    const { righe: pivoted } = await attendiPivot(table, 5000);
+    const source = pivoted.length ? "getPivotedRows" : "nessuno";
     const grand = flat.reduce((s, f) => s + f.fatturato_netto, 0);
     const nums = pivoted.flatMap((r) => Object.values(r).filter((v) => typeof v === "number"));
     // Fallback: cerco le cifre del totale nel testo disegnato (separatori ignorati).
@@ -72,7 +82,7 @@ async function t1() {
     const inDom = [Math.floor(grand), Math.round(grand)].some((n) => text.includes(String(n)));
     const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(table)).filter((m) => !m.startsWith("_")).join(", ").slice(0, 300);
     rec("T1b pivot Simple Table: totale generale", nums.some((v) => Math.abs(v - grand) < 0.01) || inDom,
-        `atteso ${grand.toFixed(2)}; sorgente righe: ${source} (${pivoted.length}); totale nel DOM: ${inDom}; pivot attivo: ${JSON.stringify(table.getPivot?.() ?? null)?.slice(0, 80)}; metodi: ${methods}`);
+        `atteso ${grand.toFixed(2)}; sorgente righe: ${source} (${pivoted.length}); totale nel DOM: ${inDom}; pivot attivo: ${JSON.stringify(apiDi(table, "getPivot")?.getPivot() ?? null)?.slice(0, 80)}; metodi: ${methods}`);
     console.table(pivoted);
     table.destroy?.();
     host.remove();
@@ -85,21 +95,27 @@ async function t2() {
         observer = new PerformanceObserver((l) => l.getEntries().forEach((e) => { longest = Math.max(longest, e.duration); }));
         observer.observe({ entryTypes: ["longtask"] });
     } catch { /* longtask non supportato */ }
-    for (const n of [10000, 100000, 500000]) {
+    // 10.000 e 100.000 righe sono i volumi realistici di un cubo pre-aggregato (pass/fail);
+    // 500.000 è un test di stress per trovare il limite (solo informativo).
+    for (const [n, accettazione] of [[10000, true], [100000, true], [500000, false]]) {
         const rows = Array.from({ length: n }, (_, i) => ({
-            canale: `C${i % 8}`, anno: String(2020 + (i % 6)), prodotto: `P${i % 200}`, fatturato_netto: (i % 1000) + 0.5,
+            id: `r${i}`, canale: `C${i % 8}`, anno: String(2020 + (i % 6)), prodotto: `P${i % 200}`, fatturato_netto: (i % 1000) + 0.5,
         }));
         longest = 0;
         const t0 = performance.now();
         const { table, host } = await mountTemp({
             columns: [...COLS, { accessor: "prodotto", label: "Prodotto", type: "string" }],
-            rows,
+            rows, getRowId: ({ row }) => String(row.id),
             pivot: { ...PIVOT, rows: ["canale", "prodotto"] },
         });
+        const { righe, ms: msPivot } = await attendiPivot(table, 30000);
         await frames();
         const ms = performance.now() - t0;
         await sleep(100);
-        rec(`T2 pivot client-side su ${n} righe`, ms < 2000, `${ms.toFixed(0)} ms, long task max ${longest.toFixed(0)} ms (soglia proposta 2000 ms)`);
+        const attiva = righe.length > 0;
+        const dettaglio = `pivot attiva: ${attiva} (${righe.length} righe), montaggio+pivot ${ms.toFixed(0)} ms (attesa pivot ${msPivot.toFixed(0)} ms), long task max ${longest.toFixed(0)} ms`;
+        rec(`T2 pivot client-side su ${n} righe${accettazione ? "" : " (stress, informativo)"}`,
+            accettazione ? attiva && ms < 2000 : null, `${dettaglio}${accettazione ? " (soglia proposta 2000 ms)" : ""}`);
         table.destroy?.();
         host.remove();
         await sleep(50);
@@ -120,8 +136,17 @@ async function t3() {
 
 async function t4() {
     const d = D();
-    const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(d.simpleTable ?? {})).filter((m) => /export|csv|download/i.test(m));
-    rec("T4a Simple Table: metodi di export", null, methods.length ? methods.join(", ") : "nessun metodo export/csv sull'istanza vanilla (controlla la pagina docs csv-export)");
+    const csv = apiDi(d.simpleTable ?? {}, "exportToCSV");
+    if (csv) {
+        try {
+            csv.exportToCSV({ filename: "test-export-simpletable.csv" });
+            rec("T4a Simple Table: exportToCSV", true, "export CSV avviato (apri il file scaricato). XLSX e PDF non sono documentati.");
+        } catch (error) {
+            rec("T4a Simple Table: exportToCSV", false, error.message);
+        }
+    } else {
+        rec("T4a Simple Table: exportToCSV", false, "exportToCSV non trovato né sull'istanza né su getAPI()");
+    }
     for (const [fmt, available] of [["csv", true], ["xlsx", typeof window.XLSX !== "undefined"], ["pdf", typeof window.jspdf !== "undefined"]]) {
         if (!available) { rec(`T4b Tabulator ${fmt}`, false, "libreria mancante"); continue; }
         const t0 = performance.now();

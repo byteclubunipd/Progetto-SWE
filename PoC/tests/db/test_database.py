@@ -3,7 +3,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-DATABASE = Path(__file__).resolve().parent / 'acme.duckdb'
+DATABASE = Path(__file__).resolve().parents[2] / 'acme.duckdb'
 
 RIGHE_ATTESE = {
     'raw.stattab': 10_250_000,
