@@ -501,6 +501,7 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
   caption: [RFOB6 - Esportazione]
 ) <RequisitiFunzionaliObbligatori>
 ==== RFOB7 Assistente basato sull'intelligenza artificiale
+
 #figure(
   table(
     columns: (0.2fr, 1fr, 0.3fr),
@@ -510,26 +511,27 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
     [RFOB7.2], [Il sistema deve consentire agli utenti di formulare richieste relative ai dati utilizzando il linguaggio naturale.], [],
     [RFOB7.3], [L'assistente AI deve interpretare le richieste dell'utente utilizzando il modello dei dati disponibile.], [],
     [RFOB7.4], [Il sistema deve consentire la generazione automatica di visualizzazioni a partire dalle richieste in linguaggio naturale.], [],
-    [RFOB7.5], [Il sistema deve consentire all'assistente AI di individuare e proporre widget pertinenti alle richieste dell'utente.], [],
-    [RFOB7.6], [Il sistema deve consentire all'assistente AI di suggerire modifiche e integrazioni alla dashboard corrente.], [],
-    [RFOB7.7], [Il sistema deve consentire l'individuazione automatica di anomalie nei dati visualizzati.], [],
-    [RFOB7.8], [Il sistema deve consentire l'individuazione di tendenze, stagionalità e scostamenti significativi.], [],
-    [RFOB7.9], [Il sistema deve presentare gli insight individuati mediante brevi descrizioni testuali.], [],
-    [RFOB7.10], [Il sistema deve consentire all'utente di richiedere spiegazioni relative a specifici grafici o indicatori @kpi.], [],
   ),
   caption: [RFOB7 - Assistente basato sull'intelligenza artificiale]
 ) <RequisitiFunzionaliObbligatori>
 
-=== Requisiti funzionali desiderabili
+=== Requisiti Funzionali Desiderabili
+
 #figure(
   table(
-    columns: (0.4fr, 1fr, 0.4fr),
+    columns: (0.2fr, 1fr, 0.3fr),
     fill: (col, row) => if row == 0 { rgb("e8e8e8") },
     [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
-    [Codice requisito], [Testo della descrizione], [Link al riferimento],
+    [RFDE1], [Il sistema dovrebbe consentire all'assistente AI di individuare e proporre widget pertinenti alle richieste dell'utente.], [],
+    [RFDE2], [Il sistema dovrebbe consentire all'assistente AI di suggerire modifiche e integrazioni alla dashboard corrente.], [],
+    [RFDE3], [Il sistema dovrebbe consentire l'individuazione automatica di anomalie nei dati visualizzati.], [],
+    [RFDE4], [Il sistema dovrebbe consentire l'individuazione di tendenze, stagionalità e scostamenti significativi.], [],
+    [RFDE5], [Il sistema dovrebbe presentare gli insight individuati mediante brevi descrizioni testuali.], [],
+    [RFDE6], [Il sistema dovrebbe consentire all'utente di richiedere spiegazioni relative a specifici grafici o indicatori @kpi.], [],
   ),
-  caption: [Requisiti funzionali desiderabili]
+  caption: [RFD7 - Assistente basato sull'intelligenza artificiale]
 ) <RequisitiFunzionaliDesiderabili>
+
 == Requisiti di qualità
 
 === Requisiti di qualità obbligatori
