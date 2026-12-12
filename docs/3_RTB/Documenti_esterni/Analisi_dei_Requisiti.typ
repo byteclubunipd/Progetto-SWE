@@ -10,7 +10,7 @@
 
 #show: documento.with(
   titolo: "Analisi dei Requisiti",
-  versione: "0.3.0",
+  versione: "0.4.0",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -22,6 +22,7 @@
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
+    ("0.4.0", "2026-12-11", "Aggiunti casi d'uso da 1 a 11", LS, MMI),
     ("0.3.0", "2026-12-06", "Aggiunti requisiti funzionali desiderabili", EH, MMI),
     ("0.2.0", "2026-12-04", "Aggiunti requisiti funzionali obbligatori", EH, MMI),
     ("0.1.6", "2026-11-26", "Corretti errori e modificato il documento in base alle indicazioni ricevute dopo la verifica", BG, LS),
@@ -107,9 +108,9 @@ I requisiti obbligatori sono stati definiti in accordo con le indicazioni del @p
 
 == Caratteristiche dell'utente
 Il sistema si rivolge a utenti aziendali con competenze di base nell'uso di strumenti informatici e nella lettura di dati. In particolare:
-- *Dipendente*: utilizzatore della @dashboard per l'analisi e la visualizzazione dei dati aziendali.
+- *Utente autenticato*: utilizzatore della @dashboard per l'analisi e la visualizzazione dei dati aziendali.
 - *@amministratore:cap*: gestisce gli utenti e i relativi permessi; crea delle @dashboard aziendali.
-- *@amministratore:cap di gestione*: crea altri utenti, ne imposta i ruoli e gli abilita o disabilita le autorizzazioni; ha accesso alle impostazioni generali della piattaforma (configurazione @api).
+- *Amministratore di gestione*: crea altri utenti, ne imposta i ruoli e gli abilita o disabilita le autorizzazioni; ha accesso alle impostazioni generali della piattaforma (configurazione @api).
 Ogni ruolo eredita i permessi e le funzionalità del ruolo precedente, con l'aggiunta di privilegi specifici.\
 Gli utenti dovranno essere in grado di interagire con l'interfaccia del sistema, comprendere le visualizzazioni dei dati e utilizzare le funzionalità di filtraggio e personalizzazione delle @dashboard.
 == Riferimenti
@@ -155,8 +156,8 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
     fill: (col, row) => if row == 0 { rgb("e8e8e8") },
     [#strong[Attore]], [#strong[Descrizione]],
     [Utente non autenticato], [Accede alla piattaforma senza aver effettuato l'autenticazione e può utilizzare le funzionalità pubbliche, come l'accesso al sistema.],
-    [Utente autenticato], [Accede al sistema per visualizzare le @dashboard per cui possiede i permessi, consultare i dati ed effettuare richieste all'assistente AI.],
-    [@amministratore:cap], [Oltre alle funzionalità dell'utente autenticato, crea nuove @dashboard e assegna agli utenti i relativi permessi di visualizzazione.],
+    [Utente autenticato], [Accede al sistema per visualizzare le @dashboard per cui possiede i permessi, consultare i dati, applicare filtri ed effettuare richieste all'assistente AI.],
+    [@amministratore:cap], [Oltre alle funzionalità dell'utente autenticato, crea nuove @dashboard tramite interfaccia drag-and-drop o assistente AI e assegna agli utenti i relativi permessi di visualizzazione.],
     [@amministratore:cap di gestione], [Oltre alle funzionalità dell'utente amministratore, crea e gestisce gli altri utenti, ne modifica i ruoli, abilita o disabilita funzionalità e accede alle impostazioni generali della piattaforma, comprese le configurazioni delle @api degli LLM e gli eventuali limiti di utilizzo.],
   ),
   caption: [Descrizione attori]
@@ -228,6 +229,181 @@ ha riconosciuto le credenziali fornite dall'amministratore di gestione.
 
 *Postcondizioni:* La password iniziale è stata sostituita.
 Per gli accessi successivi, l'utente utilizza la nuova password.
+
+=== UC_04: Visualizzazione delle dashboard salvate <uc-visualizzazione-dashboard>
+
+*Attore primario:* Utente autenticato.
+
+*Precondizioni:* L'utente ha effettuato l'accesso al sistema e possiede i permessi necessari per visualizzare almeno una dashboard.
+
+*Trigger:* L'utente richiede di visualizzare le dashboard disponibili.
+
+*Scenario principale:*
++ L'utente accede alla sezione dedicata alle dashboard.
++ Il sistema recupera le dashboard associate all'utente e per le quali possiede i permessi di visualizzazione.
++ Il sistema mostra all'utente l'elenco delle dashboard disponibili.
++ L'utente seleziona una dashboard.
++ Il sistema recupera la configurazione salvata e mostra la dashboard selezionata.
+
+*Postcondizioni:* L'utente visualizza una dashboard recuperata dalla persistenza del sistema.
+
+*Estensioni:*
+- Se l'utente non possiede dashboard accessibili, il sistema mostra un messaggio informativo.
+- Se la dashboard selezionata non è più disponibile, il sistema segnala l'impossibilità di recuperarla.
+
+=== UC_05: Creazione e salvataggio di una dashboard <uc-creazione-dashboard>
+
+*Attore primario:* Utente amministratore.
+
+*Precondizioni:* L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per creare dashboard.
+
+*Trigger:* L'utente richiede la creazione di una nuova dashboard.
+
+*Scenario principale:*
++ L'utente avvia la creazione di una nuova dashboard.
++ L'utente definisce il nome e le caratteristiche della dashboard.
++ L'utente aggiunge e configura i widget desiderati.
++ L'utente organizza i widget all'interno della dashboard.
++ L'utente conferma il salvataggio.
++ Il sistema registra la dashboard e la relativa configurazione nella persistenza.
+
+*Postcondizioni:* La nuova dashboard è stata salvata e risulta disponibile per le successive consultazioni.
+
+*Estensioni:*
+- Se i dati inseriti non sono validi, il sistema segnala gli errori e richiede la correzione.
+- Se si verifica un errore durante il salvataggio, il sistema informa l'utente che la dashboard non è stata registrata correttamente.
+
+=== UC_06: Modifica e salvataggio di una dashboard <uc-modifica-dashboard>
+
+*Attore primario:* Utente amministratore.
+
+*Precondizioni:* L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per modificare la dashboard selezionata. La dashboard esiste nella persistenza.
+
+*Trigger:* L'utente richiede la modifica di una dashboard esistente.
+
+*Scenario principale:*
++ L'utente seleziona la dashboard da modificare.
++ Il sistema recupera la configurazione precedentemente salvata.
++ L'utente modifica le caratteristiche della dashboard, i widget o la loro disposizione.
++ L'utente conferma le modifiche.
++ Il sistema aggiorna la configurazione della dashboard nella persistenza.
+
+*Postcondizioni:* La dashboard contiene la nuova configurazione, che risulta disponibile per le successive consultazioni.
+
+*Estensioni:*
+- Se la dashboard non è più disponibile, il sistema informa l'utente.
+- Se si verifica un errore durante il salvataggio, il sistema segnala che le modifiche non sono state registrate.
+
+=== UC_07: Gestione dei permessi di visualizzazione delle dashboard <uc-gestione-permessi-dashboard>
+
+*Attore primario:* Utente amministratore.
+
+*Precondizioni:* L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire le autorizzazioni delle dashboard. Esistono almeno una dashboard e un utente registrato.
+
+*Trigger:* L'utente richiede di modificare i permessi di visualizzazione di una dashboard.
+
+*Scenario principale:*
++ L'utente seleziona la dashboard di cui desidera gestire i permessi.
++ Il sistema recupera gli utenti e i relativi permessi associati alla dashboard.
++ L'utente seleziona gli utenti a cui concedere o revocare il permesso di visualizzazione.
++ L'utente conferma le modifiche.
++ Il sistema aggiorna nella persistenza le associazioni tra utenti e dashboard.
+
+*Postcondizioni:* I permessi di visualizzazione della dashboard risultano aggiornati e vengono applicati alle successive richieste di accesso.
+
+*Estensioni:*
+- Se uno degli utenti selezionati non esiste, il sistema segnala l'errore.
+- Se si verifica un errore durante il salvataggio, il sistema informa l'utente che le modifiche non sono state registrate.
+
+=== UC_08: Creazione di un nuovo utente <uc-creazione-utente>
+
+*Attore primario:* Utente amministratore di gestione.
+
+*Precondizioni:* L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per creare nuovi utenti.
+
+*Trigger:* L'utente amministratore di gestione richiede la registrazione di un nuovo utente.
+
+*Scenario principale:*
++ L'utente amministratore di gestione accede alla sezione di gestione degli utenti.
++ Inserisce le informazioni richieste per il nuovo account.
++ Seleziona il ruolo da assegnare al nuovo utente.
++ Conferma la creazione dell'account.
++ Il sistema registra le informazioni dell'utente e il ruolo assegnato nella persistenza.
++ Il sistema conferma l'avvenuta creazione dell'account.
+
+*Postcondizioni:* Il nuovo utente è registrato nella piattaforma e dispone del ruolo assegnato.
+
+*Estensioni:*
+- Se le informazioni inserite non sono valide, il sistema segnala gli errori.
+- Se esiste già un account con lo stesso username, il sistema impedisce la registrazione e informa l'amministratore.
+- Se si verifica un errore durante il salvataggio, il sistema segnala che l'account non è stato creato.
+
+=== UC_09: Modifica dei dati e del ruolo di un utente <uc-modifica-utente>
+
+*Attore primario:* Utente amministratore di gestione.
+
+*Precondizioni:* L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire gli account. L'utente da modificare è registrato nella piattaforma.
+
+*Trigger:* L'utente amministratore di gestione richiede la modifica delle informazioni o del ruolo di un account.
+
+*Scenario principale:*
++ L'utente amministratore di gestione seleziona l'account da modificare.
++ Il sistema recupera le informazioni associate all'account.
++ L'utente amministratore di gestione modifica i dati o il ruolo assegnato.
++ Conferma le modifiche.
++ Il sistema aggiorna le informazioni dell'account nella persistenza.
+
+*Postcondizioni:* Le informazioni e il ruolo dell'utente risultano aggiornati nella piattaforma.
+
+*Estensioni:*
+- Se l'account selezionato non esiste, il sistema segnala l'impossibilità di effettuare la modifica.
+- Se i dati inseriti non sono validi, il sistema richiede la loro correzione.
+- Se si verifica un errore durante il salvataggio, il sistema informa l'amministratore che le modifiche non sono state registrate.
+
+=== UC_10: Gestione delle impostazioni generali della piattaforma <uc-gestione-impostazioni>
+
+*Attore primario:* Utente amministratore di gestione.
+
+*Precondizioni:* L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per accedere alle impostazioni generali.
+
+*Trigger:* L'utente amministratore di gestione richiede di visualizzare o modificare le impostazioni della piattaforma.
+
+*Scenario principale:*
++ L'utente amministratore di gestione accede alla sezione delle impostazioni generali.
++ Il sistema recupera le configurazioni attualmente salvate.
++ L'utente modifica le impostazioni desiderate, comprese le configurazioni delle API degli LLM e gli eventuali limiti di utilizzo.
++ L'utente conferma le modifiche.
++ Il sistema verifica la validità delle configurazioni inserite.
++ Il sistema registra le nuove impostazioni nella persistenza.
+
+*Postcondizioni:* Le impostazioni generali della piattaforma risultano aggiornate.
+
+*Estensioni:*
+- Se le configurazioni inserite non sono valide, il sistema segnala gli errori e richiede la correzione.
+- Se si verifica un errore durante il salvataggio, il sistema informa l'utente che le modifiche non sono state registrate.
+
+=== UC_11: Abilitazione e disabilitazione delle funzionalità <uc-gestione-funzionalita>
+
+*Attore primario:* Utente amministratore di gestione.
+
+*Precondizioni:* L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire le funzionalità della piattaforma.
+
+*Trigger:* L'utente amministratore di gestione richiede di abilitare o disabilitare una funzionalità.
+
+*Scenario principale:*
++ L'utente amministratore di gestione accede alla sezione di gestione delle funzionalità.
++ Il sistema recupera lo stato delle funzionalità attualmente disponibili.
++ L'utente seleziona la funzionalità da modificare.
++ L'utente ne modifica lo stato, abilitandola o disabilitandola.
++ L'utente conferma la modifica.
++ Il sistema aggiorna lo stato della funzionalità nella persistenza.
+
+*Postcondizioni:* Lo stato della funzionalità risulta aggiornato e viene applicato dalla piattaforma.
+
+*Estensioni:*
+- Se la funzionalità selezionata non è disponibile, il sistema segnala l'impossibilità di modificarne lo stato.
+- Se si verifica un errore durante il salvataggio, il sistema informa l'utente che la modifica non è stata registrata.
+
 #pagebreak()
 
 = Requisiti
