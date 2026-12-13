@@ -22,6 +22,8 @@
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
+    ("0.4.2", "2026-12-13", "Aggiornati il diagramma e gli scenari di autenticazione.", LS, MMI),
+    ("0.4.1", "2026-12-11", "Rivisti i requisiti di vincolo e riclassificata la consegna del codice sorgente tra i requisiti di qualità. Aggiornata la tabella di riepilogo.", LS, MMI),
     ("0.4.0", "2026-12-11", "Aggiunti casi d'uso da 1 a 11", LS, MMI),
     ("0.3.0", "2026-12-06", "Aggiunti requisiti funzionali desiderabili", EH, MMI),
     ("0.2.0", "2026-12-04", "Aggiunti requisiti funzionali obbligatori", EH, MMI),
@@ -194,6 +196,10 @@ l'accesso al sistema.
 
 *Postcondizioni:* Al termine del login, l'utente dispone di una sessione
 autenticata e può accedere alle funzionalità previste dal proprio ruolo.
+
+*Scadenza della sessione:* Dopo un periodo di inattività, il sistema
+termina la sessione. Per accedere nuovamente alle funzionalità riservate,
+l'utente deve autenticarsi di nuovo.
 
 *Scenari alternativi:*
 - *Primo accesso con credenziali iniziali valide.* Il sistema richiede
@@ -612,6 +618,22 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
     dimensionale del data warehouse e il funzionamento della piattaforma,
     con particolare riferimento al layer di intelligenza artificiale.],
     [#link(linkCapitolato)[C7 §5]],
+
+    [RQ-11],
+    [Il codice sorgente prodotto deve essere reso disponibile
+    tramite un repository pubblico.],
+    [#link(linkCapitolato)[C7 §5]],
+
+    [RQ-12],
+    [Il gruppo deve verificare le risposte dell’assistente AI mediante
+    una suite di test empirici che associ a ciascuna richiesta di prova
+    una risposta attesa con cui confrontare il risultato ottenuto.],
+    [#link(linkVerbaleErgon04)[VE 04/11/2026, §3.3]],
+
+    [RQ-13],
+    [Le attività di progetto devono essere svolte secondo le procedure
+    definite nelle Norme di Progetto del gruppo ByteClub.],
+    [Norme di Progetto, decisione interna del gruppo],
   ),
   caption: [Requisiti di qualità obbligatori],
 ) <RequisitiQualitaObbligatori>
@@ -721,11 +743,6 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
     direttamente al frontend.],
     [#link(linkCapitolato)[C7 §3]],
 
-    [RV-04],
-    [Il codice sorgente prodotto deve essere reso disponibile tramite
-    un repository pubblico.],
-    [#link(linkCapitolato)[C7 §5]],
-
   ),
   caption: [Requisiti di vincolo obbligatori]
 ) <RequisitiVincoloObbligatori>
@@ -746,8 +763,8 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
       fill: (col, row) => if row == 0 { rgb("e8e8e8") },
       [#strong[Tipologia]], [#strong[Obbligatori]], [#strong[Desiderabili]], [#strong[Opzionali]],
       [*Funzionali*], [x], [y], [z],
-      [*Qualità*], [4], [3], [0],
-      [*Vincolo*], [4], [0], [0],
+      [*Qualità*], [7], [3], [0],
+      [*Vincolo*], [3], [0], [0],
       [*Prestazionali*], [1], [2], [0],
     ),
     caption: [Riepilogo dei requisiti]
