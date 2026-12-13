@@ -1,14 +1,22 @@
+import json
 from types import SimpleNamespace
+from pathlib import Path
 
 import anthropic
+import duckdb
 import httpx2
 import openai
 import pytest
 from fastapi.testclient import TestClient
+import sys
+from pathlib import Path
 
+RADICE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(RADICE))
 import app as modulo
 
 client = TestClient(modulo.app)
+SPEC_PATH = Path(__file__).resolve().parents[2] / 'dashboard' / 'v2' / 'dashboard-spec.json'
 
 
 def errore_http(classe, stato):
@@ -63,6 +71,18 @@ def test_salute_non_mostra_le_chiavi(chiavi):
     assert risposta.status_code == 200
     assert risposta.json()['chiavi'] == {'anthropic': True, 'openai': True}
     assert 'chiave-finta' not in risposta.text
+
+
+def test_cors_consente_il_frontend_locale():
+    risposta = client.options(
+        '/db/fatturato',
+        headers={
+            'Origin': 'http://localhost:5173',
+            'Access-Control-Request-Method': 'GET',
+        },
+    )
+    assert risposta.status_code == 200
+    assert risposta.headers['access-control-allow-origin'] == 'http://localhost:5173'
 
 
 @pytest.mark.parametrize('provider, finto', [('anthropic', FintoAnthropic), ('openai', FintoOpenAI)])
@@ -140,3 +160,102 @@ def test_fatturato_per_canale():
 
 def test_fatturato_anno_fuori_intervallo():
     assert client.get('/db/fatturato', params={'anno': 1999}).status_code == 422
+
+
+@pytest.fixture
+def database_pivot(monkeypatch, tmp_path):
+    database = tmp_path / 'pivot.duckdb'
+    con = duckdb.connect(str(database))
+    con.execute('CREATE SCHEMA dwh')
+    con.execute('CREATE TABLE dwh.dim_calendario_custom (id INTEGER, anno INTEGER)')
+    con.execute(
+        'CREATE TABLE dwh.dim_tabgen (sk_id INTEGER, tipo_tab VARCHAR, des_cod VARCHAR)'
+    )
+    con.execute('''
+        CREATE TABLE dwh.fact_fatturato (
+            id_anno_mese INTEGER,
+            sk_id_canale INTEGER,
+            ven_lordo DOUBLE,
+            ven_incondizionato DOUBLE,
+            ven_offerta DOUBLE,
+            ven_canvass DOUBLE,
+            ven_finanziari DOUBLE,
+            res_lordo DOUBLE,
+            res_incondizionato DOUBLE,
+            res_offerta DOUBLE,
+            res_canvass DOUBLE,
+            res_finanziari DOUBLE
+        )
+    ''')
+    con.executemany(
+        'INSERT INTO dwh.dim_calendario_custom VALUES (?, ?)',
+        [(1, 2023), (2, 2024), (3, 2025)],
+    )
+    con.executemany(
+        'INSERT INTO dwh.dim_tabgen VALUES (?, ?, ?)',
+        [(10, 'CN', 'Canale A'), (20, 'CN', 'Canale B'), (10, 'XX', 'Da escludere')],
+    )
+    records = [
+        (2, 10, 100, 10, 0, 0, 0, 20, 0, 0, 0, 0),
+        (2, 20, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+        (3, 10, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+        (3, 20, 120, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+        (1, 10, 999, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+    ]
+    con.executemany('INSERT INTO dwh.fact_fatturato VALUES (' + ','.join('?' for _ in range(12)) + ')', records)
+    con.close()
+    monkeypatch.setattr(modulo, 'DATABASE', database)
+    return database
+
+
+def test_specifica_json_tipizzata_esegue_pivot_attesa(database_pivot):
+    spec = json.loads(SPEC_PATH.read_text(encoding='utf-8'))
+    risposta = client.post('/db/pivot', json=spec)
+    assert risposta.status_code == 200
+    risultato = risposta.json()
+    assert risultato['columns'] == [
+        {'title': 'Canale', 'field': 'canale'},
+        {'title': '2024', 'field': '2024', 'hozAlign': 'right'},
+        {'title': '2025', 'field': '2025', 'hozAlign': 'right'},
+        {'title': 'Totale', 'field': 'totale', 'hozAlign': 'right'},
+    ]
+    assert risultato['rows'] == [
+        {'canale': 'Canale A', '2024': 70.0, '2025': 200.0, 'totale': 270.0},
+        {'canale': 'Canale B', '2024': 50.0, '2025': 120.0, 'totale': 170.0},
+    ]
+    assert risultato['chart_data'] == [
+        {'canale': 'Canale A', 'anno': 2024, 'fatturato_netto': 70.0},
+        {'canale': 'Canale A', 'anno': 2025, 'fatturato_netto': 200.0},
+        {'canale': 'Canale B', 'anno': 2024, 'fatturato_netto': 50.0},
+        {'canale': 'Canale B', 'anno': 2025, 'fatturato_netto': 120.0},
+    ]
+    assert risultato['grafici'] == spec['grafici']
+    assert risultato['layout'] == spec['layout']
+
+
+def test_pivot_senza_dimensione_colonne(database_pivot):
+    spec = json.loads(SPEC_PATH.read_text(encoding='utf-8'))
+    spec['pivot']['colonne'] = []
+    risposta = client.post('/db/pivot', json=spec)
+    assert risposta.status_code == 200
+    risultato = risposta.json()
+    assert risultato['columns'] == [
+        {'title': 'Canale', 'field': 'canale'},
+        {'title': 'Fatturato netto', 'field': 'fatturato_netto', 'hozAlign': 'right'},
+    ]
+    assert risultato['rows'] == [
+        {'canale': 'Canale A', 'fatturato_netto': 270.0},
+        {'canale': 'Canale B', 'fatturato_netto': 170.0},
+    ]
+
+
+@pytest.mark.parametrize('modifica', [
+    lambda spec: spec['pivot'].__setitem__('righe', ['tabella_non_autorizzata']),
+    lambda spec: spec['pivot']['filtri'][0].__setitem__('valore', [2025, 2024]),
+    lambda spec: spec['pivot'].__setitem__('sql', 'DROP TABLE dwh.fact_fatturato'),
+])
+def test_pivot_rifiuta_specifiche_non_valide(database_pivot, modifica):
+    spec = json.loads(SPEC_PATH.read_text(encoding='utf-8'))
+    modifica(spec)
+    risposta = client.post('/db/pivot', json=spec)
+    assert risposta.status_code == 422
