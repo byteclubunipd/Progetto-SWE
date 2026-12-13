@@ -1,5 +1,9 @@
 import duckdb
-conn = duckdb.connect(r'E:\smartdashboard\acme.duckdb', read_only=True)
+from pathlib import Path
+
+CARTELLA = Path(__file__).resolve().parent
+
+conn = duckdb.connect(CARTELLA / 'acme.duckdb', read_only=True)
 query = """
 SELECT cn.des_cod AS canale, 2025 as anno, 
         SUM(COALESCE(f.ven_lordo, 0)
