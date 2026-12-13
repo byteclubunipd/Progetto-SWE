@@ -5,9 +5,9 @@
 #let gruppo = "ByteClub"
 #let linkCapitolato = "https://www.math.unipd.it/~tullio/IS-1/2026/Progetto/C7-SD.pdf"
 #let linkLezioneAnalisi = "https://www.math.unipd.it/~tullio/IS-1/2026/Dispense/T05.pdf"
-#let linkVerbaleEsterno = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/2_Candidatura/Verbali/Esterni/VE_2026-11-13.pdf"
+#let linkVerbaleEsterno = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Verbali/Esterni/VE_2026-11-13.pdf"
+#let linkVerbaleErgon04 = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/2_Candidatura/Verbali/Esterni/VE_2026-11-04.pdf"
 #let linkNormeProgetto = "InserireLinkNormeProgetto"
-
 #show: documento.with(
   titolo: "Analisi dei Requisiti",
   versione: "0.4.0",
@@ -119,6 +119,7 @@ Gli utenti dovranno essere in grado di interagire con l'interfaccia del sistema,
 - #link(linkCapitolato)[#underline[@capitolato:cap] C7 - Ergon Informatica S.r.l. - SmartDashboard]. Ultima consultazione: 2026-11-13.
 === Riferimenti informativi
 - #link(linkVerbaleEsterno)[#underline[Verbale esterno del 2026-11-13]]. Ultima consultazione: 2026-11-13.
+- #link(linkVerbaleErgon04)[#underline[Verbale esterno del 2026-11-04]]. Ultima consultazione: 2026-12-13.
 - #link(linkLezioneAnalisi)[#underline[Lezione del prof. Tullio sull'@analisi-dei-requisiti]]. Ultima consultazione: 2026-11-15.
 - #underline[@glossario:cap]. Ultima consultazione: 2026-11-13.
 = Casi d'uso
@@ -136,8 +137,14 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
     [Scenario principale], [La sequenza ragionevole delle operazioni che l’@attore deve effettuare per portare a compimento lo scenario.],
     [Precondizioni], [Lista di elementi necessari per far sì che l’@attore possa soddisfare il @caso-d-uso in oggetto.],
     [Postcondizioni], [Lista di elementi che descrive le modifiche effettuate internamente dopo il corretto avvenimento dello scenario principale.],
-    [Scenario alternativo], [Rappresenta un comportamento valido ma non principale, che devia dal flusso base a causa di errori.],
-    [Inclusioni], [Ulteriori Casi d’Uso che l’@attore deve compiere per portare a termine lo scenario.],
+    [Scenari alternativi],
+    [Percorsi diversi dallo scenario principale che conducono
+    alle medesime postcondizioni di successo.],
+
+    [Scenari di errore],
+    [Situazioni in cui il caso d'uso non raggiunge le postcondizioni
+    di successo. Per ciascuna si indicano la condizione che la provoca,
+    l'esito per l'attore e l'eventuale caso d'uso collegato.],    [Inclusioni], [Ulteriori Casi d’Uso che l’@attore deve compiere per portare a termine lo scenario.],
     [Estensioni], [Relazione che aggiunge comportamento opzionale o alternativo a un caso d’uso completo, attivata solo al verificarsi di una condizione specifica.],
     [Specializzazioni], [Rappresentazioni di varianti del caso d’uso generale, sono tra loro mutualmente esclusive. Non impongono un percorso di esecuzione obbligatorio.],
     [Trigger], [Evento o @funzionalita che avvia il @caso-d-uso.],
@@ -185,16 +192,19 @@ l'accesso al sistema.
 + Il sistema riconosce le credenziali e consente all'utente di accedere
   alle funzionalità previste dal suo ruolo.
 
-*Postcondizioni:* L'autenticazione è avvenuta correttamente e l'utente
-ha accesso alle funzionalità associate al proprio ruolo.
+*Postcondizioni:* Al termine del login, l'utente dispone di una sessione
+autenticata e può accedere alle funzionalità previste dal proprio ruolo.
 
-*Estensioni:*
-- Se le credenziali inserite non sono valide, l'utente visualizza
-  un messaggio di errore (si veda @uc-errore-login).
-- Se l'utente accede per la prima volta con le credenziali fornite
-  dall'amministratore di gestione, il sistema richiede la modifica
-  della password prima di consentire l'accesso alle funzionalità
-  del ruolo (si veda @uc-password-iniziale).
+*Scenari alternativi:*
+- *Primo accesso con credenziali iniziali valide.* Il sistema richiede
+  la modifica della password iniziale (si veda @uc-password-iniziale).
+  Completata la modifica, l'utente accede alle funzionalità previste
+  dal proprio ruolo.
+
+*Scenari di errore:*
+- *Credenziali non valide.* Il sistema segnala che l'autenticazione
+  non è riuscita (si veda @uc-errore-login). L'utente rimane
+  non autenticato e può effettuare un nuovo tentativo.
 
 === UC_02: Visualizzazione dell'errore di autenticazione <uc-errore-login>
 
@@ -404,12 +414,45 @@ Per gli accessi successivi, l'utente utilizza la nuova password.
 - Se la funzionalità selezionata non è disponibile, il sistema segnala l'impossibilità di modificarne lo stato.
 - Se si verifica un errore durante il salvataggio, il sistema informa l'utente che la modifica non è stata registrata.
 
+=== UC_12: Modifica volontaria della password <uc-modifica-password>
+
+*Attore primario:* Utente.
+
+*Precondizioni:* L'utente ha una sessione autenticata attiva.
+
+*Trigger:* L'utente richiede di modificare la propria password.
+
+*Scenario principale:*
++ L'utente accede alla funzione di modifica della password.
++ L'utente inserisce la nuova password e invia la richiesta.
++ Il sistema aggiorna la password e comunica l'esito all'utente.
+
+*Postcondizioni:* Per gli accessi successivi è valida la nuova
+password. La password precedente non consente più l'accesso.
+
+=== UC_13: Reimpostazione della password dimenticata <uc-password-dimenticata>
+
+*Obiettivo:* Consentire all'utente che ha dimenticato la password
+di recuperare l'accesso al proprio account.
+
+*Precondizioni:* L'utente dispone di un account e non ricorda
+la password necessaria per accedere.
+
+*Postcondizioni di successo:* L'utente può autenticarsi con una
+nuova password.
+
+*Da chiarire con la proponente:* Chi avvia ed esegue la procedura
+di reimpostazione, come viene verificata l'identità dell'utente
+e quali passaggi sono richiesti per impostare la nuova password.
 #pagebreak()
 
 = Requisiti
 Vengono ora descritti i requisiti individuati dal gruppo ByteClub.\ I requisiti vengono classificati in:
 - *Funzionali*: requisiti che individuano ciò che il sistema deve presentare per soddisfare l’aspettativa.
 - *Qualità*: requisiti che individuano la qualità del @progetto realizzato.
+- *Prestazionali*: requisiti che specificano il comportamento atteso
+  del sistema in termini misurabili, come i tempi di elaborazione
+  e di risposta al variare del carico.
 - *Vincolo*: requisiti che individuano le restrizioni del sistema, come ad esempio l’utilizzo di determinate tecnologie e di specifiche caratteristiche tecniche.
 Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(linkNormeProgetto)[#underline[@norme-di-progetto]].
 
@@ -549,22 +592,26 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
     [#link(linkCapitolato)[C7 §2.1],
      #link(linkVerbaleEsterno)[VE 13/11/2026, D18.3]],
 
-    [RQ-02],
-    [La piattaforma deve mantenere contenuti i tempi di caricamento
-    delle dashboard anche per dataset di grandi dimensioni.],
-    [#link(linkCapitolato)[C7 §2.1]],
-
     [RQ-03],
-    [Il sistema deve verificare la coerenza delle risposte generate
-    dall’assistente AI con i dati e i metadati utilizzati per
-    rispondere alla richiesta.],
-    [#link(linkCapitolato)[C7 §3]],
+    [Le risposte generate dall’assistente AI devono essere coerenti
+    con i dati e i metadati pertinenti alla richiesta dell’utente.],
+    [#link(linkCapitolato)[C7 §3],
+     #link(linkVerbaleErgon04)[VE 04/11/2026, §3.3]],
 
     [RQ-09],
     [Il sistema deve impedire a un utente autenticato di consultare
     o modificare una dashboard per la quale non dispone dei permessi,
     anche in caso di richiesta diretta tramite API.],
-    [#link(linkCapitolato)[C7 §2.1], Analisi interna del gruppo],
+    [#link(linkCapitolato)[C7 §2.1],
+     #link(linkVerbaleErgon04)[VE 04/11/2026, §3.4],
+     Analisi interna del gruppo],
+
+    [RQ-10],
+    [La documentazione di progetto deve descrivere l’architettura e le
+    tecnologie utilizzate, lo schema della base di dati, il modello
+    dimensionale del data warehouse e il funzionamento della piattaforma,
+    con particolare riferimento al layer di intelligenza artificiale.],
+    [#link(linkCapitolato)[C7 §5]],
   ),
   caption: [Requisiti di qualità obbligatori],
 ) <RequisitiQualitaObbligatori>
@@ -581,11 +628,6 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
     fill: (col, row) => if row == 0 { rgb("e8e8e8") },
     [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
 
-    [RQ-04],
-    [Per dataset fino a 100.000 righe, il tempo trascorso tra la
-    richiesta di elaborazione di una tabella pivot e la disponibilità
-    del risultato deve essere inferiore a 2 secondi.],
-    [#fonteIssue104],
 
     [RQ-05],
     [A parità di dati, filtri, raggruppamenti e funzione di
@@ -594,12 +636,6 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
     calcolati sui dati restituiti dalle API.],
     [#fonteIssue104],
 
-    [RQ-06],
-    [Per un’operazione eseguita sullo stesso dataset da più utenti
-    contemporaneamente, il tempo di risposta deve rientrare nella
-    soglia prevista per il carico di prova. Il numero di richieste
-    simultanee e la soglia di latenza sono da concordare.],
-    [#fonteIssue104],
 
     [RQ-07],
     [Per la selezione esportata, le intestazioni, i valori e le
@@ -618,6 +654,50 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
   ),
   caption: [Requisiti di qualità desiderabili],
 ) <RequisitiQualitaDesiderabili>
+== Requisiti prestazionali
+
+=== Requisiti prestazionali obbligatori
+
+#figure(
+  table(
+    columns: (0.4fr, 1fr, 0.4fr),
+    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
+
+    [RQ-02],
+    [La piattaforma deve mantenere contenuti i tempi di caricamento
+    delle dashboard anche per dataset di grandi dimensioni.
+    Il volume di riferimento e il tempo massimo di caricamento
+    sono da concordare con la proponente.],
+    [#link(linkCapitolato)[C7 §2.1]],
+  ),
+  caption: [Requisiti prestazionali obbligatori],
+) <RequisitiPrestazionaliObbligatori>
+
+=== Requisiti prestazionali desiderabili
+
+#figure(
+  table(
+    columns: (0.4fr, 1fr, 0.4fr),
+    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    [#strong[Codice]], [#strong[Descrizione]], [#strong[Fonti]],
+
+    [RQ-04],
+    [Per dataset fino a 100.000 righe, il tempo trascorso tra la
+    richiesta di elaborazione di una tabella pivot e la disponibilità
+    del risultato deve essere inferiore a 2 secondi. Per dataset
+    più grandi, il tempo accettabile è da concordare con la proponente.],
+    [#fonteIssue104],
+
+    [RQ-06],
+    [Il tempo di risposta a richieste simultanee deve rispettare
+    la soglia prevista per il carico di prova. Il numero di richieste
+    concorrenti, l’operazione di riferimento e la soglia di latenza
+    sono da concordare con la proponente.],
+    [#fonteIssue104],
+  ),
+  caption: [Requisiti prestazionali desiderabili],
+) <RequisitiPrestazionaliDesiderabili>
 == Requisiti di vincolo
 === Requisiti di vincolo obbligatori
 #figure(
@@ -646,12 +726,6 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
     un repository pubblico.],
     [#link(linkCapitolato)[C7 §5]],
 
-    [RV-05],
-    [La documentazione di progetto deve descrivere l’architettura e le
-    tecnologie utilizzate, lo schema della base di dati, il modello
-    dimensionale del data warehouse e il funzionamento della piattaforma,
-    con particolare riferimento al layer di intelligenza artificiale.],
-    [#link(linkCapitolato)[C7 §5]],
   ),
   caption: [Requisiti di vincolo obbligatori]
 ) <RequisitiVincoloObbligatori>
@@ -672,8 +746,9 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
       fill: (col, row) => if row == 0 { rgb("e8e8e8") },
       [#strong[Tipologia]], [#strong[Obbligatori]], [#strong[Desiderabili]], [#strong[Opzionali]],
       [*Funzionali*], [x], [y], [z],
-      [*Qualità*], [4], [5], [0],
-      [*Vincolo*], [5], [0], [0],
+      [*Qualità*], [4], [3], [0],
+      [*Vincolo*], [4], [0], [0],
+      [*Prestazionali*], [1], [2], [0],
     ),
     caption: [Riepilogo dei requisiti]
   ) <RiepilogoRequisiti>
