@@ -131,19 +131,19 @@
       id: 43,
       titolo: "Recupero e reimpostazione della password",
       descrizione: [
-        Il gruppo ha chiesto se sia richiesto un sistema di recupero della password. La proponente ha indicato che è opportuno prevedere l'invio di un'email con un collegamento per reimpostare la password, e che il super amministratore deve poter reimpostare la password degli utenti assegnandone una nuova.
+        Il gruppo ha chiesto se sia richiesto un sistema di recupero della password. La proponente ha indicato che è opportuno prevedere l'invio di un'email con un collegamento per reimpostare la password, e che l'amministratore di gestione deve poter reimpostare la password degli utenti assegnandone una nuova.
       ],
-      decisione: [Sono previsti il recupero della password tramite email e la reimpostazione della password degli utenti da parte del super amministratore.],
+      decisione: [Sono previsti il recupero della password tramite email e la reimpostazione della password degli utenti da parte del amministratore di gestione.],
     ),
     (
       id: 44,
       titolo: "Gerarchia degli attori",
       descrizione: [
-        Il gruppo ha proposto una gerarchia in cui l'amministratore è una specializzazione dell'utente autenticato, e ha chiesto se il super amministratore, che gestisce utenti, permessi e limiti delle API, debba poter fare anche ciò che fanno gli altri utenti.
+        Il gruppo ha proposto una gerarchia in cui l'amministratore è una specializzazione dell'utente autenticato, e ha chiesto se l'amministratore di gestione, che gestisce utenti, permessi e limiti delle API, debba poter fare anche ciò che fanno gli altri utenti.
 
-        La proponente ha confermato che il super amministratore deve poter anche visualizzare e modificare le dashboard: è tipicamente un utente tecnico, con configurazioni aggiuntive come le chiavi dell'AI, a cui gli altri si rivolgono quando un dato non torna, e deve quindi poter accedere a quei dati.
+        La proponente ha confermato che l'amministratore di gestione deve poter anche visualizzare e modificare le dashboard: è tipicamente utente tecnico, con configurazioni aggiuntive come le chiavi dell'AI, a cui gli altri si rivolgono quando un dato non torna, e deve quindi poter accedere a quei dati.
       ],
-      decisione: [Il super amministratore eredita le funzionalità degli altri utenti, compresa la visualizzazione e la modifica delle dashboard, oltre alle configurazioni tecniche.],
+      decisione: [L'amministratore di gestione eredita le funzionalità degli altri utenti, compresa la visualizzazione e la modifica delle dashboard, oltre alle configurazioni tecniche.],
     ),
     (
       id: 45,
@@ -186,7 +186,7 @@
       descrizione: [
         Il gruppo ha chiesto se l'esportazione debba essere disponibile a tutti gli utenti o soggetta a un'autorizzazione dell'amministratore.
       ],
-      decisione: [L'esportazione può essere disponibile a tutti gli utenti. La possibilità di disabilitarla per alcuni utenti è da classificare tra i requisiti desiderabili o facoltativi.],
+      decisione: [L'esportazione può essere disponibile a tutti gli utenti. La possibilità di disabilitarla per alcuni utenti è da classificare tra i requisiti desiderabili o opzionali.],
     ),
     (
       id: 50,
