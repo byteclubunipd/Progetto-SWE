@@ -7,15 +7,16 @@
 #show: documento.with(
   titolo: "Norme di Progetto",
   mostraRegistro: true,
-  versione: "0.4.0",
+  versione: "0.4.1",
   stato: "In redazione",
-  redazione: EH,
-  verifica: LS,
-  approvazione: RP,
+  redazione: (EH,RP),
+  verifica: (LS,BG),
+  approvazione: "",
   uso: "Interno",
   destinatari: "Tutti i componenti del gruppo ByteClub",
   proprietario: "ByteClub",
   registroModifiche: (
+    ("0.4.1", "2026-12-15", "Aggiunta della sezione Diagrammi: stile grafico, leggibilità e uso del template dei casi d'uso.", RP, BG),
     ("0.4.0", "2026-11-28", "Riorganizzazione del documento e correzione degli errori evidenziati.", EH, LS),
     ("0.3.1", "2026-11-27", "Evidenziazione dei termini da Glossario.", EH, LS),
     ("0.3.0", "2026-11-20", "Aggiornamento delle norme per project board, issue, conteggio ore, gestione delle chiavi API e utilizzo del Glossario.", EH, LS),
@@ -229,6 +230,35 @@ python .@github/scripts/build_documents.py
 ```
 
 Il comando richiede che @typst sia installato e aggiorna i PDF in `docs/6_Output/` e il sito generato in `website/build/`. La documentazione destinata alla consultazione viene pubblicata attraverso @github Pages.
+
+=== Diagrammi
+
+I diagrammi dei casi d'uso sono realizzati direttamente in @typst con il template `docs/5_Templates/uml.typ`, basato sul pacchetto `@preview/fletcher`. Non devono essere inseriti come immagini esterne.
+
+*Stile grafico.* Colori, spessori e dimensioni del testo sono definiti una sola volta in `docs/5_Templates/base.typ` (voci `diagramma*`) e riprendono la palette delle tabelle dei documenti:
+
+- casi d'uso: ellisse con riempimento lilla chiaro (`tabellaTotale`) e tratto scuro;
+- riquadro di sistema: riempimento azzurro chiarissimo (`tabellaRigaPari`) con titolo in grassetto;
+- associazioni e generalizzazioni: linea continua grigio scuro; `extend` e `include`: freccia tratteggiata con etichetta «extend» o «include» posta sopra la linea;
+- testo nero a 9pt (etichette 8pt, titolo di sistema 10pt).
+
+*Leggibilità.* Un diagramma più largo della pagina viene ridotto automaticamente. Se la scala scende sotto il 70% la compilazione si interrompe con un errore: in tal caso si riduce `spazio` o si divide il diagramma in due figure. I colori sono scelti per mantenere il contrasto anche nel PDF stampato in bianco e nero.
+
+*Uso.* Si importa il template e si compone il diagramma con le funzioni `attore`, `caso-uso`, `associazione`, `estende`, `includi`, `generalizza`, inserendolo in una `figure` con didascalia:
+
+```typ
+#import "/docs/5_Templates/uml.typ": diagramma-uc, attore, caso-uso, associazione
+#figure(
+  diagramma-uc("SmartDashboard", racchiudi: (<uc1>,),
+    attore((0, 0), "Utente", <utente>),
+    caso-uso((1, 0), "UC_01", "Autenticazione", <uc1>),
+    associazione(<utente>, <uc1>),
+  ),
+  caption: [Casi d'uso relativi all'autenticazione],
+)
+```
+
+Le coordinate sono celle di una griglia (x verso destra, y verso il basso). Esempi completi si trovano nell'Analisi dei Requisiti, sezione Lista casi d'uso. Per cambiare lo stile di tutti i diagrammi si modificano solo le voci `diagramma*` di `base.typ`.
 
 == Gestione della Configurazione
 
