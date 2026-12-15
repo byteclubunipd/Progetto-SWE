@@ -51,12 +51,12 @@
 
 
 #let ore-preventivate-componenti-sprint-3 = (
-  (0, 0, 0, 0, 0, 0),
-  (0, 0, 0, 0, 0, 0),
-  (0, 0, 0, 0, 0, 0),
-  (0, 0, 0, 0, 0, 0),
-  (0, 0, 0, 0, 0, 0),
-  (0, 0, 0, 0, 0, 0),
+  (0, 0, 0, 0, 0, 6),
+  (5, 0, 0, 0, 0, 2),
+  (0, 0, 0, 6, 0, 0),
+  (0, 0, 8, 0, 0, 0),
+  (0, 0, 7, 0, 0, 1),
+  (0, 0, 0, 6, 0, 0),
 )
 #let ore-preventivate-sprint-3 = ore-per-ruolo-da-componenti(ore-preventivate-componenti-sprint-3)
 
@@ -85,10 +85,10 @@
 #show: documento.with(
   titolo: "Piano di progetto",
   mostraRegistro: true,
-  versione: "0.2.5",
-  stato: "Da redigere",
-  redazione: (RP, BG),
-  verifica: (EH, MMI),
+  versione: "0.3.0",
+  stato: "In redazione",
+  redazione: (RP, BG, EH),
+  verifica: (EH, MMI, BG),
   uso: "Esterno",
   destinatari: (
     "Prof. Vardanega Tullio",
@@ -96,6 +96,7 @@
     "Ergon Informatica S.r.l.",
   ),
   registroModifiche: (
+    ("0.3.0", "2026-12-16", "Aggiornamento template piano di progetto per non tagliare i diagrammi finché non vengono chiusi tutte le issue, inoltra inserito preventivo ore sprint 3", EH, BG),
     ("0.2.5", "2026-12-02", "Ristandardizzazione nomenclatura tabelle e immagini con numero dello sprint all'inizio", EH, RP),
     ("0.2.4", "2026-11-27", "Aggiornamento informazioni Sprint 1", RP, MMI),
     ("0.2.3", "2026-11-25", "Aggiornamento template e aggiunta termini presenti nel Glossario", RP, EH),
