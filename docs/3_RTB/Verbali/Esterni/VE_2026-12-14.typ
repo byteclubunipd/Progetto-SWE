@@ -18,7 +18,7 @@
   redattore: EH,
   verificatore: BG,
   uso: "Esterno",
-  stato: "Da approvare",
+  stato: "Approvato",
 
 
   // DETTAGLI DELLA RIUNIONE
