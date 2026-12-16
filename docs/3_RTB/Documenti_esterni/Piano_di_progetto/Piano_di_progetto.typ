@@ -51,12 +51,12 @@
 
 
 #let ore-preventivate-componenti-sprint-3 = (
-  (0, 0, 0, 0, 0, 0),
-  (0, 0, 0, 0, 0, 0),
-  (0, 0, 0, 0, 0, 0),
-  (0, 0, 0, 0, 0, 0),
-  (0, 0, 0, 0, 0, 0),
-  (0, 0, 0, 0, 0, 0),
+  (0, 0, 0, 0, 0, 6),
+  (5, 0, 0, 0, 0, 2),
+  (0, 0, 0, 6, 0, 0),
+  (0, 0, 8, 0, 0, 0),
+  (0, 0, 7, 0, 0, 1),
+  (0, 0, 0, 6, 0, 0),
 )
 #let ore-preventivate-sprint-3 = ore-per-ruolo-da-componenti(ore-preventivate-componenti-sprint-3)
 

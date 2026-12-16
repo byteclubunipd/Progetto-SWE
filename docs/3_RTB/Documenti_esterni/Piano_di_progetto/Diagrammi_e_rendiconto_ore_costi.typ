@@ -15,6 +15,7 @@
 
 #let mese-numero(nome) = if nome == "Jan" or nome == "January" {
   1
+  
 } else if nome == "Feb" or nome == "February" {
   2
 } else if nome == "Mar" or nome == "March" {
@@ -104,6 +105,7 @@
     data-inizio: inizio,
     data-fine: fine,
     milestones: milestone-sprint,
+    milestones-progetto: milestones,
     gantt: (giorni: giorni, etichette: etichette),
   )
 }
@@ -275,6 +277,27 @@
 #let fine-reale-sprint(dati) = {
   let date = records-sprint-calcolati(dati).filter(record => record.stato == "Done" and record.fine-data != none).map(record => record.fine-data)
   if date.len() == 0 { none } else { date.slice(1).fold(date.at(0), (ultimo, valore) => if valore > ultimo { valore } else { ultimo }) }
+}
+
+// Estende l'asse temporale fino alla fine reale dello Sprint, se successiva
+// alla fine prevista. Senza ritardo restituisce lo Sprint invariato.
+#let estendi-sprint(dati) = {
+  let giorni-previsti = int((dati.data-fine - dati.data-inizio).days()) + 1
+  let fine-reale = fine-reale-sprint(dati)
+  if fine-reale == none or fine-reale <= dati.data-fine {
+    return (..dati, gantt: (..dati.gantt, giorni-previsti: giorni-previsti))
+  }
+  let giorni = int((fine-reale - dati.data-inizio).days()) + 1
+  let etichette = range(0, giorni).map(offset => str((dati.data-inizio + duration(days: offset)).day()))
+  let milestone-sprint = dati.milestones-progetto
+    .filter(item => item.data >= dati.data-inizio and item.data <= fine-reale)
+    .map(item => (..item, giorno: int((item.data - dati.data-inizio).days()) + 1))
+  let fine-prevista = (nome: "Fine prevista", data: dati.data-fine, giorno: giorni-previsti)
+  (
+    ..dati,
+    milestones: (fine-prevista,) + milestone-sprint,
+    gantt: (giorni: giorni, giorni-previsti: giorni-previsti, etichette: etichette),
+  )
 }
 #let due-cifre(valore) = if valore < 10 { "0" + str(valore) } else { str(valore) }
 #let data-testo(data) = if data == none { "—" } else { str(data.year()) + "-" + due-cifre(data.month()) + "-" + due-cifre(data.day()) }
@@ -598,6 +621,7 @@
 #let burndown-altezza = 5cm
 #let burndown-fucsia = rgb("#D946EF")
 #let burndown-viola-scuro = rgb("#4C1D95")
+#let burndown-fine-prevista = rgb("#94A3B8")
 #let burndown-testo = rgb("#07051C")
 #let burndown-testo-secondario = rgb("#526071")
 
@@ -606,7 +630,8 @@
   y: altezza - punto.valore / scala * altezza,
 )
 
-#let mostra-burndown(dati) = {
+#let mostra-burndown(dati-sprint) = {
+  let dati = estendi-sprint(dati-sprint)
   // Il burndown misura le issue di lavoro, non le PR collegate o registrate
   // come righe autonome nel TSV. Le PR restano invece disponibili per il Gantt
   // e per il conteggio delle ore dei verificatori.
@@ -648,7 +673,7 @@
   let scala = calc.max(1, calc.max(massimo, totale-ideale))
   let ideali = (
     (giorno: 0, valore: totale-ideale),
-    (giorno: dati.gantt.giorni, valore: 0),
+    (giorno: dati.gantt.giorni-previsti, valore: 0),
   )
   let altezza = burndown-altezza
   let larghezza = burndown-larghezza
@@ -704,6 +729,14 @@
         end: (0pt, altezza),
         stroke: 1pt + luma(35%),
       ))
+      #if dati.gantt.giorni > dati.gantt.giorni-previsti {
+        let x = dati.gantt.giorni-previsti / dati.gantt.giorni * larghezza
+        place(left + top, line(
+          start: (x, 0pt),
+          end: (x, altezza),
+          stroke: (paint: burndown-fine-prevista, thickness: 1pt, dash: "dashed"),
+        ))
+      }
       #for segmento in range(0, teorici.len() - 1).map(i => (teorici.at(i), teorici.at(i + 1))) {
         place(left + top, line(
           start: (segmento.at(0).x, segmento.at(0).y),
@@ -731,12 +764,16 @@
       ]
       #place(left + top, dx: 3.2cm, dy: altezza + 1.25cm)[
         #grid(
-          columns: (auto, auto, auto, auto),
+          columns: (auto, auto, auto, auto, auto, auto),
           column-gutter: 5pt,
           box(width: 0.45cm, height: 2pt, fill: burndown-fucsia)[],
           [Burndown ideale],
           box(width: 0.45cm, height: 2pt, fill: burndown-viola-scuro)[],
           [@issue:pl:cap rimanenti],
+          ..if dati.gantt.giorni > dati.gantt.giorni-previsti {(
+            line(length: 0.45cm, stroke: (paint: burndown-fine-prevista, thickness: 1pt, dash: "dashed")),
+            [Fine prevista],
+          )} else { () },
         )
       ]
     ],
@@ -762,7 +799,9 @@
 #let gantt-corallo = rgb("#E45756")
 #let gantt-grigio = rgb("#94A3B8")
 
-#let colore-milestone(milestone) = if milestone.nome == "M2" {
+#let colore-milestone(milestone) = if milestone.nome == "Fine prevista" {
+  gantt-grigio
+} else if milestone.nome == "M2" {
   gantt-ambra
 } else if milestone.nome == "M3" {
   gantt-corallo
@@ -931,7 +970,8 @@
 )
 
 #let barra-gantt(record, giorni, primo: false, milestones: ()) = layout(size => {
-  let durata = calc.min(record.durata_prevista, giorni)
+  let durata-record = if record.stato == "Done" { record.durata_effettiva } else { record.durata_prevista }
+  let durata = calc.min(durata-record, giorni)
   let inizio = calc.min(record.previsto_inizio, giorni - durata + 1)
   let larghezza-giorno = size.width / giorni
   let larghezza = durata * larghezza-giorno
@@ -1072,7 +1112,8 @@
 
 #show figure.where(kind: image): set block(breakable: true)
 
-#let mostra-gantt(dati) = {
+#let mostra-gantt(dati-sprint) = {
+  let dati = estendi-sprint(dati-sprint)
   let records = records-sprint-calcolati(dati)
   let prima-pagina = records.slice(0, calc.min(gantt-righe-prima-pagina, records.len()))
   let seconda-pagina = if records.len() > gantt-righe-prima-pagina {
