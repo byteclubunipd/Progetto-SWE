@@ -11,7 +11,7 @@
 #let linkNormeProgetto = "InserireLinkNormeProgetto"
 #show: documento.with(
   titolo: "Analisi dei Requisiti",
-  versione: "0.4.0",
+  versione: "0.4.2",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -136,7 +136,7 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
     [#strong[Campo]], [#strong[Descrizione]],
     [Grafico @uml], [Rappresenta lo scenario del @caso-d-uso in oggetto.],
     [@attore:cap primario], [Rappresenta coloro che interagiscono in quel sistema, senza il controllo da parte del sistema.],
-    [@attore:cap secondario], [Rappresenta coloro che che il sistema contatta o utilizza per completare il @caso-d-uso, oppure che riceve notifiche/dati in risposta all'azione avviata dall'@attore primario.],
+    [@attore:cap secondario], [Rappresenta coloro che il sistema contatta o utilizza per completare il @caso-d-uso, oppure che riceve notifiche/dati in risposta all'azione avviata dall'@attore primario.],
     [Scenario principale], [La sequenza ragionevole delle operazioni che l’@attore deve effettuare per portare a compimento lo scenario.],
     [Precondizioni], [Lista di elementi necessari per far sì che l’@attore possa soddisfare il @caso-d-uso in oggetto.],
     [Postcondizioni], [Lista di elementi che descrive le modifiche effettuate internamente dopo il corretto avvenimento dello scenario principale.],
@@ -502,18 +502,24 @@ password. La password precedente non consente più l'accesso.
 
 === UC_13: Reimpostazione della password dimenticata <uc-password-dimenticata>
 
-*Obiettivo:* Consentire all'utente che ha dimenticato la password
-di recuperare l'accesso al proprio account.
+*Attore primario:* Utente.
 
 *Precondizioni:* L'utente dispone di un account e non ricorda
 la password necessaria per accedere.
 
-*Postcondizioni di successo:* L'utente può autenticarsi con una
-nuova password.
+*Trigger:* L'utente necessita di recuperare l'accesso al proprio account
+a causa della password dimenticata.
 
-*Da chiarire con la proponente:* Chi avvia ed esegue la procedura
-di reimpostazione, come viene verificata l'identità dell'utente
-e quali passaggi sono richiesti per impostare la nuova password.
+*Scenario principale:*
++ Viene avviata la procedura di reimpostazione della password
+  (chi la avvia e la esegue è da chiarire con la proponente).
++ Viene verificata l'identità dell'utente (le modalità di verifica
+  sono da chiarire con la proponente).
++ Viene impostata una nuova password (i passaggi richiesti
+  sono da chiarire con la proponente).
++ Il sistema registra la nuova password in sostituzione di quella dimenticata.
+
+*Postcondizioni:* L'utente può autenticarsi con la nuova password.
 #pagebreak()
 
 = Requisiti

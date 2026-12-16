@@ -348,7 +348,7 @@ Le modalità e i criteri dettagliati di @validazione devono essere definiti nel 
 
 == Gestione del Processo
 
-Per la gestione e lo @sviluppo del progetto Smart @dashboard, il gruppo ByteClub adotta una metodologia di lavoro ispirata ai principi @agile:cap, organizzando le attività in modo iterativo e incrementale.
+Per la gestione e lo @sviluppo del progetto SmartDashboard, il gruppo ByteClub adotta una metodologia di lavoro ispirata ai principi @agile:cap, organizzando le attività in modo iterativo e incrementale.
 
 Il ciclo di lavoro è suddiviso in @sprint di durata prestabilita, all'inizio dei quali il gruppo definisce gli obiettivi del periodo, seleziona le attività prioritarie dal backlog e le assegna ai componenti sotto forma di @issue sulla project board di @github. Durante lo @sprint, l'avanzamento viene monitorato in modo continuo attraverso l'aggiornamento degli stati delle @issue e mediante incontri periodici di allineamento interno, tra cui la riunione settimanale di coordinamento.
 
