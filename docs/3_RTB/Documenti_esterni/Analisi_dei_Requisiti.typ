@@ -1,6 +1,7 @@
 
 #import "/docs/5_Templates/documento.typ": *
 #import "/docs/3_RTB/Documenti_interni/Glossario.typ": termini
+#import "/docs/5_Templates/uml.typ": diagramma-uc, attore, caso-uso, associazione, estende, includi, generalizza, diagramma-attori
 
 #let gruppo = "ByteClub"
 #let linkCapitolato = "https://www.math.unipd.it/~tullio/IS-1/2026/Progetto/C7-SD.pdf"
@@ -10,7 +11,7 @@
 #let linkNormeProgetto = "InserireLinkNormeProgetto"
 #show: documento.with(
   titolo: "Analisi dei Requisiti",
-  versione: "0.4.0",
+  versione: "0.4.2",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -135,7 +136,7 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
     [#strong[Campo]], [#strong[Descrizione]],
     [Grafico @uml], [Rappresenta lo scenario del @caso-d-uso in oggetto.],
     [@attore:cap primario], [Rappresenta coloro che interagiscono in quel sistema, senza il controllo da parte del sistema.],
-    [@attore:cap secondario], [Rappresenta coloro che che il sistema contatta o utilizza per completare il @caso-d-uso, oppure che riceve notifiche/dati in risposta all'azione avviata dall'@attore primario.],
+    [@attore:cap secondario], [Rappresenta coloro che il sistema contatta o utilizza per completare il @caso-d-uso, oppure che riceve notifiche/dati in risposta all'azione avviata dall'@attore primario.],
     [Scenario principale], [La sequenza ragionevole delle operazioni che l’@attore deve effettuare per portare a compimento lo scenario.],
     [Precondizioni], [Lista di elementi necessari per far sì che l’@attore possa soddisfare il @caso-d-uso in oggetto.],
     [Postcondizioni], [Lista di elementi che descrive le modifiche effettuate internamente dopo il corretto avvenimento dello scenario principale.],
@@ -156,7 +157,14 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
 #pagebreak()
 == Attori
 #figure(
-  image("Assets/attori.svg", width: 30%),
+  diagramma-attori(
+    attore((0, 0), [Utente non \ autenticato], <a-non-aut>),
+    attore((1, 0), [Utente \ autenticato], <a-aut>),
+    attore((1, 1), "Amministratore", <a-amm>),
+    attore((1, 2), [Amministratore \ di gestione], <a-gest>),
+    generalizza(<a-amm>, <a-aut>),
+    generalizza(<a-gest>, <a-amm>),
+  ),
   caption: [Attori principali del sistema SmartDashboard]
 ) \
 #figure(
@@ -177,7 +185,23 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
 === UC_01: Autenticazione con username e password <uc-login>
 
 #figure(
-  image("Assets/autenticazione.svg", width: 100%),
+  diagramma-uc(
+    "SmartDashboard",
+    racchiudi: (<uc1>, <uc2>, <uc3>, <uc12>, <uc13>),
+    titolo-pos: (1, -0.6),
+    spazio: (30mm, 20mm),
+    attore((0, 1.5), "Utente", <utente>),
+    caso-uso((1, 0), "UC_02", [Visualizzazione dell'errore \ di autenticazione], <uc2>),
+    caso-uso((1, 1), "UC_01", [Autenticazione con \ username e password], <uc1>),
+    caso-uso((1, 2), "UC_12", [Modifica volontaria \ della password], <uc12>),
+    caso-uso((1, 3), "UC_13", [Reimpostazione della \ password dimenticata], <uc13>),
+    caso-uso((3, 1), "UC_03", [Modifica della password \ al primo accesso], <uc3>),
+    associazione(<utente>, <uc2>),
+    associazione(<utente>, <uc1>),
+    associazione(<utente>, <uc12>),
+    associazione(<utente>, <uc13>),
+    estende(<uc3>, <uc1>, condizione: "primo accesso con credenziali iniziali valide"),
+  ),
   caption: [Casi d'uso relativi all'autenticazione],
 ) <fig-autenticazione>
 
@@ -247,6 +271,27 @@ ha riconosciuto le credenziali fornite dall'amministratore di gestione.
 Per gli accessi successivi, l'utente utilizza la nuova password.
 
 === UC_04: Visualizzazione delle dashboard salvate <uc-visualizzazione-dashboard>
+
+#figure(
+  diagramma-uc(
+    "SmartDashboard",
+    racchiudi: (<uc4>, <uc5>, <uc6>, <uc7>),
+    titolo-pos: (1, -0.7),
+    spazio: (36mm, 15mm),
+    attore((0, 0), [Utente \ autenticato], <utente-aut>),
+    attore((0, 2), "Amministratore", <amministratore>),
+    caso-uso((1, 0), "UC_04", [Visualizzazione delle \ dashboard salvate], <uc4>),
+    caso-uso((1, 1), "UC_05", [Creazione e salvataggio \ di una dashboard], <uc5>),
+    caso-uso((1, 2), "UC_06", [Modifica e salvataggio \ di una dashboard], <uc6>),
+    caso-uso((1, 3), "UC_07", [Gestione dei permessi di \ visualizzazione delle dashboard], <uc7>),
+    associazione(<utente-aut>, <uc4>),
+    associazione(<amministratore>, <uc5>),
+    associazione(<amministratore>, <uc6>),
+    associazione(<amministratore>, <uc7>),
+    generalizza(<amministratore>, <utente-aut>),
+  ),
+  caption: [Casi d'uso relativi alle dashboard],
+) <fig-dashboard>
 
 *Attore primario:* Utente autenticato.
 
@@ -332,6 +377,25 @@ Per gli accessi successivi, l'utente utilizza la nuova password.
 - Se si verifica un errore durante il salvataggio, il sistema informa l'utente che le modifiche non sono state registrate.
 
 === UC_08: Creazione di un nuovo utente <uc-creazione-utente>
+
+#figure(
+  diagramma-uc(
+    "SmartDashboard",
+    racchiudi: (<uc8>, <uc9>, <uc10>, <uc11>),
+    titolo-pos: (1, -0.7),
+    spazio: (36mm, 15mm),
+    attore((0, 1.5), [Amministratore \ di gestione], <amm-gestione>),
+    caso-uso((1, 0), "UC_08", [Creazione di un \ nuovo utente], <uc8>),
+    caso-uso((1, 1), "UC_09", [Modifica dei dati e \ del ruolo di un utente], <uc9>),
+    caso-uso((1, 2), "UC_10", [Gestione delle impostazioni \ generali della piattaforma], <uc10>),
+    caso-uso((1, 3), "UC_11", [Abilitazione e disabilitazione \ delle funzionalità], <uc11>),
+    associazione(<amm-gestione>, <uc8>),
+    associazione(<amm-gestione>, <uc9>),
+    associazione(<amm-gestione>, <uc10>),
+    associazione(<amm-gestione>, <uc11>),
+  ),
+  caption: [Casi d'uso relativi alla gestione degli utenti e della piattaforma],
+) <fig-gestione-utenti>
 
 *Attore primario:* Utente amministratore di gestione.
 
@@ -438,18 +502,24 @@ password. La password precedente non consente più l'accesso.
 
 === UC_13: Reimpostazione della password dimenticata <uc-password-dimenticata>
 
-*Obiettivo:* Consentire all'utente che ha dimenticato la password
-di recuperare l'accesso al proprio account.
+*Attore primario:* Utente.
 
 *Precondizioni:* L'utente dispone di un account e non ricorda
 la password necessaria per accedere.
 
-*Postcondizioni di successo:* L'utente può autenticarsi con una
-nuova password.
+*Trigger:* L'utente necessita di recuperare l'accesso al proprio account
+a causa della password dimenticata.
 
-*Da chiarire con la proponente:* Chi avvia ed esegue la procedura
-di reimpostazione, come viene verificata l'identità dell'utente
-e quali passaggi sono richiesti per impostare la nuova password.
+*Scenario principale:*
++ Viene avviata la procedura di reimpostazione della password
+  (chi la avvia e la esegue è da chiarire con la proponente).
++ Viene verificata l'identità dell'utente (le modalità di verifica
+  sono da chiarire con la proponente).
++ Viene impostata una nuova password (i passaggi richiesti
+  sono da chiarire con la proponente).
++ Il sistema registra la nuova password in sostituzione di quella dimenticata.
+
+*Postcondizioni:* L'utente può autenticarsi con la nuova password.
 #pagebreak()
 
 = Requisiti
