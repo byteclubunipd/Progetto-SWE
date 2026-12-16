@@ -308,9 +308,12 @@ I diagrammi dei casi d'uso sono realizzati direttamente in @typst con il templat
 *Stile grafico.* Colori, spessori e dimensioni del testo sono definiti una sola volta in `docs/5_Templates/base.typ` (voci `diagramma*`) e riprendono la palette delle tabelle dei documenti:
 
 - casi d'uso: ellisse con riempimento lilla chiaro (`tabellaTotale`) e tratto scuro;
-- riquadro di sistema: riempimento azzurro chiarissimo (`tabellaRigaPari`) con titolo in grassetto;
-- associazioni e generalizzazioni: linea continua grigio scuro; `extend` e `include`: freccia tratteggiata con etichetta «extend» o «include» posta sopra la linea;
+- riquadro di sistema: riempimento azzurro chiarissimo (`tabellaRigaPari`), con il nome del sistema in grassetto fuori dal riquadro in alto a destra;
+- associazioni e generalizzazioni: linea continua grigio scuro; `extend` e `include`: freccia tratteggiata con etichetta «extend» o «include»;
+- condizione di un'estensione: nota con l'angolo piegato, collegata alla freccia «extend» con una linea a pallini (`estende(a, b, condizione: [...], nota: (x, y))`);
 - testo nero a 9pt (etichette 8pt, titolo di sistema 10pt).
+
+*Linguetta.* Il riquadro di sistema può avere una linguetta in alto a sinistra (parametro `cornice`). Si usa solo nei diagrammi di dettaglio, cioè quelli che mostrano i sotto-casi di un unico caso d'uso, e riporta codice e nome del caso d'uso padre (ad esempio «UC_01 - Autenticazione»). Nei diagrammi generali, che raggruppano più casi d'uso di primo livello, non si usa.
 
 *Leggibilità.* Un diagramma più largo della pagina viene ridotto automaticamente. Se la scala scende sotto il 70% la compilazione si interrompe con un errore: in tal caso si riduce `spazio` o si divide il diagramma in due figure. La soglia può essere cambiata per un singolo diagramma con il parametro `scala-minima`, da usare solo se le alternative non sono praticabili. I colori sono scelti per mantenere il contrasto anche nel PDF stampato in bianco e nero.
 

@@ -438,7 +438,7 @@
   (
     id: "01",
     titolo: [Autenticazione con username e password],
-    attori-primari: [Utente],
+    attori-primari: [Utente non autenticato],
     precondizioni: [L'utente dispone di un account e non ha ancora effettuato l'accesso al sistema.],
     trigger: [L'utente richiede di accedere a SmartDashboard.],
     scenario: (
@@ -460,7 +460,7 @@
   (
     id: "01.1",
     titolo: [Visualizzazione dell'errore di autenticazione],
-    attori-primari: [Utente],
+    attori-primari: [Utente non autenticato],
     precondizioni: [L'utente ha inviato una richiesta di accesso con username e password.],
     trigger: [Il sistema rileva che le credenziali inserite non sono valide.],
     scenario: (
@@ -472,7 +472,7 @@
   (
     id: "01.2",
     titolo: [Modifica della password al primo accesso],
-    attori-primari: [Utente],
+    attori-primari: [Utente non autenticato],
     precondizioni: [L'utente sta effettuando il primo accesso e il sistema ha riconosciuto le credenziali fornite dall'amministratore di gestione.],
     trigger: [Il sistema richiede all'utente di sostituire la password iniziale.],
     scenario: (
@@ -485,7 +485,7 @@
   (
     id: "02",
     titolo: [Modifica volontaria della password],
-    attori-primari: [Utente],
+    attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha una sessione autenticata attiva.],
     trigger: [L'utente richiede di modificare la propria password.],
     scenario: (
@@ -498,7 +498,7 @@
   (
     id: "03",
     titolo: [Reimpostazione della password dimenticata],
-    attori-primari: [Utente],
+    attori-primari: [Utente non autenticato],
     precondizioni: [L'utente dispone di un account e non ricorda la password necessaria per accedere.],
     trigger: [L'utente necessita di recuperare l'accesso al proprio account a causa della password dimenticata.],
     scenario: (

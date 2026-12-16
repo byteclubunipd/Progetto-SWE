@@ -8,12 +8,13 @@
 //   #figure(
 //     diagramma-uc(
 //       "SmartDashboard",
+//       cornice: [UC_01 - Autenticazione],
 //       racchiudi: (<uc1>, <uc2>),
 //       attore((0, 0), "Utente", <utente>),
 //       caso-uso((1, 0), "UC_01", "Autenticazione", <uc1>),
 //       caso-uso((2, 0), "UC_02", "Errore", <uc2>),
 //       associazione(<utente>, <uc1>),
-//       estende(<uc2>, <uc1>, condizione: "credenziali non valide"),
+//       estende(<uc2>, <uc1>, condizione: [Credenziali non valide], nota: (2, 1)),
 //     ),
 //     caption: [Casi d'uso relativi all'autenticazione],
 //   )
@@ -27,8 +28,11 @@
 //   caso-uso(pos, codice, titolo, id)      caso d'uso
 //   riquadro(nome, id, racchiudi: (..), titolo-pos: (x, y))
 //                                          sottosistema, annidabile
-//   associazione(a, b), includi(a, b), estende(a, b), generalizza(figlio, padre)
-// ============================================================================// ============================================================================
+//   associazione(a, b), includi(a, b), generalizza(figlio, padre)
+//   estende(a, b)                          estensione
+//   estende(a, b, condizione: [..], nota: (x, y))
+//                                          estensione con la condizione in una nota
+// ============================================================================
 
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 
@@ -36,13 +40,16 @@
 // Stile condiviso: modificare qui per cambiare tutti i diagrammi.
 // ---------------------------------------------------------------------------
 // I valori vivono in base.typ (palette dei documenti); qui sono solo alias.
-#import "/docs/5_Templates/base.typ": diagrammaRiempimento, diagrammaRiempimentoSecondario, diagrammaTrattoPrincipale, diagrammaTrattoLinea, diagrammaTrattoSistema, diagrammaTrattoTratteggiato, diagrammaTesto, diagrammaTestoEtichetta, diagrammaTestoTitolo
+#import "/docs/5_Templates/base.typ": diagrammaRiempimento, diagrammaRiempimentoSecondario, diagrammaTrattoPrincipale, diagrammaTrattoLinea, diagrammaTrattoSistema, diagrammaTrattoTratteggiato, diagrammaTrattoPallini, diagrammaTesto, diagrammaTestoEtichetta, diagrammaTestoTitolo
 #let uml-riempimento = diagrammaRiempimento
 #let uml-riempimento-sistema = diagrammaRiempimentoSecondario
 #let uml-tratto-uc = diagrammaTrattoPrincipale
 #let uml-tratto-linea = diagrammaTrattoLinea
 #let uml-tratto-sistema = diagrammaTrattoSistema
 #let uml-tratto-tratteggiato = diagrammaTrattoTratteggiato
+#let uml-tratto-pallini = diagrammaTrattoPallini
+// Punta delle frecce tratteggiate: due segmenti dritti.
+#let uml-punta = (inherit: "straight", size: 9, sharpness: 25deg)
 #let uml-dimensione-testo = diagrammaTesto
 #let uml-dimensione-etichetta = diagrammaTestoEtichetta
 #let uml-dimensione-titolo = diagrammaTestoTitolo
@@ -113,20 +120,63 @@
   #if condizione != none [ \ [#condizione]]
 ]))
 
+// Nota UML (foglietto con l'angolo piegato) che contiene una condizione.
+#let uml-larghezza-nota = 38mm
+#let _foglietto(condizione) = context {
+  let piega = 8pt
+  let corpo = box(width: uml-larghezza-nota, inset: 8pt, align(center, {
+    set text(size: uml-dimensione-etichetta)
+    set par(justify: false, leading: 0.5em)
+    [Condizione: \ #condizione]
+  }))
+  let (width: w, height: h) = measure(corpo)
+  box(width: w, height: h, {
+    place(top + left, polygon(
+      fill: white, stroke: uml-tratto-linea,
+      (0pt, 0pt), (w - piega, 0pt), (w, piega), (w, h), (0pt, h),
+    ))
+    place(top + left, polygon(
+      fill: uml-riempimento-sistema, stroke: uml-tratto-linea,
+      (w - piega, 0pt), (w - piega, piega), (w, piega),
+    ))
+    place(top + left, corpo)
+  })
+}
+
 // `a` estende `b`: la freccia parte da `a` e punta a `b`.
-// `lato`: da che parte della freccia sta l'etichetta, rispetto al verso della freccia
-// (`right` = sopra se la freccia va verso sinistra, `left` = sopra se va verso destra).
-#let estende(a, b, condizione: none, lato: right) = edge(
-  a, b, "-->",
-  stroke: uml-tratto-tratteggiato,
-  label: _etichetta-relazione("extend", condizione),
-  label-side: lato,
-  label-sep: 5pt,
-)
+// `condizione` e `nota` insieme: la condizione viene scritta in una nota posta alle
+// coordinate `nota` e collegata a pallini alla metà della freccia. La nota entra da sola nel
+// riquadro di sistema, non va messa in `racchiudi`.
+// Senza `nota`, l'eventuale condizione resta scritta sotto «extend», tra quadre;
+// in quel caso `lato` sceglie da che parte della freccia sta l'etichetta.
+#let estende(a, b, condizione: none, nota: none, lato: right) = {
+  if nota == none {
+    return edge(
+      a, b, marks: (none, uml-punta),
+      stroke: uml-tratto-tratteggiato,
+      label: _etichetta-relazione("extend", condizione),
+      label-side: lato,
+      label-sep: 5pt,
+    )
+  }
+  assert(condizione != none, message: "estende: `nota` richiede anche `condizione`")
+  let id-nota = label(str(a) + "-condizione")
+  (
+    edge(id-nota, (a, 50%, b), "-", stroke: uml-tratto-pallini),
+    node(nota, name: id-nota, stroke: none, inset: 0pt, _foglietto(condizione)),
+    edge(
+      a, b, marks: (none, uml-punta),
+      stroke: uml-tratto-tratteggiato,
+      label: text(size: uml-dimensione-etichetta)[«extend»],
+      label-side: center,
+      label-fill: white,
+    ),
+  )
+}
 
 // `a` include `b`: la freccia parte da `a` e punta a `b`.
 #let includi(a, b, lato: right) = edge(
-  a, b, "-->",
+  a, b, marks: (none, uml-punta),
   stroke: uml-tratto-tratteggiato,
   label: _etichetta-relazione("include", none),
   label-side: lato,
@@ -180,35 +230,84 @@
   scale(f * 100%, reflow: true, contenuto)
 })
 
-// `nome-sistema`: titolo del riquadro di sistema.
+// Bordo del riquadro di sistema con la linguetta in alto a sinistra (frame UML).
+#let _forma-cornice(titolo, larghezza, altezza) = (node, extrude) => {
+  let draw = fletcher.cetz.draw
+  let (w, h) = node.size.map(d => d / 2 + extrude)
+  let taglio = 7pt
+  draw.rect((-w, -h), (+w, +h))
+  draw.line(
+    (-w, h), (-w + larghezza, h), (-w + larghezza, h - altezza + taglio),
+    (-w + larghezza - taglio, h - altezza), (-w, h - altezza),
+    close: true, fill: white,
+  )
+  draw.content((-w + larghezza / 2, h - altezza / 2), titolo)
+}
+
+// `nome-sistema`: nome del sistema, scritto fuori dal riquadro in alto a destra.
+// `cornice`: testo della linguetta in alto a sinistra, cioè il caso d'uso (o il gruppo
+//   di casi d'uso) che il diagramma descrive. Senza, il riquadro non ha linguetta.
 // `racchiudi`: id dei casi d'uso interni al riquadro (gli attori restano fuori).
-// `titolo-pos`: coordinate del titolo, di solito sopra il primo caso d'uso.
+// `titolo-pos`: coordinate dello spazio riservato alla linguetta, di solito sopra il primo caso d'uso.
+//   Ignorato se non c'è `cornice`.
 // `scala-minima`: riduzione massima consentita per far stare il diagramma nella pagina.
 // `elementi`: attori, casi d'uso, riquadri e relazioni.
 #let diagramma-uc(
   nome-sistema,
+  cornice: none,
   racchiudi: (),
   titolo-pos: (1, -0.6),
   spazio: (36mm, 20mm),
   scala-minima: uml-scala-minima,
   ..elementi,
-) = _adatta-larghezza(scala-minima, diagram(
-  spacing: spazio,
-  node-inset: 0pt,
-  // `riquadro` restituisce una coppia di nodi: va appiattita tra gli altri elementi.
-  ..elementi.pos().flatten(),
-  node(titolo-pos, name: <uml-titolo-sistema>, stroke: none,
-    text(size: uml-dimensione-titolo, weight: "bold")[#nome-sistema]),
-  node(
-    enclose: racchiudi + (<uml-titolo-sistema>,),
-    snap: false,
-    // Sempre dietro a tutti i riquadri interni.
-    layer: -10,
-    fill: uml-riempimento-sistema,
-    stroke: uml-tratto-sistema,
-    inset: 14pt,
-  ),
-))
+) = context {
+  // `riquadro` e `estende` possono restituire più elementi: vanno appiattiti.
+  let lista = elementi.pos().flatten()
+  let note = lista.filter(e => (
+    e.func() == metadata
+      and e.value.at("class", default: none) == "node"
+      and type(e.value.at("name", default: none)) == label
+      and str(e.value.name).ends-with("-condizione")
+  )).map(e => e.value.name)
+
+  let titolo = if cornice != none {
+    text(size: uml-dimensione-testo, weight: "bold", cornice)
+  }
+  let misura = measure(titolo)
+  let larghezza = misura.width + 26pt
+  let altezza = misura.height + 14pt
+  let forma = if cornice == none { fletcher.shapes.rect } else {
+    _forma-cornice(titolo, larghezza, altezza)
+  }
+
+  let disegno = diagram(
+    spacing: spazio,
+    node-inset: 0pt,
+    ..lista,
+    // Lo spazio per la linguetta si riserva solo se la linguetta c'è.
+    ..if cornice != none {(
+      node(titolo-pos, name: <uml-titolo-sistema>, stroke: none,
+        box(width: calc.max(1pt, larghezza - 28pt), height: altezza)),
+    )},
+    node(
+      enclose: racchiudi + note + if cornice != none { (<uml-titolo-sistema>,) } else { () },
+      shape: forma,
+      snap: false,
+      // Sempre dietro a tutti i riquadri interni.
+      layer: -10,
+      fill: uml-riempimento-sistema,
+      stroke: uml-tratto-sistema,
+      inset: 14pt,
+    ),
+  )
+  let nome = text(size: uml-dimensione-titolo, weight: "bold", nome-sistema)
+  let larghezza-totale = calc.max(measure(disegno).width, measure(nome).width)
+  _adatta-larghezza(scala-minima, box(width: larghezza-totale, stack(
+    spacing: 5pt,
+    align(right, nome),
+    disegno,
+  )))
+}
 
 // Diagramma di soli attori (con eventuali generalizzazioni), senza riquadro di sistema.
 #let diagramma-attori(
