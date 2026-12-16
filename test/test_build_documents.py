@@ -95,6 +95,13 @@ class DocumentationBuildTest(unittest.TestCase):
         self.assertEqual((self.root / PIPELINE.TEMPLATE).read_text(encoding="utf-8"),
                          HTML_TEMPLATE)
 
+    def testUnderscoreSourcesAreImportedPartsAndProduceNoPdf(self):
+        self.write("docs/3_RTB/Documenti_esterni/Analisi/Analisi.typ", "Documento")
+        self.write("docs/3_RTB/Documenti_esterni/Analisi/_dati.typ", "Non compilare")
+        self.assertEqual(self.runBuild(), ["3_RTB/Documenti_esterni/Analisi/Analisi.pdf"])
+        self.assertFalse(
+            (self.root / "docs/6_Output/3_RTB/Documenti_esterni/Analisi/_dati.pdf").exists())
+
     def testRtbDocumentsAreCompiledIntoTheirMatchingOutputDirectories(self):
         names = [
             "3_RTB/Documenti_esterni/Specifica.pdf",

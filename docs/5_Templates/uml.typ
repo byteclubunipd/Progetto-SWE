@@ -20,7 +20,15 @@
 //
 // Le coordinate (x, y) sono celle di una griglia: x cresce verso destra,
 // y verso il basso. La distanza tra le celle si regola con `spazio`.
-// ============================================================================
+//
+// Elementi disponibili:
+//   attore(pos, nome, id)                  attore umano (omino)
+//   attore-sistema(pos, nome, id)          attore non umano (servizio esterno)
+//   caso-uso(pos, codice, titolo, id)      caso d'uso
+//   riquadro(nome, id, racchiudi: (..), titolo-pos: (x, y))
+//                                          sottosistema, annidabile
+//   associazione(a, b), includi(a, b), estende(a, b), generalizza(figlio, padre)
+// ============================================================================// ============================================================================
 
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 
@@ -62,6 +70,20 @@
     }),
     align(center, nome),
   )
+]
+
+// Attore di sistema: attore non umano (servizio o sistema esterno), reso come
+// rettangolo con lo stereotipo «system».
+#let attore-sistema(pos, nome, id) = node(
+  pos,
+  name: id,
+  shape: fletcher.shapes.rect,
+  fill: white,
+  stroke: uml-tratto-linea,
+  inset: 8pt,
+)[
+  #set text(size: uml-dimensione-testo)
+  #align(center)[#text(size: uml-dimensione-etichetta)[«system»] \ #nome]
 ]
 
 // Caso d'uso: ellisse con codice in grassetto e titolo.
@@ -112,18 +134,48 @@
 )
 
 // Generalizzazione: `figlio` specializza `padre` (freccia a triangolo vuoto).
-#let generalizza(figlio, padre) = edge(figlio, padre, "-|>", stroke: uml-tratto-linea)
+#let generalizza(figlio, padre) = edge(
+  figlio, padre,
+  marks: (none, (inherit: "stealth", stealth: 0, fill: white, stroke: auto, size: 11, angle: 28deg)),
+  stroke: uml-tratto-linea,
+)
+
+// ---------------------------------------------------------------------------
+// Riquadri
+// ---------------------------------------------------------------------------
+
+// Sottosistema da disegnare dentro un diagramma, attorno agli elementi in `racchiudi`.
+// `titolo-pos`: coordinate del titolo, di solito sopra il primo elemento racchiuso.
+// Per annidare due riquadri, l'id di quello interno va in `racchiudi` di quello
+// esterno e l'esterno deve avere un `livello` più alto (viene disegnato più sotto).
+// Il riquadro più esterno del diagramma deve racchiudere gli id dei riquadri interni.
+#let riquadro(nome, id, racchiudi: (), titolo-pos: (1, -0.6), livello: 1) = {
+  let id-titolo = label(str(id) + "-titolo")
+  (
+    node(titolo-pos, name: id-titolo, stroke: none,
+      text(size: uml-dimensione-testo, weight: "bold")[#nome]),
+    node(
+      enclose: racchiudi + (id-titolo,),
+      name: id,
+      snap: false,
+      layer: -livello,
+      fill: white,
+      stroke: uml-tratto-sistema,
+      inset: 10pt,
+    ),
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Diagramma completo
 // ---------------------------------------------------------------------------
 
 // Riduce il diagramma alla larghezza disponibile se è più largo della pagina.
-#let _adatta-larghezza(contenuto) = layout(size => {
+#let _adatta-larghezza(scala-minima, contenuto) = layout(size => {
   let m = measure(contenuto)
   let f = calc.min(1, size.width / m.width)
   // Se serve ridurre sotto la scala minima il diagramma è troppo largo: va semplificato o spezzato.
-  assert(f * 100% >= uml-scala-minima,
+  assert(f * 100% >= scala-minima,
     message: "diagramma troppo largo (scala " + str(calc.round(f * 100)) + "%): ridurre `spazio` o spezzarlo in due")
   scale(f * 100%, reflow: true, contenuto)
 })
@@ -131,22 +183,27 @@
 // `nome-sistema`: titolo del riquadro di sistema.
 // `racchiudi`: id dei casi d'uso interni al riquadro (gli attori restano fuori).
 // `titolo-pos`: coordinate del titolo, di solito sopra il primo caso d'uso.
-// `elementi`: attori, casi d'uso e relazioni.
+// `scala-minima`: riduzione massima consentita per far stare il diagramma nella pagina.
+// `elementi`: attori, casi d'uso, riquadri e relazioni.
 #let diagramma-uc(
   nome-sistema,
   racchiudi: (),
   titolo-pos: (1, -0.6),
   spazio: (36mm, 20mm),
+  scala-minima: uml-scala-minima,
   ..elementi,
-) = _adatta-larghezza(diagram(
+) = _adatta-larghezza(scala-minima, diagram(
   spacing: spazio,
   node-inset: 0pt,
-  ..elementi.pos(),
+  // `riquadro` restituisce una coppia di nodi: va appiattita tra gli altri elementi.
+  ..elementi.pos().flatten(),
   node(titolo-pos, name: <uml-titolo-sistema>, stroke: none,
     text(size: uml-dimensione-titolo, weight: "bold")[#nome-sistema]),
   node(
     enclose: racchiudi + (<uml-titolo-sistema>,),
     snap: false,
+    // Sempre dietro a tutti i riquadri interni.
+    layer: -10,
     fill: uml-riempimento-sistema,
     stroke: uml-tratto-sistema,
     inset: 14pt,
@@ -154,7 +211,11 @@
 ))
 
 // Diagramma di soli attori (con eventuali generalizzazioni), senza riquadro di sistema.
-#let diagramma-attori(spazio: (40mm, 18mm), ..elementi) = _adatta-larghezza(diagram(
+#let diagramma-attori(
+  spazio: (40mm, 18mm),
+  scala-minima: uml-scala-minima,
+  ..elementi,
+) = _adatta-larghezza(scala-minima, diagram(
   spacing: spazio,
   node-inset: 0pt,
   ..elementi.pos(),

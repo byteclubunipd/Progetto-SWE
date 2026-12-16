@@ -1,4 +1,5 @@
 #import "/docs/5_Templates/documento.typ": *
+#import "/docs/5_Templates/base.typ": riempimentoTabella
 #import "/docs/3_RTB/Documenti_interni/Glossario.typ": termini
 
 // Norme di Progetto
@@ -7,7 +8,7 @@
 #show: documento.with(
   titolo: "Norme di Progetto",
   mostraRegistro: true,
-  versione: "0.4.1",
+  versione: "0.5.0",
   stato: "In redazione",
   redazione: (EH,RP),
   verifica: (LS,BG),
@@ -16,6 +17,7 @@
   destinatari: "Tutti i componenti del gruppo ByteClub",
   proprietario: "ByteClub",
   registroModifiche: (
+    ("0.5.0", "2026-12-16", "Definita la nomenclatura di requisiti e casi d'uso e la loro gestione nel sorgente. Aggiornata la sezione Diagrammi.", RP, BG),
     ("0.4.1", "2026-12-15", "Aggiunta della sezione Diagrammi: stile grafico, leggibilità e uso del template dei casi d'uso.", RP, BG),
     ("0.4.0", "2026-11-28", "Riorganizzazione del documento e correzione degli errori evidenziati.", EH, LS),
     ("0.3.1", "2026-11-27", "Evidenziazione dei termini da Glossario.", EH, LS),
@@ -97,6 +99,72 @@ Le informazioni raccolte devono essere documentate nell'@analisi-dei-requisiti. 
 
 Eventuali modifiche ai requisiti devono essere comunicate al gruppo, valutate e tracciate secondo il @processo di gestione dei cambiamenti.
 
+==== Nomenclatura dei requisiti
+
+Ogni requisito è identificato da un codice univoco nel formato:
+
+`R[Tipo][Priorità][Numero]`
+
+dove il Tipo può essere:
+
+- `F`: funzionale;
+- `Q`: di qualità;
+- `P`: prestazionale;
+- `V`: di vincolo;
+
+e la Priorità può essere:
+
+- `OB`: obbligatorio;
+- `DE`: desiderabile;
+- `OP`: opzionale.
+
+Il Numero dipende dal tipo di requisito:
+
+- per i requisiti funzionali è composto da area e progressivo, separati da un punto. L'area identifica il gruppo di funzionalità (ad esempio 3 per la creazione e gestione delle @dashboard) ed è la stessa per tutte le priorità; il progressivo parte da 1 all'interno di ciascuna combinazione di area e priorità;
+- per gli altri requisiti è un progressivo che parte da 1 all'interno di ciascuna combinazione di tipo e priorità.
+
+#figure(
+  table(
+    columns: (1fr, 2fr),
+    fill: riempimentoTabella,
+    [#strong[Codice]], [#strong[Significato]],
+    [`RFOB3.2`], [Requisito funzionale obbligatorio, area 3, secondo dell'area.],
+    [`RFDE7.1`], [Requisito funzionale desiderabile, area 7, primo dell'area.],
+    [`RQOB4`], [Quarto requisito di qualità obbligatorio.],
+    [`RPDE2`], [Secondo requisito prestazionale desiderabile.],
+    [`RVOB1`], [Primo requisito di vincolo obbligatorio.],
+  ),
+  caption: [Esempi di codici dei requisiti],
+)
+
+Dopo l'approvazione dell'@analisi-dei-requisiti un codice non viene riassegnato: se un requisito è eliminato, il suo numero resta inutilizzato.
+
+==== Nomenclatura dei casi d'uso
+
+I casi d'uso sono identificati da un ID gerarchico nel formato:
+
+`UC_[NN]` oppure `UC_[NN].[M]`, `UC_[NN].[M].[K]`, ...
+
+`NN` è il progressivo a due cifre del caso d'uso principale. Ogni ulteriore livello, separato da un punto, è il progressivo di un sottocaso d'uso all'interno del padre. Ad esempio `UC_01.2` è il secondo sottocaso di `UC_01` e `UC_01.2.1` è il primo sottocaso di `UC_01.2`.
+
+Sono sottocasi i casi d'uso che dettagliano, estendono o specializzano un caso d'uso padre e non hanno significato senza di esso (ad esempio la visualizzazione di un errore di autenticazione). Un obiettivo che l'@attore può perseguire in modo autonomo è un caso d'uso principale.
+
+==== Gestione di requisiti e casi d'uso nel sorgente
+
+L'@analisi-dei-requisiti è divisa in due file, nella cartella `docs/3_RTB/Documenti_esterni/Analisi_dei_requisiti/`:
+
+- `_requisiti_e_casi_duso.typ` contiene i dati dei requisiti e dei casi d'uso e le funzioni che li impaginano;
+- `Analisi_dei_Requisiti.typ` contiene il testo del documento, i diagrammi e l'impaginazione.
+
+Ogni requisito e ogni caso d'uso è scritto una sola volta, nella sezione dei dati del primo file. Tabelle per tipo e priorità, schede dei casi d'uso, matrici di tracciamento, riepilogo e link sono generati in compilazione e non devono essere scritti o aggiornati a mano. In particolare:
+
+- per aggiungere un requisito si aggiunge una voce alla lista `requisiti`;
+- per aggiungere un caso d'uso si aggiunge una voce alla lista `casi-uso`, dopo il suo eventuale padre; i campi disponibili sono i parametri della funzione `scheda-uc`;
+- il collegamento tra un requisito e i casi d'uso si indica soltanto nel campo `uc` del requisito: i requisiti associati a un caso d'uso sono ricavati da lì;
+- nel testo un caso d'uso si cita con `@uc-[ID]`, ad esempio `@uc-01.2`.
+
+La compilazione si interrompe con un messaggio di errore in caso di codici duplicati, codici non conformi alla nomenclatura o collegamenti a casi d'uso inesistenti.
+
 === Progettazione
 
 La @progettazione definisce le soluzioni architetturali e tecniche con cui soddisfare i requisiti individuati.
@@ -163,6 +231,8 @@ La documentazione è organizzata all'interno della cartella `docs`, secondo la s
 - `docs/4_PB/`: documenti della fase @pb:cap;
 - `docs/5_Templates/`: sorgenti @typst riutilizzabili e relativi asset;
 - `docs/6_Output/`: PDF generati, organizzati con una struttura analoga a quella dei sorgenti.
+
+I file il cui nome inizia con `_` sono parti importate da altri documenti: la build automatica non li compila e non ne produce un PDF.
 
 All'interno delle cartelle dedicate ai verbali, i documenti devono essere distinti in `interni/` ed `esterni/`. I file `.gitkeep` possono essere utilizzati per mantenere nel @repository le cartelle altrimenti vuote.
 
@@ -242,7 +312,7 @@ I diagrammi dei casi d'uso sono realizzati direttamente in @typst con il templat
 - associazioni e generalizzazioni: linea continua grigio scuro; `extend` e `include`: freccia tratteggiata con etichetta «extend» o «include» posta sopra la linea;
 - testo nero a 9pt (etichette 8pt, titolo di sistema 10pt).
 
-*Leggibilità.* Un diagramma più largo della pagina viene ridotto automaticamente. Se la scala scende sotto il 70% la compilazione si interrompe con un errore: in tal caso si riduce `spazio` o si divide il diagramma in due figure. I colori sono scelti per mantenere il contrasto anche nel PDF stampato in bianco e nero.
+*Leggibilità.* Un diagramma più largo della pagina viene ridotto automaticamente. Se la scala scende sotto il 70% la compilazione si interrompe con un errore: in tal caso si riduce `spazio` o si divide il diagramma in due figure. La soglia può essere cambiata per un singolo diagramma con il parametro `scala-minima`, da usare solo se le alternative non sono praticabili. I colori sono scelti per mantenere il contrasto anche nel PDF stampato in bianco e nero.
 
 *Uso.* Si importa il template e si compone il diagramma con le funzioni `attore`, `caso-uso`, `associazione`, `estende`, `includi`, `generalizza`, inserendolo in una `figure` con didascalia:
 
@@ -257,6 +327,8 @@ I diagrammi dei casi d'uso sono realizzati direttamente in @typst con il templat
   caption: [Casi d'uso relativi all'autenticazione],
 )
 ```
+
+Sono inoltre disponibili `attore-sistema`, per gli attori non umani come i servizi esterni, e `riquadro`, per raggruppare i casi d'uso in sottosistemi, anche annidati.
 
 Le coordinate sono celle di una griglia (x verso destra, y verso il basso). Esempi completi si trovano nell'Analisi dei Requisiti, sezione Lista casi d'uso. Per cambiare lo stile di tutti i diagrammi si modificano solo le voci `diagramma*` di `base.typ`.
 
@@ -464,7 +536,7 @@ Le tipologie ammesse sono:
 #figure(
   table(
     columns: (1fr, 2fr),
-    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    fill: riempimentoTabella,
     [#strong[Tipo]], [#strong[Utilizzo]],
     [feat], [Aggiunta di una funzionalità.],
     [fix], [Correzione di un bug.],

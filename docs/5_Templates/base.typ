@@ -32,6 +32,15 @@
 #let tabellaTotale = rgb("#eee7ee")
 #let profonditaDocumento = 5
 
+// Riempimento standard delle tabelle: intestazione grigia, poi righe pari e dispari alternate.
+#let riempimentoTabella(x, y) = if y == 0 {
+  tabellaHeader
+} else if calc.rem(y, 2) == 0 {
+  tabellaRigaPari
+} else {
+  tabellaRigaDispari
+}
+
 // Stile condiviso dei diagrammi (usato da uml.typ): stessi colori delle tabelle.
 // Testo nero su sfondi chiari (contrasto > 15:1) e tratti scuri, leggibili anche in stampa in bianco e nero.
 #let diagrammaRiempimento = tabellaTotale      // elementi principali (casi d'uso)
