@@ -589,10 +589,11 @@ Di contro, la formulazione inizialmente troppo generica delle @issue:pl ha causa
 === *@sprint:cap 3*
 
 ==== Informazioni generali e attività da svolgere
-#mostra-informazioni-sprint(sprint-3, [Definizione dell'architettura e consolidamento della Requirements and Technology Baseline (@rtb).])
+#mostra-informazioni-sprint(sprint-3, [Completamento, verifica e approvazione dell'Analisi dei Requisiti. Scelta definitiva delle tecnologie e del loro studio individuale.])
+- Completare la stesura finale dei casi d'uso nell'Analisi dei Requisiti.
+- Completare la stesura finale dei requisiti nell'Analisi dei Requisiti.
 - Definire l'architettura della pipeline dati, del data warehouse e della web app.
 - Documentare interfacce, flussi dati e @decisione:pl tecnologiche.
-- Riesaminare requisiti, rischi e risultati del @poc con la @proponente.
 
 ==== Attività svolte
 #mostra-burndown(sprint-3)
