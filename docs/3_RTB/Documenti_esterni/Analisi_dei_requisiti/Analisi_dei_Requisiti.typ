@@ -2,11 +2,11 @@
 #import "/docs/5_Templates/documento.typ": *
 #import "/docs/5_Templates/base.typ": riempimentoTabella
 #import "/docs/3_RTB/Documenti_interni/Glossario.typ": termini
-#import "/docs/5_Templates/uml.typ": diagramma-uc, attore, caso-uso, associazione, estende, includi, generalizza, diagramma-attori
+#import "/docs/5_Templates/uml.typ": diagramma-uc, attore, caso-uso, associazione, estende, includi, generalizza, diagramma-attori, diagramma-generale-uc, diagramma-attivita, nodo-iniziale, nodo-finale, azione, decisione, flusso
 
 // Requisiti e casi d'uso (dati e funzioni che li impaginano) stanno nel file importato qui sotto.
 // Per aggiungere o modificare un requisito o un caso d'uso si interviene solo lì.
-#import "_requisiti_e_casi_duso.typ": linkCapitolato, linkVerbaleEsterno, linkVerbaleErgon04, lista-casi-uso, tabelle-requisiti, matrice-uc-requisiti, matrice-requisiti-uc, riepilogo-requisiti
+#import "_requisiti_e_casi_duso.typ": casi-uso, linkCapitolato, linkVerbaleEsterno, linkVerbaleErgon04, lista-casi-uso, tabelle-requisiti, matrice-uc-requisiti, matrice-requisiti-uc, riepilogo-requisiti
 
 #let gruppo = "ByteClub"
 #let linkLezioneAnalisi = "https://www.math.unipd.it/~tullio/IS-1/2026/Dispense/T05.pdf"

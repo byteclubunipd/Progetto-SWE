@@ -184,8 +184,9 @@
 )
 
 // Generalizzazione: `figlio` specializza `padre` (freccia a triangolo vuoto).
-#let generalizza(figlio, padre) = edge(
+#let generalizza(figlio, padre, livello: 0) = edge(
   figlio, padre,
+  layer: livello,
   marks: (none, (inherit: "stealth", stealth: 0, fill: white, stroke: auto, size: 11, angle: 28deg)),
   stroke: uml-tratto-linea,
 )
@@ -220,13 +221,15 @@
 // Diagramma completo
 // ---------------------------------------------------------------------------
 
-// Riduce il diagramma alla larghezza disponibile se è più largo della pagina.
+// Riduce il diagramma se è più largo o più alto della pagina.
 #let _adatta-larghezza(scala-minima, contenuto) = layout(size => {
   let m = measure(contenuto)
-  let f = calc.min(1, size.width / m.width)
+  // In altezza si lascia il posto per la didascalia.
+  let altezza = if size.height.pt().is-infinite() { m.height } else { size.height - 30pt }
+  let f = calc.min(1, size.width / m.width, altezza / m.height)
   // Se serve ridurre sotto la scala minima il diagramma è troppo largo: va semplificato o spezzato.
   assert(f * 100% >= scala-minima,
-    message: "diagramma troppo largo (scala " + str(calc.round(f * 100)) + "%): ridurre `spazio` o spezzarlo in due")
+    message: "diagramma troppo grande per la pagina (scala " + str(calc.round(f * 100)) + "%): ridurre `spazio` o spezzarlo in due")
   scale(f * 100%, reflow: true, contenuto)
 })
 
@@ -319,3 +322,251 @@
   node-inset: 0pt,
   ..elementi.pos(),
 ))
+
+// ---------------------------------------------------------------------------
+// Diagramma generale dei casi d'uso
+// ---------------------------------------------------------------------------
+//
+// Le posizioni sono calcolate dall'ordine degli elenchi: per aggiungere un caso d'uso
+// si inserisce una riga nella sua area, senza toccare le coordinate. Il titolo di ogni
+// caso d'uso è letto da `casi`, quindi non va riscritto qui.
+//
+//   casi             i dati dei casi d'uso (servono `id` e `titolo`)
+//   attori           dizionario chiave -> (nome: [..], lato: "sinistra" | "destra");
+//                    con `sistema: true` l'attore è disegnato come «system»
+//   sinistra/destra  le aree delle due colonne: (nome: [..], casi: (..)). Ogni caso è
+//                      (id: "04", attori: ("aut",))   caso associato a uno o più attori
+//                      (id: "01.1", estende: "01")    estensione, da elencare subito prima
+//                                                     o subito dopo il caso che estende
+//                      (id: "21", include: ("12",))   inclusione di altri casi
+//                      (id: "21.1", specializza: "21") specializzazione di un altro caso
+//   generalizzazioni coppie (figlio, padre) tra chiavi di `attori`
+#let diagramma-generale-uc(
+  nome-sistema,
+  casi: (),
+  attori: (:),
+  sinistra: (),
+  destra: (),
+  generalizzazioni: (),
+  spazio: (15mm, 9.5mm),
+  larghezza-titolo: 37mm,
+  scala-minima: uml-scala-minima,
+) = {
+  // Il punto nei nomi dei nodi è riservato agli ancoraggi: "01.1" diventa "01-1".
+  let id-uc(id) = label("uml-gen-uc-" + id.replace(".", "-"))
+  let id-attore(chiave) = label("uml-gen-attore-" + chiave)
+  let titolo-di(id) = {
+    let trovati = casi.filter(c => c.id == id)
+    assert(trovati.len() == 1, message: "diagramma generale: UC_" + id + " non esiste tra i casi d'uso")
+    trovati.first().titolo
+  }
+
+  let elementi = ()
+  let riquadri = ()
+  let righe-attore = (:)
+  let y-massima = 0
+  for (x, aree) in ((1, sinistra), (2, destra)) {
+    let y = 0
+    for (n, area) in aree.enumerate() {
+      let y-titolo = y
+      y += 0.75
+      let interni = ()
+      for caso in area.casi {
+        let id = caso.id
+        interni.push(id-uc(id))
+        elementi.push(node(
+          (x, y),
+          name: id-uc(id),
+          shape: fletcher.shapes.ellipse,
+          fill: uml-riempimento,
+          stroke: uml-tratto-uc,
+          inset: 7pt,
+          box(width: larghezza-titolo, {
+            set text(size: uml-dimensione-testo)
+            set par(justify: false, leading: 0.5em)
+            align(center)[*UC\_#id* \ #titolo-di(id)]
+          }),
+        ))
+        for chiave in caso.at("attori", default: ()) {
+          assert(chiave in attori, message: "diagramma generale: attore sconosciuto: " + chiave)
+          elementi.push(associazione(id-attore(chiave), id-uc(id)))
+          righe-attore.insert(chiave, righe-attore.at(chiave, default: ()) + (y,))
+        }
+        if "estende" in caso {
+          elementi.push(edge(
+            id-uc(id), id-uc(caso.estende), marks: (none, uml-punta),
+            stroke: uml-tratto-tratteggiato,
+            label: text(size: uml-dimensione-etichetta)[«extend»],
+            label-side: center,
+            label-fill: white,
+            // Sopra il riquadro dell'area, che altrimenti coprirebbe la freccia.
+            layer: 1,
+          ))
+        }
+        for altro in caso.at("include", default: ()) {
+          elementi.push(edge(
+            id-uc(id), id-uc(altro), marks: (none, uml-punta),
+            stroke: uml-tratto-tratteggiato,
+            label: text(size: uml-dimensione-etichetta)[«include»],
+            label-side: center,
+            label-fill: white,
+            // Sopra il riquadro dell'area, che altrimenti coprirebbe la freccia.
+            layer: 1,
+          ))
+        }
+        if "specializza" in caso {
+          elementi.push(generalizza(id-uc(id), id-uc(caso.specializza), livello: 1))
+        }
+        y-massima = calc.max(y-massima, y)
+        y += 1
+      }
+      let id-riquadro = label("uml-gen-area-" + str(x) + "-" + str(n))
+      riquadri.push(id-riquadro)
+      elementi += riquadro(area.nome, id-riquadro, racchiudi: interni, titolo-pos: (x, y-titolo))
+      y += 0.45
+    }
+  }
+
+  // Ogni attore è centrato sui casi d'uso a cui è associato, senza sovrapporsi
+  // all'attore precedente sullo stesso lato.
+  let lati = (:)
+  for (lato, x) in (sinistra: 0, destra: 3) {
+    let gruppo = attori.pairs().filter(((k, a)) => a.lato == lato)
+    let y-precedente = -10
+    for (chiave, a) in gruppo {
+      let righe = righe-attore.at(chiave, default: ())
+      let y = if righe.len() > 0 { righe.sum() / righe.len() } else { y-precedente + 1.6 }
+      y = calc.max(y, y-precedente + 1.6, 0.75)
+      y-precedente = y
+      y-massima = calc.max(y-massima, y)
+      lati.insert(chiave, (x: x, y: y))
+      elementi.push(if a.at("sistema", default: false) {
+        attore-sistema((x, y), a.nome, id-attore(chiave))
+      } else {
+        attore((x, y), a.nome, id-attore(chiave))
+      })
+    }
+  }
+
+  for (figlio, padre) in generalizzazioni {
+    let (f, p) = (lati.at(figlio), lati.at(padre))
+    if f.x == p.x {
+      elementi.push(generalizza(id-attore(figlio), id-attore(padre)))
+    } else {
+      // Tra lati opposti la freccia passa sotto il riquadro di sistema.
+      let esterno = if f.x > p.x { f.x + 0.55 } else { f.x - 0.55 }
+      let sotto = y-massima + 1.25
+      elementi.push(edge(
+        id-attore(figlio), (esterno, f.y), (esterno, sotto), (p.x, sotto), id-attore(padre),
+        marks: (none, (inherit: "stealth", stealth: 0, fill: white, stroke: auto, size: 11, angle: 28deg)),
+        stroke: uml-tratto-linea,
+      ))
+    }
+  }
+
+  diagramma-uc(
+    nome-sistema,
+    racchiudi: riquadri,
+    spazio: spazio,
+    scala-minima: scala-minima,
+    ..elementi,
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Diagrammi di attività
+// ---------------------------------------------------------------------------
+//
+//   nodo-iniziale(pos, id), nodo-finale(pos, id)
+//   azione(pos, testo, id)                  attività, rettangolo arrotondato
+//   decisione(pos, id)                      rombo, sia per le scelte sia per le fusioni
+//   flusso(a, b, via: (..), guardia: [..], lato: left)
+//                                           freccia da a a b; `via` sono le coordinate
+//                                           dei punti in cui piega, `guardia` la condizione
+//   diagramma-attivita(corsie: (([Utente], 0, 0), ([Sistema], 1, 2)), ..elementi)
+//                                           ogni corsia è (nome, prima colonna, ultima colonna)
+
+#let uml-larghezza-azione = 38mm
+
+#let nodo-iniziale(pos, id) = node(
+  pos, name: id, shape: fletcher.shapes.circle,
+  radius: 3.2mm, inset: 0pt, fill: luma(20%), stroke: none,
+)
+
+#let nodo-finale(pos, id) = node(
+  pos, name: id, shape: fletcher.shapes.circle,
+  radius: 3.6mm, inset: 0pt, fill: white, stroke: uml-tratto-linea,
+  circle(radius: 2.3mm, fill: luma(20%)),
+)
+
+#let azione(pos, testo, id) = node(
+  pos, name: id, shape: fletcher.shapes.rect,
+  corner-radius: 8pt, fill: uml-riempimento, stroke: uml-tratto-uc, inset: 6pt,
+  box(width: uml-larghezza-azione, {
+    set text(size: uml-dimensione-testo)
+    set par(justify: false, leading: 0.5em)
+    align(center, testo)
+  }),
+)
+
+#let decisione(pos, id) = node(
+  pos, name: id, shape: fletcher.shapes.diamond,
+  width: 10mm, height: 7mm, inset: 0pt, fill: white, stroke: uml-tratto-linea,
+)
+
+#let flusso(a, b, via: (), guardia: none, lato: left, posizione: 50%) = {
+  let etichetta = if guardia != none {(
+    label: context {
+      let testo = text(size: uml-dimensione-etichetta)[\[#guardia\]]
+      box(width: calc.min(measure(testo).width, 19mm), {
+        set par(justify: false, leading: 0.45em)
+        align(center, testo)
+      })
+    },
+    label-side: lato,
+    label-sep: 3pt,
+    label-pos: posizione,
+  )} else { (:) }
+  edge(a, ..via, b, marks: (none, uml-punta), stroke: uml-tratto-linea, ..etichetta)
+}
+
+#let diagramma-attivita(
+  corsie: (),
+  spazio: (11mm, 5.5mm),
+  // Quota massima della larghezza di pagina: evita che il diagramma occupi un'intera pagina.
+  larghezza: 80%,
+  scala-minima: uml-scala-minima,
+  ..elementi,
+) = {
+  let lista = elementi.pos().flatten()
+  let posizioni = lista.filter(e => (
+    e.func() == metadata and e.value.at("class", default: none) == "node"
+  )).map(e => e.value.pos.raw)
+  let y-ultima = posizioni.fold(0, (m, p) => calc.max(m, p.last()))
+
+  let sfondi = ()
+  for (i, (nome, da, a)) in corsie.enumerate() {
+    let angoli = ()
+    // Nodi invisibili agli estremi: danno la stessa altezza a tutte le corsie.
+    for (j, p) in ((da, -0.95), (a, -0.95), (da, y-ultima + 0.35), (a, y-ultima + 0.35)).enumerate() {
+      let id = label("uml-corsia-" + str(i) + "-" + str(j))
+      angoli.push(id)
+      sfondi.push(node(p, name: id, stroke: none, inset: 0pt, box(width: uml-larghezza-azione, height: 1pt)))
+    }
+    sfondi.push(node(
+      ((da + a) / 2, -0.95), stroke: none,
+      text(size: uml-dimensione-titolo, weight: "bold", nome),
+    ))
+    sfondi.push(node(
+      enclose: angoli, snap: false, layer: -10,
+      fill: uml-riempimento-sistema, stroke: uml-tratto-sistema, inset: 6.2mm,
+    ))
+  }
+
+  block(width: larghezza, _adatta-larghezza(scala-minima, diagram(
+    spacing: spazio,
+    node-inset: 0pt,
+    ..lista,
+    ..sfondi,
+  )))
+}

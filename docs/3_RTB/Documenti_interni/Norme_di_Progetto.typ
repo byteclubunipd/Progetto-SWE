@@ -303,7 +303,7 @@ Il comando richiede che @typst sia installato e aggiorna i PDF in `docs/6_Output
 
 === Diagrammi
 
-I diagrammi dei casi d'uso sono realizzati direttamente in @typst con il template `docs/5_Templates/uml.typ`, basato sul pacchetto `@preview/fletcher`. Non devono essere inseriti come immagini esterne.
+I diagrammi dei casi d'uso e i diagrammi di attività sono realizzati direttamente in @typst con il template `docs/5_Templates/uml.typ`, basato sul pacchetto `@preview/fletcher`. Non devono essere inseriti come immagini esterne.
 
 *Stile grafico.* Colori, spessori e dimensioni del testo sono definiti una sola volta in `docs/5_Templates/base.typ` (voci `diagramma*`) e riprendono la palette delle tabelle dei documenti:
 
@@ -315,7 +315,7 @@ I diagrammi dei casi d'uso sono realizzati direttamente in @typst con il templat
 
 *Linguetta.* Il riquadro di sistema può avere una linguetta in alto a sinistra (parametro `cornice`). Si usa solo nei diagrammi di dettaglio, cioè quelli che mostrano i sotto-casi di un unico caso d'uso, e riporta codice e nome del caso d'uso padre (ad esempio «UC_01 - Autenticazione»). Nei diagrammi generali, che raggruppano più casi d'uso di primo livello, non si usa.
 
-*Leggibilità.* Un diagramma più largo della pagina viene ridotto automaticamente. Se la scala scende sotto il 70% la compilazione si interrompe con un errore: in tal caso si riduce `spazio` o si divide il diagramma in due figure. La soglia può essere cambiata per un singolo diagramma con il parametro `scala-minima`, da usare solo se le alternative non sono praticabili. I colori sono scelti per mantenere il contrasto anche nel PDF stampato in bianco e nero.
+*Leggibilità.* Un diagramma più largo o più alto della pagina viene ridotto automaticamente. Se la scala scende sotto il 70% la compilazione si interrompe con un errore: in tal caso si riduce `spazio` o si divide il diagramma in due figure. La soglia può essere cambiata per un singolo diagramma con il parametro `scala-minima`, da usare solo se le alternative non sono praticabili. I colori sono scelti per mantenere il contrasto anche nel PDF stampato in bianco e nero.
 
 *Uso.* Si importa il template e si compone il diagramma con le funzioni `attore`, `caso-uso`, `associazione`, `estende`, `includi`, `generalizza`, inserendolo in una `figure` con didascalia:
 
@@ -334,6 +334,16 @@ I diagrammi dei casi d'uso sono realizzati direttamente in @typst con il templat
 Sono inoltre disponibili `attore-sistema`, per gli attori non umani come i servizi esterni, e `riquadro`, per raggruppare i casi d'uso in sottosistemi, anche annidati.
 
 Le coordinate sono celle di una griglia (x verso destra, y verso il basso). Esempi completi si trovano nell'Analisi dei Requisiti, sezione Lista casi d'uso. Per cambiare lo stile di tutti i diagrammi si modificano solo le voci `diagramma*` di `base.typ`.
+
+*Diagramma generale.* Si compone con `diagramma-generale-uc`, elencando i casi d'uso per area: posizioni e titoli sono ricavati automaticamente. Per aggiungere un caso d'uso si inserisce una riga nella sua area; le aree si distribuiscono su più figure, in modo che nessun diagramma generale occupi un'intera pagina.
+
+*Diagrammi di attività.* Si realizzano solo per i casi d'uso il cui scenario contiene ramificazioni o cicli: non si produce un diagramma per un flusso lineare, né per uno che ripete un diagramma già presente. Si compongono con `diagramma-attivita` e le funzioni `nodo-iniziale`, `nodo-finale`, `azione`, `decisione`, `flusso`, rispettando le seguenti regole:
+
+- due corsie, «Utente» e «Sistema»: ogni azione sta nella corsia di chi la esegue;
+- azioni in rettangoli arrotondati con lo stesso riempimento dei casi d'uso, decisioni e fusioni in rombi bianchi;
+- la condizione di ogni ramo è scritta sulla freccia, tra parentesi quadre;
+- azioni, rami ed esiti corrispondono a scenario principale, scenari alternativi e scenari di errore del caso d'uso;
+- la didascalia riporta codice e titolo del caso d'uso («Diagramma di attività di UC_XX: Titolo») e la figura è richiamata nel testo.
 
 == Gestione della Configurazione
 
