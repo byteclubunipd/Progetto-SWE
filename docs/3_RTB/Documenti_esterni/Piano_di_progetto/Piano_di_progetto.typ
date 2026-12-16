@@ -15,7 +15,7 @@
 ))
 
 #let sprint-1 = crea-sprint(1, "2026-11-11", "2026-11-27", milestones: milestones-progetto)
-#let sprint-2 = crea-sprint(2, "2026-11-28", "2026-12-14", milestones: milestones-progetto)
+#let sprint-2 = crea-sprint(2, "2026-11-30", "2026-12-14", milestones: milestones-progetto)
 #let sprint-3 = crea-sprint(3, "2026-12-15", "2026-12-31", milestones: milestones-progetto)
 #let sprint-4 = crea-sprint(4, "2027-01-01", "2027-01-17", milestones: milestones-progetto)
 #let sprint-5 = crea-sprint(5, "2027-01-18", "2027-02-03", milestones: milestones-progetto)
@@ -85,10 +85,10 @@
 #show: documento.with(
   titolo: "Piano di progetto",
   mostraRegistro: true,
-  versione: "0.3.0",
-  stato: "In redazione",
-  redazione: (RP, BG, EH),
-  verifica: (EH, MMI, BG),
+  versione: "0.3.1",
+  stato: "Da redigere",
+  redazione: (RP, BG),
+  verifica: (EH, MMI, RP),
   uso: "Esterno",
   destinatari: (
     "Prof. Vardanega Tullio",
@@ -96,7 +96,8 @@
     "Ergon Informatica S.r.l.",
   ),
   registroModifiche: (
-    ("0.3.0", "2026-12-16", "Aggiornamento template piano di progetto per non tagliare i diagrammi finché non vengono chiusi tutte le issue, inoltra inserito preventivo ore sprint 3", EH, BG),
+    ("0.3.1", "2026-12-14", "Correzioni errori dopo la verifica", BG, RP),
+    ("0.3.0", "2026-12-13", "Aggiornamento informazioni Sprint 2", BG, RP),
     ("0.2.5", "2026-12-02", "Ristandardizzazione nomenclatura tabelle e immagini con numero dello sprint all'inizio", EH, RP),
     ("0.2.4", "2026-11-27", "Aggiornamento informazioni Sprint 1", RP, MMI),
     ("0.2.3", "2026-11-25", "Aggiornamento template e aggiunta termini presenti nel Glossario", RP, EH),
@@ -148,7 +149,7 @@ Per evitare equivoci nella terminologia utilizzata, gli acronimi e i termini tec
 
 La presenza di una voce nel @glossario è indicata nel testo con una "G" in apice, ad esempio: Esempio#super[G].
 
-Dalla #underline(link(<sezione-2>)[sezione 2]), per facilitare l'identificazione dei rischi, verrà introdotta una convenzione di formato che sà usata per tutto il documento: R[Tipo][Indice].
+Dalla #underline(link(<sezione-2>)[sezione 2]), per facilitare l'identificazione dei rischi, verrà introdotta una convenzione di formato che sarà usata per tutto il documento: R[Tipo][Indice].
 Il Tipo rappresenta la categoria di rischio, che può essere:
 - T: Tecnologico;
 - O: Organizzativo;
@@ -176,7 +177,7 @@ L'Indice è incrementale e identifica univocamente ogni rischio all'interno di u
 
 Questa sezione descrive l’analisi dei potenziali rischi associati al @progetto.
 Ogni rischio è stato identificato, analizzato, valutato e sono state definite strategie di gestione e monitoraggio in accordo con lo standard ISO/IEC 31000:2018.
-Ogni rischio possiede una probabilità di avvenimento e una di ripercussione, espresse attraverso al seguente scala: Molto bassa, Bassa, Media, Elevata, Molto elevata.
+Ogni rischio possiede una probabilità di avvenimento e una di ripercussione, espresse attraverso la seguente scala: Molto bassa, Bassa, Media, Elevata, Molto elevata.
 
 == RT
 
@@ -294,7 +295,7 @@ I rischi personali riguardano la disponibilità e la continuità dei componenti,
   #tabella-rischio(
     "RP1",
     "Disponibilità ridotta per lavoro, studio e impegni personali",
-    "Impegni lavorativi, universitari, sportivi e personali possono ridurre la disponibilità dei componenti e rallentare le attività assegnate. Il rischio è rilevante anche perché il gruppo comprende tre studenti lavoratori.",
+    "Impegni lavorativi, universitari, sportivi e personali possono ridurre la disponibilità dei componenti e rallentare le attività assegnate. Il rischio è rilevante anche perchè il gruppo comprende tre studenti lavoratori.",
     "Elevata",
     "Elevata",
     [Calendario condiviso, margine temporale, @pianificazione anticipata delle assenze e riassegnazione preventiva delle attività. Template, @issue:pl, @pull-request:pl e @github Project rendono visibili gli impegni, facilitano i passaggi di consegne e velocizzano la riorganizzazione del lavoro.],
@@ -517,55 +518,60 @@ RT1, RO2 e RP1 sono stati mitigati in fase di @pianificazione riorganizzando le 
 Nei prossimi @sprint:pl verrà adottato un nuovo metodo di @pianificazione. Dopo aver scelto il @responsabile e un @amministratore-progetto, il gruppo definirà le attività da svolgere nel corso dello @sprint e preparerà tutte le @issue:pl in un'unica sessione. Per ciascuna @issue verranno indicati la priorità, la Definition of Done nella descrizione e il ruolo incaricato del completamento. Alle @issue:pl con ore da conteggiare verrà assegnata l'etichetta "Ore produttive"; il tempo di completamento sarà stimato con la formula ((OraMin + 4 × OraMedia + OraMax) / 6). Il risultato sarà indicativo e potrà essere arrotondato in base alle esigenze di pianificazione. Infine, i ruoli saranno assegnati agli altri componenti in base a quelli richiesti dalle @issue:pl, si cercherà di distribuire equamente il carico di lavoro tra tutti tenendo conto dei rischi di RP1.
 
 ==== Retrospettiva
-Registrare cosa ha funzionato, cosa non ha funzionato e le @azione:pl concrete concordate per lo @sprint successivo.
+Il primo @sprint ha permesso al gruppo di avviare concretamente il @progetto, allineando la @repository, i template documentali e le prime bozze dei documenti della @rtb, oltre a iniziare lo studio delle tecnologie e la configurazione dell'ambiente di base. 
+Ha funzionato positivamente la comunicazione tempestiva con la @proponente tramite @whatsapp e la flessibilità interna del gruppo: questi aspetti hanno consentito di riorganizzare rapidamente le attività e le ore in risposta al ritardo e alle incompatibilità del dataset fornito da Ergon (RA1, RT2), nonché di bilanciare i carichi di lavoro in base alla reale disponibilità dei componenti (RP1).
+Non hanno invece funzionato adeguatamente la definizione iniziale delle @issue:pl, risultata troppo scarna e priva di priorità (RO3), e la sottostima delle difficoltà tecniche legate ai template in @typst e all'automazione del @glossario (RT1, RO2, RP2), che hanno generato errori nel workflow e richiesto riassegnazioni di ore non previste.
 
 #pagebreak()
 === *@sprint:cap 2*
 
 ==== Informazioni generali e attività da svolgere
-#mostra-informazioni-sprint(sprint-2, [Completamento della definizione dei requisiti e @validazione delle prime integrazioni tecnologiche.])
+#mostra-informazioni-sprint(sprint-2, [Completamento della definizione dei requisiti e @validazione delle prime integrazioni tecnologiche. Le attività da svolgere, definite nei verbali interni ed esterni, sono:
 - Consolidare requisiti funzionali, non funzionali e di vincolo.
 - Eseguire il @poc sulle integrazioni a rischio.
-- Aggiornare @piano-di-qualifica, @glossario e documentazione tecnica.
+- Aggiornare @piano-di-qualifica, @glossario e @analisi-dei-requisiti con i casi d'uso.
 - Valutare e sperimentare le tecnologie candidate per:
   - il framework @frontend.
   - le librerie di charting e visualizzazione dei dati.
   - le librerie di layout e componenti UI.
   - layer @ia e @api:pl.
-
+])
 ==== Attività svolte
 #mostra-burndown(sprint-2)
 #mostra-gantt(sprint-2)
-
+#pagebreak()
 ==== Preventivo ore
 #mostra-tabella-preventivo-ruoli(sprint-2, ore-preventivate-componenti-sprint-2)
 #mostra-preventivo-ruoli(sprint-2, ore-preventivate: ore-preventivate-sprint-2)
-
+Mattia Milan a causa di impegni personali e per problemi di salute ha dovuto ridurre la disponibilità rispetto al preventivo iniziale.
+Il carico delle ore è concentrato sul ruolo di @analista (15 su 29 ore) perchè la priorità della @milestone è chiudere i requisiti entro questo e il prossimo sprint.
 #pagebreak()
 ==== Consuntivo ore
 #mostra-tabella-consuntivo-ruoli(sprint-2)
 #mostra-consuntivo-ruoli(sprint-2)
 Il consuntivo dello @sprint 2 evidenzia uno scostamento rispetto al preventivo iniziale, reso necessario sia dalla riorganizzazione delle attività sia da imprevisti legati alla disponibilità dei componenti. In particolare, la scomposizione delle @issue:pl inizialmente troppo generiche (RO2) e il consolidamento dell'@analisi-dei-requisiti:cap hanno richiesto un impegno maggiore del previsto per il ruolo di @analista: Elico Huang e Lorenca Shiroka hanno infatti svolto 9 ore ciascuno (rispettivamente +1 e +2 ore rispetto alle 8 e 7 preventivate) per completare la definizione dei requisiti e dei casi d'uso.
-
-Sul fronte della @progettazione e sperimentazione tecnologica, Riccardo Pontello ha rispettato le 4 ore preventivate come @progettista per la valutazione delle librerie di charting e layout. Di contro, le assenze impreviste dovute a malattia e impegni accademici o lavorativi (RP1) hanno ridotto l'operatività di alcuni membri.
+Margherita Monaco ha segnata solo un'ora di lavoro come @analista, ma ha ha concluso le sue issue con successo, sono state lasciate aperte perchè ci sono decisioni progettuali da prendere con il gruppo nello @sprint 3.
+Sul fronte della @progettazione e sperimentazione tecnologica, Riccardo Pontello ha rispettato le 4 ore preventivate come @progettista per la valutazione delle librerie di charting e layout. Di contro, le assenze impreviste dovute a malattia e impegni accademici o lavorativi (RP1) hanno ridotto l'operatività di Mattia Milan e di Bruno Grimaldi.
 #pagebreak()
 ==== Aggiornamento delle risorse rimanenti
 #mostra-aggiornamento-risorse(sprint-2, ore-preventivate: ore-preventivate-sprint-2)
 
 #pagebreak()
 ==== Rischi attesi
-- *RO2:* l’apprendimento di nuove tecnologie e le attività di integrazione possono richiedere più tempo di quello previsto.
-- *RA2:* indisponibilità di @api:pl o servizi esterni; probabilità media, impatto elevato; predisporre mock locali e adapter sostituibili.
+- *#underline(link(<tab-rischio-ro2>)[RO2]):* l’apprendimento di nuove tecnologie e le attività di integrazione possono richiedere più tempo di quello previsto.
+- *#underline(link(<tab-rischio-ra2>)[RA2]):* indisponibilità di @api:pl o servizi esterni.
 
 ==== Rischi incontrati
-- *RO1:* necessitá di assegnare stesso ruolo a più componenti.
-- *RO2:* definizione di @issue:pl avvenuta due volte perchè inizialmente troppo generica e quindi difficile preventivare le ore in maniera precisa.
-- *RT5:* superamento del limite dei token forniti dalla @proponente disponibili per il gruppo.
-- *RP1:* disponibilità ridotta dei componenti per malattia, impegni universitari e lavorativi.   
-
+- *#underline(link(<tab-rischio-ro1>)[RO1]):* sovrapposizione delle responsabilità e perdita di tracciabilità.
+- *#underline(link(<tab-rischio-ro2>)[RO2]):* sottostima dedlle attività e delle ore necessarie.
+- *#underline(link(<tab-rischio-rt5>)[RT5]):* prestazioni, costi e limiti sui dataset grandi.
+- *#underline(link(<tab-rischio-rp1>)[RP1]):* disponibilità ridotta per lavoro, studio e impegni personali.
+All'inizio dello sprint è stata presa la decisione di assegnare lo stesso ruolo a più componenti data la necessità di completare la documentazione necessaria entro lo sprint 3 (RO1). La definizione di @issue:pl è avvenuta due volte perchè inizialmente troppo generica e quindi difficile preventivare le ore in maniera precisa (RO2).
+Durante la fase dei test per le tecnologie sperimentate, è stato riscontrato il superamento del limite dei token forniti dalla @proponente disponibili per il gruppo (RT5).
+Negli ultimi giorni dello sprint abbiamo avuto la disponibilità ridotta di alcuni componenti per malattia, impegni universitari e lavorativi (RP1).
 ==== @efficacia:cap delle strategie di gestione e mitigazione dei rischi
-RO1: è stato mitigato delimitando chiaramente i perimetri di competenza all'interno delle singole @issue:pl, evitando sovrapposizioni nonostante la condivisione dello stesso ruolo tra più membri. 
-RO2: la mitigazione ha richiesto una revisione intermedia delle @issue:pl per scomporre i task inizialmente troppo ampi in attività atomiche e più facilmente stimabili. RT5: il superamento del limite di token è stato segnalato alla @proponente. RP1: le assenze impreviste dovute a malattia e impegni accademici o lavorativi sono state assorbite tramite una tempestiva comunicazione interna e la riassegnazione delle @issue:pl prioritari sui componenti disponibili.
+RO1: è stato mitigato delimitando chiaramente i perimetri di competenza all'interno delle singole @issue:pl, evitando sovrapposizioni nonostante la condivisione dello stesso ruolo tra più membri.\
+RO2: la mitigazione ha richiesto una revisione intermedia delle @issue:pl per scomporre i task inizialmente troppo ampi in attività atomiche e più facilmente stimabili.\ RT5: il superamento del limite di token è stato segnalato alla @proponente. \ RP1: le assenze impreviste dovute a malattia e impegni accademici o lavorativi sono state assorbite tramite una tempestiva comunicazione interna e la riassegnazione delle @issue:pl prioritari sui componenti disponibili.
 
 ==== Migliorie da attuare per le attività future
 Per lo @sprint 3 il gruppo intende consolidare il metodo di @pianificazione introducendo i seguenti accorgimenti:
@@ -574,7 +580,7 @@ Per lo @sprint 3 il gruppo intende consolidare il metodo di @pianificazione intr
 - *Coordinamento dei ruoli condivisi:* quando più componenti ricoprono lo stesso ruolo, associare esplicitamente ciascun membro a specifiche aree documentali o tecniche fin dalla @pianificazione iniziale (RO1).
 
 ==== Retrospettiva
-Lo @sprint 2 ha permesso di portare avanti il consolidamento dell'@analisi-dei-requisiti:cap e di avviare le prime sperimentazioni concrete sulle tecnologie candidate per il @poc. Ha funzionato positivamente la capacità di reazione del gruppo di fronte agli imprevisti legati alla disponibilità dei membri (RP1) e alla condivisione dei ruoli (RO1), mantenendo costante l'allineamento tramite la board di @github Project.
+Lo @sprint 2 ha permesso di portare avanti il consolidamento dell'@analisi-dei-requisiti e di avviare le prime sperimentazioni concrete sulle tecnologie candidate per il @poc. Ha funzionato positivamente la capacità di reazione del gruppo di fronte agli imprevisti legati alla disponibilità dei membri (RP1) e alla condivisione dei ruoli (RO1), mantenendo costante l'allineamento tramite la board di @github Project.
 
 Di contro, la formulazione inizialmente troppo generica delle @issue:pl ha causato una doppia lavorazione in fase di stima (RO2), mentre l'uso non ancora ottimizzato delle risorse del layer @ia ha portato all'esaurimento precoce dei token disponibili (RT5). Per lo @sprint 3 si concorda di dedicare maggiore attenzione alla scomposizione preventiva dei task prima dell'avvio operativo e di applicare fin da subito strategie di contenimento dei consumi sui servizi esterni.
 
@@ -613,7 +619,7 @@ Di contro, la formulazione inizialmente troppo generica delle @issue:pl ha causa
 - *RO1:* rischio da compilare a consuntivo.
 
 ==== @efficacia:cap delle strategie di gestione e mitigazione dei rischi
-La valutazione viene compilata al termine dello Sprint.
+La valutazione viene compilata al termine dello @sprint.
 
 ==== Migliorie da attuare per le attività future
 Registrare le migliorie emerse nel riesame dello @sprint.
@@ -699,7 +705,7 @@ Registrare risultati, problemi e @azione:pl per lo @sprint successivo.
 - *RO1:* rischio da compilare a consuntivo.
 
 ==== @efficacia:cap delle strategie di gestione e mitigazione dei rischi
-La valutazione viene compilata al termine dello Sprint.
+La valutazione viene compilata al termine dello @sprint.
 
 ==== Migliorie da attuare per le attività future
 Registrare le migliorie emerse nel riesame della @rtb e applicarle alla @pb.
