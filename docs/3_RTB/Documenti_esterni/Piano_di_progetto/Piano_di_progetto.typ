@@ -85,7 +85,7 @@
 #show: documento.with(
   titolo: "Piano di progetto",
   mostraRegistro: true,
-  versione: "0.4.0",
+  versione: "0.4.1",
   stato: "Da redigere",
   redazione: (RP, BG),
   verifica: (EH, MMI, RP),
@@ -96,7 +96,8 @@
     "Ergon Informatica S.r.l.",
   ),
   registroModifiche: (
-    ("0.4.0", "2026-12-15", "Aggiornamento template per per mostrare la data di fine effettiva di ogni sprint, inserito anche quantitativo delle ore preventivate per lo sprint numero 3", EH, BG),
+    ("0.4.1", "2026-12-17", "Aggiornamento template per correzione bug diagramma Burndown", RP, BG),
+    ("0.4.0", "2026-12-15", "Aggiornamento template per mostrare la data di fine effettiva di ogni sprint, inserito anche quantitativo delle ore preventivate per lo sprint numero 3", EH, BG),
     ("0.3.1", "2026-12-14", "Correzioni errori dopo la verifica", BG, RP),
     ("0.3.0", "2026-12-13", "Aggiornamento informazioni Sprint 2", BG, RP),
     ("0.2.5", "2026-12-02", "Ristandardizzazione nomenclatura tabelle e immagini con numero dello sprint all'inizio", EH, RP),

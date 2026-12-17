@@ -1,80 +1,92 @@
-Title	URL	Assignees	Status	Priorità	Linked pull requests	Reviewers	Inizio	Fine	Conteggio	Ore	Sprint	Ruolo
-Definizione del Way of Working	https://github.com/byteclubunipd/Progetto-SWE/issues/42	rpontell	Done	1 - Alta			Nov 11, 2026	Nov 11, 2026			1	Responsabile
-Predisposizione e coordinamento dell'incontro con Ergon	https://github.com/byteclubunipd/Progetto-SWE/issues/47	rpontell	Done	1 - Alta			Nov 11, 2026	Nov 11, 2026			1	Responsabile
-Configurazione e aggiornamento della repository GitHub	https://github.com/byteclubunipd/Progetto-SWE/issues/44	ElicoPro	Done	1 - Alta			Nov 12, 2026	Nov 12, 2026			1	Amministratore
-Aggiornamento del workflow di compilazione automatica	https://github.com/byteclubunipd/Progetto-SWE/issues/45	ElicoPro	Done	1 - Alta	https://github.com/byteclubunipd/Progetto-SWE/pull/53		Nov 12, 2026	Nov 12, 2026			1	Amministratore
-Formalizzazione dei ruoli e delle responsabilità	https://github.com/byteclubunipd/Progetto-SWE/issues/43	ElicoPro	Done	1 - Alta			Nov 12, 2026	Nov 13, 2026			1	Amministratore
-Update RTB workflow e aggiunta sezione di test per documenti	https://github.com/byteclubunipd/Progetto-SWE/pull/53	ElicoPro	Done	2 - Media		rpontell	Nov 12, 2026	Nov 12, 2026			1	Verificatore
-Evidenziazione dei termini del Glossario nell'Analisi dei Requisiti	https://github.com/byteclubunipd/Progetto-SWE/issues/71	BrunoGrimaldi	Done	3 - Bassa			Nov 12, 2026	Nov 27, 2026			1	Analista
-Prima bozza dell'Analisi dei Requisiti	https://github.com/byteclubunipd/Progetto-SWE/issues/49	BrunoGrimaldi	Done	3 - Bassa			Nov 12, 2026	Nov 27, 2026	Ore produttive	1	1	Analista
-Docs/analisi dei requisiti	https://github.com/byteclubunipd/Progetto-SWE/pull/66	BrunoGrimaldi	Done	3 - Bassa		lololoren	Nov 12, 2026	Nov 13, 2026	Ore produttive	1	1	Verificatore
-Creazione del glossario di progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/46	BrunoGrimaldi	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/54		Nov 13, 2026	Nov 24, 2026	Ore produttive	2	1	Analista
-Prima bozza delle Norme di Progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/50	ElicoPro	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/85		Nov 13, 2026	Nov 25, 2026	Ore produttive	4	1	Amministratore
-Aggiornamento dell'Analisi dei Requisiti	https://github.com/byteclubunipd/Progetto-SWE/issues/58	BrunoGrimaldi	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/66		Nov 13, 2026	Nov 24, 2026	Ore produttive	2	1	Analista
-Glossario	https://github.com/byteclubunipd/Progetto-SWE/pull/54	BrunoGrimaldi	Done	3 - Bassa		ElicoPro, rpontell	Nov 13, 2026	Nov 24, 2026			1	Verificatore
-Allineamento della vista web alla milestone corrente	https://github.com/byteclubunipd/Progetto-SWE/issues/48	ElicoPro, PitinPitan	Done	0 - Critica	https://github.com/byteclubunipd/Progetto-SWE/pull/77		Nov 15, 2026	Nov 22, 2026			1	Programmatore
-Creazione del gruppo WhatsApp	https://github.com/byteclubunipd/Progetto-SWE/issues/55	rpontell	Done	1 - Alta			Nov 15, 2026	Nov 15, 2026			1	Responsabile
-Diario di bordo 16 Novembre	https://github.com/byteclubunipd/Progetto-SWE/pull/64	rpontell	Done	1 - Alta		lololoren	Nov 15, 2026	Nov 16, 2026			1	Verificatore
-Update sito web 	https://github.com/byteclubunipd/Progetto-SWE/pull/63	PitinPitan	Done	2 - Media		lololoren	Nov 15, 2026	Nov 22, 2026			1	Verificatore
-Organizzazione dell'incontro SAL del 27/11/2026	https://github.com/byteclubunipd/Progetto-SWE/issues/57	rpontell	Done	1 - Alta			Nov 16, 2026	Nov 17, 2026			1	Responsabile
-Invio del verbale alla proponente per approvazione e firma	https://github.com/byteclubunipd/Progetto-SWE/issues/62	rpontell	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/65		Nov 16, 2026	Nov 17, 2026			1	Responsabile
-Docs verbali	https://github.com/byteclubunipd/Progetto-SWE/pull/65	ElicoPro, rpontell	Done	2 - Media		lololoren	Nov 16, 2026	Nov 17, 2026			1	Verificatore
-Prima bozza del Piano di Progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/51	rpontell	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/80		Nov 16, 2026	Nov 25, 2026	Ore produttive	2	1	Responsabile
-Ricerca delle fonti ufficiali delle tecnologie	https://github.com/byteclubunipd/Progetto-SWE/issues/61	mimi8017	Done	3 - Bassa			Nov 16, 2026	Nov 27, 2026		1	1	Progettista
-Redazione del verbale interno del 2026-11-20	https://github.com/byteclubunipd/Progetto-SWE/issues/68	ElicoPro	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/75		Nov 20, 2026	Nov 21, 2026			1	Amministratore
-Aggiornamento dei template per il supporto ai termini del Glossario	https://github.com/byteclubunipd/Progetto-SWE/issues/72	BrunoGrimaldi, lololoren	Done	1 - Alta			Nov 21, 2026	Nov 24, 2026			1	Analista, Verificatore
-Creazione del file .env.example per la configurazione delle API	https://github.com/byteclubunipd/Progetto-SWE/issues/73	ElicoPro	Done	1 - Alta	https://github.com/byteclubunipd/Progetto-SWE/pull/76		Nov 21, 2026	Nov 24, 2026			1	Amministratore
-VI_2026-11-20	https://github.com/byteclubunipd/Progetto-SWE/pull/75	ElicoPro	Done	3 - Bassa		lololoren	Nov 21, 2026	Nov 22, 2026			1	Verificatore
-Studio di Tailwind CSS e ricerca di alternative	https://github.com/byteclubunipd/Progetto-SWE/issues/59	mimi8017	Done	3 - Bassa			Nov 21, 2026	Nov 27, 2026	Ore produttive	2	1	Progettista
-Preparazione del diario di bordo del 2026-11-23	https://github.com/byteclubunipd/Progetto-SWE/issues/67	rpontell	Done	1 - Alta	https://github.com/byteclubunipd/Progetto-SWE/pull/74		Nov 22, 2026	Nov 22, 2026			1	Responsabile
-Diario di bordo 2026-11-23	https://github.com/byteclubunipd/Progetto-SWE/pull/74	rpontell	Done	1 - Alta		lololoren	Nov 22, 2026	Nov 22, 2026			1	Verificatore
-Chore/poc_structure	https://github.com/byteclubunipd/Progetto-SWE/pull/76	ElicoPro	Done	1 - Alta		rpontell	Nov 23, 2026	Nov 23, 2026			1	Amministratore
-Bug: errore workflow	https://github.com/byteclubunipd/Progetto-SWE/issues/81	rpontell	Done	0 - Critica	https://github.com/byteclubunipd/Progetto-SWE/pull/82		Nov 25, 2026	Nov 25, 2026	Ore produttive	1	1	Amministratore
-Fix bug errore workflow	https://github.com/byteclubunipd/Progetto-SWE/pull/82	rpontell	Done	0 - Critica		ElicoPro	Nov 25, 2026	Nov 25, 2026			1	Responsabile
-Update/workflow rtb	https://github.com/byteclubunipd/Progetto-SWE/pull/77	ElicoPro	Done	1 - Alta		rpontell	Nov 25, 2026	Nov 25, 2026			1	Verificatore
-Creazione e test PoC database api 	https://github.com/byteclubunipd/Progetto-SWE/pull/79	PitinPitan	Done	2 - Media		lololoren	Nov 25, 2026	Nov 25, 2026	Ore produttive	1	1	Verificatore
-Evidenziazione dei termini del Glossario nel Piano di Progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/69	rpontell	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/80		Nov 25, 2026	Nov 25, 2026			1	Responsabile
-Prima bozza del Piano di Qualifica	https://github.com/byteclubunipd/Progetto-SWE/issues/52	lololoren	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/84		Nov 25, 2026	Nov 26, 2026	Ore produttive	2	1	Amministratore
-Sperimentazione di Tailwind CSS	https://github.com/byteclubunipd/Progetto-SWE/issues/60	PitinPitan	Done	3 - Bassa			Nov 25, 2026	Nov 25, 2026	Ore produttive	1	1	Analista
-Configurazione e test del database e delle API aziendali	https://github.com/byteclubunipd/Progetto-SWE/issues/56	PitinPitan	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/79		Nov 25, 2026	Nov 25, 2026	Ore produttive	3	1	Analista
-Documento piano di progetto	https://github.com/byteclubunipd/Progetto-SWE/pull/80	rpontell	Done	2 - Media		ElicoPro	Nov 26, 2026	Nov 26, 2026	Ore produttive	1	1	Verificatore
-Docs/norme_di_progetto	https://github.com/byteclubunipd/Progetto-SWE/pull/85	ElicoPro	Done	1 - Alta		lololoren	Nov 27, 2026	Nov 27, 2026	Ore produttive	1	1	Verificatore
-Docs/template	https://github.com/byteclubunipd/Progetto-SWE/pull/78	BrunoGrimaldi	Done	1 - Alta		lololoren	Nov 27, 2026	Nov 27, 2026			1	Verificatore
-Documento piano di progetto	https://github.com/byteclubunipd/Progetto-SWE/pull/89	rpontell	Done	1 - Alta		PitinPitan	Nov 27, 2026	Nov 27, 2026	Ore produttive	1	1	Verificatore
-Conclusione sprint 1	https://github.com/byteclubunipd/Progetto-SWE/issues/88	rpontell	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/89		Nov 27, 2026	Nov 27, 2026	Ore produttive	2	1	Responsabile
-Evidenziazione dei termini del Glossario nelle Norme di Progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/70	ElicoPro	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/85		Nov 28, 2026	Nov 29, 2026	Ore produttive	1	1	Amministratore
-Verbale esterno 27 Novembre	https://github.com/byteclubunipd/Progetto-SWE/issues/86	mimi8017	Done	2 - Media			Nov 30, 2026	Nov 30, 2026			2	Amministratore
-Aggiungere DDB_2026-11-30	https://github.com/byteclubunipd/Progetto-SWE/issues/92	BrunoGrimaldi	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/109		Nov 30, 2026	Nov 30, 2026			2	
-Aggiornare piano di progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/91	BrunoGrimaldi	In Progress	3 - Bassa			Nov 30, 2026	Dec 13, 2026	Ore produttive	1	2	Responsabile
-DDB_2026-11-30	https://github.com/byteclubunipd/Progetto-SWE/pull/109	BrunoGrimaldi	Done	3 - Bassa		PitinPitan	Nov 30, 2026	Dec 10, 2026			2	Responsabile
-Definire requisiti funzionali obbligatori	https://github.com/byteclubunipd/Progetto-SWE/issues/95	ElicoPro	Done	1 - Alta			Dec 2, 2026	Dec 6, 2026	Ore produttive	4	2	Analista
-Verbale interno 27 Novembre	https://github.com/byteclubunipd/Progetto-SWE/issues/87	lololoren	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/101		Dec 2, 2026	Dec 13, 2026			2	Amministratore
-VI_2026-11-27	https://github.com/byteclubunipd/Progetto-SWE/pull/101	lololoren	Done	2 - Media		PitinPitan	Dec 2, 2026	Dec 2, 2026			2	Verificatore
-Definire casi d'uso per la persistenza	https://github.com/byteclubunipd/Progetto-SWE/issues/94	ElicoPro	Done	3 - Bassa			Dec 2, 2026	Dec 13, 2026	Ore produttive	4	2	Analista
-Valutare librerie di charting	https://github.com/byteclubunipd/Progetto-SWE/issues/100	rpontell	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/108		Dec 5, 2026	Dec 9, 2026	Ore produttive	3	2	Progettista
-Sperimentare librerie di charting	https://github.com/byteclubunipd/Progetto-SWE/issues/103	rpontell	Done	2 - Media			Dec 5, 2026	Dec 9, 2026			2	Programmatore
-Valutare librerie di layout	https://github.com/byteclubunipd/Progetto-SWE/issues/99	rpontell	Done	1 - Alta	https://github.com/byteclubunipd/Progetto-SWE/pull/108		Dec 6, 2026	Dec 9, 2026	Ore produttive	1	2	Progettista
-Sperimentare libreria di layout	https://github.com/byteclubunipd/Progetto-SWE/issues/105	rpontell	Done	1 - Alta			Dec 6, 2026	Dec 9, 2026			2	Programmatore
-Definire requisiti funzionali desiderabili	https://github.com/byteclubunipd/Progetto-SWE/issues/102	ElicoPro	Done	3 - Bassa			Dec 6, 2026	Dec 8, 2026	Ore produttive	1	2	Analista
-Definire requisiti non funzionali	https://github.com/byteclubunipd/Progetto-SWE/issues/104	lololoren	Done	3 - Bassa			Dec 8, 2026	Dec 13, 2026	Ore produttive	3	2	Analista
-Definire requisiti di vincolo	https://github.com/byteclubunipd/Progetto-SWE/issues/106	lololoren	Done	3 - Bassa			Dec 8, 2026	Dec 13, 2026	Ore produttive	2	2	Analista
-VI_2026-12-04	https://github.com/byteclubunipd/Progetto-SWE/pull/107	PitinPitan	Done			lololoren	Dec 8, 2026	Dec 8, 2026			2	Verificatore
-Definire casi d'uso dell'autenticazione	https://github.com/byteclubunipd/Progetto-SWE/issues/93	lololoren	Done	3 - Bassa			Dec 9, 2026	Dec 13, 2026	Ore produttive	4	2	Analista
-Valutazione e Test delle librerie di charting e di layout	https://github.com/byteclubunipd/Progetto-SWE/pull/108	rpontell	Done	1 - Alta		PitinPitan	Dec 10, 2026	Dec 13, 2026	Ore produttive	2	2	Verificatore
-Aggiungere DDB_2026-11-30	https://github.com/byteclubunipd/Progetto-SWE/issues/110	ElicoPro	Done	1 - Alta			Dec 11, 2026	Dec 13, 2026			3	Responsabile
-Docs/DDB_2026-12-14	https://github.com/byteclubunipd/Progetto-SWE/pull/111	ElicoPro	Done	2 - Media		rpontell	Dec 13, 2026	Dec 13, 2026			2	Verificatore
-Definire uno standard grafico condiviso per diagrammi dell'analisi dei requisiti	https://github.com/byteclubunipd/Progetto-SWE/issues/112		Todo	1 - Alta							3	Amministratore
-Chiarire il requisito delle mappe geografiche	https://github.com/byteclubunipd/Progetto-SWE/issues/116		Todo	1 - Alta							3	Analista
-Docs/Piano di qualifica v0.1.0	https://github.com/byteclubunipd/Progetto-SWE/pull/84	lololoren	Done	2 - Media		mimi8017			Ore produttive	1	1	Verificatore
-Completare e uniformare i diagrammi dei casi d'uso	https://github.com/byteclubunipd/Progetto-SWE/issues/113		Todo	2 - Media					Ore produttive		3	Analista
-Sperimentare la realizzazione delle schede KPI	https://github.com/byteclubunipd/Progetto-SWE/issues/115		Todo	2 - Media							3	Programmatore
-Progettare e prototipare il sistema di filtraggio dei dati	https://github.com/byteclubunipd/Progetto-SWE/issues/118		Todo	2 - Media					Ore produttive		3	Progettista
-Implementare e verificare l'esportazione PDF di singole card e dashboard	https://github.com/byteclubunipd/Progetto-SWE/issues/119		Waiting requirements	2 - Media					Ore produttive		3	Progettista
-Implementare e verificare l'esportazione Excel delle tabelle	https://github.com/byteclubunipd/Progetto-SWE/issues/120		Todo	2 - Media					Ore produttive		3	Progettista
-Mantenere aggiornato Glossario	https://github.com/byteclubunipd/Progetto-SWE/issues/90		Todo	3 - Bassa							3	Amministratore
-Test valutazione risposte AI con i dati	https://github.com/byteclubunipd/Progetto-SWE/issues/96	mimi8017	In Progress	3 - Bassa							2	Programmatore
-Valutare framework frontend 	https://github.com/byteclubunipd/Progetto-SWE/issues/97	mimi8017	In Progress	3 - Bassa					Ore produttive	1	2	Progettista
-Sperimentare framework frontend	https://github.com/byteclubunipd/Progetto-SWE/issues/98	mimi8017	Done	3 - Bassa							2	Programmatore
-Verificare e completare la struttura dell'Analisi dei Requisiti	https://github.com/byteclubunipd/Progetto-SWE/issues/114		Todo	3 - Bassa							3	Analista
-Sperimentare la realizzazione delle mappe geografiche	https://github.com/byteclubunipd/Progetto-SWE/issues/117		Waiting requirements	3 - Bassa					Ore produttive		3	Progettista
-Verificare l'integrazione dei tre ruoli utente e il rispetto dei permessi da parte dell'assistente AI	https://github.com/byteclubunipd/Progetto-SWE/issues/121		Todo	3 - Bassa						0	3	
+Title	URL	Assignees	Status	Priorità	Linked pull requests	Reviewers	Inizio	Fine	Conteggio	Ore	Sprint	Ruolo	Created
+Definizione del Way of Working	https://github.com/byteclubunipd/Progetto-SWE/issues/42	rpontell	Done	1 - Alta			Nov 11, 2026	Nov 11, 2026			1	Responsabile	2026-11-12T13:10:53Z
+Predisposizione e coordinamento dell'incontro con Ergon	https://github.com/byteclubunipd/Progetto-SWE/issues/47	rpontell	Done	1 - Alta			Nov 11, 2026	Nov 11, 2026			1	Responsabile	2026-11-12T13:19:55Z
+Configurazione e aggiornamento della repository GitHub	https://github.com/byteclubunipd/Progetto-SWE/issues/44	ElicoPro	Done	1 - Alta			Nov 12, 2026	Nov 12, 2026			1	Amministratore	2026-11-12T13:16:15Z
+Aggiornamento del workflow di compilazione automatica	https://github.com/byteclubunipd/Progetto-SWE/issues/45	ElicoPro	Done	1 - Alta	https://github.com/byteclubunipd/Progetto-SWE/pull/53		Nov 12, 2026	Nov 12, 2026			1	Amministratore	2026-11-12T13:17:56Z
+Formalizzazione dei ruoli e delle responsabilità	https://github.com/byteclubunipd/Progetto-SWE/issues/43	ElicoPro	Done	1 - Alta			Nov 12, 2026	Nov 13, 2026			1	Amministratore	2026-11-12T13:13:10Z
+Update RTB workflow e aggiunta sezione di test per documenti	https://github.com/byteclubunipd/Progetto-SWE/pull/53	ElicoPro	Done	2 - Media		rpontell	Nov 12, 2026	Nov 12, 2026			1	Verificatore	2026-11-12T20:08:46Z
+Evidenziazione dei termini del Glossario nell'Analisi dei Requisiti	https://github.com/byteclubunipd/Progetto-SWE/issues/71	BrunoGrimaldi	Done	3 - Bassa			Nov 12, 2026	Nov 27, 2026			1	Analista	2026-11-21T23:04:18Z
+Prima bozza dell'Analisi dei Requisiti	https://github.com/byteclubunipd/Progetto-SWE/issues/49	BrunoGrimaldi	Done	3 - Bassa			Nov 12, 2026	Nov 27, 2026	Ore produttive	1	1	Analista	2026-11-12T13:23:32Z
+Docs/analisi dei requisiti	https://github.com/byteclubunipd/Progetto-SWE/pull/66	BrunoGrimaldi	Done	3 - Bassa		lololoren	Nov 12, 2026	Nov 13, 2026	Ore produttive	1	1	Verificatore	2026-11-17T10:30:34Z
+Creazione del glossario di progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/46	BrunoGrimaldi	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/54		Nov 13, 2026	Nov 24, 2026	Ore produttive	2	1	Analista	2026-11-12T13:18:54Z
+Prima bozza delle Norme di Progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/50	ElicoPro	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/85		Nov 13, 2026	Nov 25, 2026	Ore produttive	4	1	Amministratore	2026-11-12T13:23:56Z
+Aggiornamento dell'Analisi dei Requisiti	https://github.com/byteclubunipd/Progetto-SWE/issues/58	BrunoGrimaldi	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/66		Nov 13, 2026	Nov 24, 2026	Ore produttive	2	1	Analista	2026-11-13T19:30:13Z
+Glossario	https://github.com/byteclubunipd/Progetto-SWE/pull/54	BrunoGrimaldi	Done	3 - Bassa		ElicoPro, rpontell	Nov 13, 2026	Nov 24, 2026			1	Verificatore	2026-11-13T11:37:55Z
+Allineamento della vista web alla milestone corrente	https://github.com/byteclubunipd/Progetto-SWE/issues/48	ElicoPro, PitinPitan	Done	0 - Critica	https://github.com/byteclubunipd/Progetto-SWE/pull/77		Nov 15, 2026	Nov 22, 2026			1	Programmatore	2026-11-12T13:22:03Z
+Creazione del gruppo WhatsApp	https://github.com/byteclubunipd/Progetto-SWE/issues/55	rpontell	Done	1 - Alta			Nov 15, 2026	Nov 15, 2026			1	Responsabile	2026-11-13T19:24:07Z
+Diario di bordo 16 Novembre	https://github.com/byteclubunipd/Progetto-SWE/pull/64	rpontell	Done	1 - Alta		lololoren	Nov 15, 2026	Nov 16, 2026			1	Verificatore	2026-11-15T20:59:49Z
+Update sito web 	https://github.com/byteclubunipd/Progetto-SWE/pull/63	PitinPitan	Done	2 - Media		lololoren	Nov 15, 2026	Nov 22, 2026			1	Verificatore	2026-11-15T16:38:29Z
+Organizzazione dell'incontro SAL del 27/11/2026	https://github.com/byteclubunipd/Progetto-SWE/issues/57	rpontell	Done	1 - Alta			Nov 16, 2026	Nov 17, 2026			1	Responsabile	2026-11-13T19:28:28Z
+Invio del verbale alla proponente per approvazione e firma	https://github.com/byteclubunipd/Progetto-SWE/issues/62	rpontell	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/65		Nov 16, 2026	Nov 17, 2026			1	Responsabile	2026-11-13T19:33:28Z
+Docs verbali	https://github.com/byteclubunipd/Progetto-SWE/pull/65	ElicoPro, rpontell	Done	2 - Media		lololoren	Nov 16, 2026	Nov 17, 2026			1	Verificatore	2026-11-16T15:56:00Z
+Prima bozza del Piano di Progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/51	rpontell	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/80		Nov 16, 2026	Nov 25, 2026	Ore produttive	2	1	Responsabile	2026-11-12T13:24:48Z
+Ricerca delle fonti ufficiali delle tecnologie	https://github.com/byteclubunipd/Progetto-SWE/issues/61	mimi8017	Done	3 - Bassa			Nov 16, 2026	Nov 27, 2026		1	1	Progettista	2026-11-13T19:32:41Z
+Redazione del verbale interno del 2026-11-20	https://github.com/byteclubunipd/Progetto-SWE/issues/68	ElicoPro	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/75		Nov 20, 2026	Nov 21, 2026			1	Amministratore	2026-11-21T23:00:35Z
+Aggiornamento dei template per il supporto ai termini del Glossario	https://github.com/byteclubunipd/Progetto-SWE/issues/72	BrunoGrimaldi, lololoren	Done	1 - Alta			Nov 21, 2026	Nov 24, 2026			1	Analista, Verificatore	2026-11-21T23:05:38Z
+Creazione del file .env.example per la configurazione delle API	https://github.com/byteclubunipd/Progetto-SWE/issues/73	ElicoPro	Done	1 - Alta	https://github.com/byteclubunipd/Progetto-SWE/pull/76		Nov 21, 2026	Nov 24, 2026			1	Amministratore	2026-11-21T23:06:48Z
+VI_2026-11-20	https://github.com/byteclubunipd/Progetto-SWE/pull/75	ElicoPro	Done	3 - Bassa		lololoren	Nov 21, 2026	Nov 22, 2026			1	Verificatore	2026-11-23T20:05:02Z
+Studio di Tailwind CSS e ricerca di alternative	https://github.com/byteclubunipd/Progetto-SWE/issues/59	mimi8017	Done	3 - Bassa			Nov 21, 2026	Nov 27, 2026	Ore produttive	2	1	Progettista	2026-11-13T19:30:54Z
+Preparazione del diario di bordo del 2026-11-23	https://github.com/byteclubunipd/Progetto-SWE/issues/67	rpontell	Done	1 - Alta	https://github.com/byteclubunipd/Progetto-SWE/pull/74		Nov 22, 2026	Nov 22, 2026			1	Responsabile	2026-11-21T22:59:25Z
+Diario di bordo 2026-11-23	https://github.com/byteclubunipd/Progetto-SWE/pull/74	rpontell	Done	1 - Alta		lololoren	Nov 22, 2026	Nov 22, 2026			1	Verificatore	2026-11-22T10:06:28Z
+Chore/poc_structure	https://github.com/byteclubunipd/Progetto-SWE/pull/76	ElicoPro	Done	1 - Alta		rpontell	Nov 23, 2026	Nov 23, 2026			1	Amministratore	2026-11-23T20:54:31Z
+Bug: errore workflow	https://github.com/byteclubunipd/Progetto-SWE/issues/81	rpontell	Done	0 - Critica	https://github.com/byteclubunipd/Progetto-SWE/pull/82		Nov 25, 2026	Nov 25, 2026	Ore produttive	1	1	Amministratore	2026-11-25T19:01:53Z
+Fix bug errore workflow	https://github.com/byteclubunipd/Progetto-SWE/pull/82	rpontell	Done	0 - Critica		ElicoPro	Nov 25, 2026	Nov 25, 2026			1	Responsabile	2026-11-25T19:51:42Z
+Update/workflow rtb	https://github.com/byteclubunipd/Progetto-SWE/pull/77	ElicoPro	Done	1 - Alta		rpontell	Nov 25, 2026	Nov 25, 2026			1	Verificatore	2026-11-24T20:10:39Z
+Creazione e test PoC database api 	https://github.com/byteclubunipd/Progetto-SWE/pull/79	PitinPitan	Done	2 - Media		lololoren	Nov 25, 2026	Nov 25, 2026	Ore produttive	1	1	Verificatore	2026-11-25T13:40:09Z
+Evidenziazione dei termini del Glossario nel Piano di Progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/69	rpontell	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/80		Nov 25, 2026	Nov 25, 2026			1	Responsabile	2026-11-21T23:01:54Z
+Prima bozza del Piano di Qualifica	https://github.com/byteclubunipd/Progetto-SWE/issues/52	lololoren	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/84		Nov 25, 2026	Nov 26, 2026	Ore produttive	2	1	Amministratore	2026-11-12T13:25:19Z
+Sperimentazione di Tailwind CSS	https://github.com/byteclubunipd/Progetto-SWE/issues/60	PitinPitan	Done	3 - Bassa			Nov 25, 2026	Nov 25, 2026	Ore produttive	1	1	Analista	2026-11-13T19:31:41Z
+Configurazione e test del database e delle API aziendali	https://github.com/byteclubunipd/Progetto-SWE/issues/56	PitinPitan	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/79		Nov 25, 2026	Nov 25, 2026	Ore produttive	3	1	Analista	2026-11-13T19:27:23Z
+Documento piano di progetto	https://github.com/byteclubunipd/Progetto-SWE/pull/80	rpontell	Done	2 - Media		ElicoPro	Nov 26, 2026	Nov 26, 2026	Ore produttive	1	1	Verificatore	2026-11-25T17:19:59Z
+Docs/norme_di_progetto	https://github.com/byteclubunipd/Progetto-SWE/pull/85	ElicoPro	Done	1 - Alta		lololoren	Nov 27, 2026	Nov 27, 2026	Ore produttive	1	1	Verificatore	2026-11-27T13:41:05Z
+Docs/template	https://github.com/byteclubunipd/Progetto-SWE/pull/78	BrunoGrimaldi	Done	1 - Alta		lololoren	Nov 27, 2026	Nov 27, 2026			1	Verificatore	2026-11-24T20:26:45Z
+Documento piano di progetto	https://github.com/byteclubunipd/Progetto-SWE/pull/89	rpontell	Done	1 - Alta		PitinPitan	Nov 27, 2026	Nov 27, 2026	Ore produttive	1	1	Verificatore	2026-11-27T22:01:09Z
+Conclusione sprint 1	https://github.com/byteclubunipd/Progetto-SWE/issues/88	rpontell	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/89		Nov 27, 2026	Nov 27, 2026	Ore produttive	2	1	Responsabile	2026-11-27T16:00:28Z
+Evidenziazione dei termini del Glossario nelle Norme di Progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/70	ElicoPro	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/85		Nov 28, 2026	Nov 29, 2026	Ore produttive	1	1	Amministratore	2026-11-21T23:03:19Z
+Verbale esterno 27 Novembre	https://github.com/byteclubunipd/Progetto-SWE/issues/86	mimi8017	Done	2 - Media			Nov 30, 2026	Nov 30, 2026			2	Amministratore	2026-11-27T15:07:57Z
+Aggiungere DDB_2026-11-30	https://github.com/byteclubunipd/Progetto-SWE/issues/92	BrunoGrimaldi	Done	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/109		Nov 30, 2026	Nov 30, 2026			2		2026-12-01T15:00:02Z
+Aggiornare piano di progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/91	BrunoGrimaldi	In Progress	3 - Bassa	https://github.com/byteclubunipd/Progetto-SWE/pull/122		Nov 30, 2026	Dec 13, 2026	Ore produttive	1	2	Responsabile	2026-12-01T14:52:56Z
+DDB_2026-11-30	https://github.com/byteclubunipd/Progetto-SWE/pull/109	BrunoGrimaldi	Done	3 - Bassa		PitinPitan	Nov 30, 2026	Dec 10, 2026			2	Verificatore	2026-12-10T17:19:54Z
+Definire requisiti funzionali obbligatori	https://github.com/byteclubunipd/Progetto-SWE/issues/95	ElicoPro	Done	1 - Alta			Dec 2, 2026	Dec 6, 2026	Ore produttive	4	2	Analista	2026-12-01T15:14:26Z
+Verbale interno 27 Novembre	https://github.com/byteclubunipd/Progetto-SWE/issues/87	lololoren	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/101		Dec 2, 2026	Dec 13, 2026			2	Amministratore	2026-11-27T15:12:20Z
+VI_2026-11-27	https://github.com/byteclubunipd/Progetto-SWE/pull/101	lololoren	Done	2 - Media		PitinPitan	Dec 2, 2026	Dec 2, 2026			2	Verificatore	2026-12-03T13:58:47Z
+Definire casi d'uso per la persistenza	https://github.com/byteclubunipd/Progetto-SWE/issues/94	ElicoPro	Done	3 - Bassa			Dec 2, 2026	Dec 13, 2026	Ore produttive	4	2	Analista	2026-12-01T15:07:52Z
+Valutare librerie di charting	https://github.com/byteclubunipd/Progetto-SWE/issues/100	rpontell	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/108		Dec 5, 2026	Dec 9, 2026	Ore produttive	3	2	Progettista	2026-12-01T15:27:30Z
+Sperimentare librerie di charting	https://github.com/byteclubunipd/Progetto-SWE/issues/103	rpontell	Done	2 - Media			Dec 5, 2026	Dec 9, 2026			2	Programmatore	2026-12-04T14:04:56Z
+Valutare librerie di layout	https://github.com/byteclubunipd/Progetto-SWE/issues/99	rpontell	Done	1 - Alta	https://github.com/byteclubunipd/Progetto-SWE/pull/108		Dec 6, 2026	Dec 9, 2026	Ore produttive	1	2	Progettista	2026-12-01T15:26:08Z
+Sperimentare libreria di layout	https://github.com/byteclubunipd/Progetto-SWE/issues/105	rpontell	Done	1 - Alta			Dec 6, 2026	Dec 9, 2026			2	Programmatore	2026-12-04T14:22:07Z
+Valutare framework frontend 	https://github.com/byteclubunipd/Progetto-SWE/issues/97	mimi8017	Done	3 - Bassa			Dec 6, 2026	Dec 13, 2026	Ore produttive	1	2	Progettista	2026-12-01T15:21:08Z
+Definire requisiti funzionali desiderabili	https://github.com/byteclubunipd/Progetto-SWE/issues/102	ElicoPro	Done	3 - Bassa			Dec 6, 2026	Dec 8, 2026	Ore produttive	1	2	Analista	2026-12-04T13:45:47Z
+Sperimentare framework frontend	https://github.com/byteclubunipd/Progetto-SWE/issues/98	mimi8017	Done	3 - Bassa			Dec 6, 2026	Dec 13, 2026		4	2	Programmatore	2026-12-01T15:24:22Z
+Definire requisiti non funzionali	https://github.com/byteclubunipd/Progetto-SWE/issues/104	lololoren	Done	3 - Bassa			Dec 8, 2026	Dec 13, 2026	Ore produttive	3	2	Analista	2026-12-04T14:08:17Z
+Definire requisiti di vincolo	https://github.com/byteclubunipd/Progetto-SWE/issues/106	lololoren	Done	3 - Bassa			Dec 8, 2026	Dec 13, 2026	Ore produttive	2	2	Analista	2026-12-04T14:30:05Z
+VI_2026-12-04	https://github.com/byteclubunipd/Progetto-SWE/pull/107	PitinPitan	Done			lololoren	Dec 8, 2026	Dec 8, 2026			2	Verificatore	2026-12-08T18:40:28Z
+Definire casi d'uso dell'autenticazione	https://github.com/byteclubunipd/Progetto-SWE/issues/93	lololoren	Done	3 - Bassa			Dec 9, 2026	Dec 13, 2026	Ore produttive	4	2	Analista	2026-12-01T15:04:07Z
+Valutazione e Test delle librerie di charting e di layout	https://github.com/byteclubunipd/Progetto-SWE/pull/108	rpontell	Done	1 - Alta		PitinPitan	Dec 10, 2026	Dec 13, 2026	Ore produttive	2	2	Verificatore	2026-12-09T19:12:59Z
+Aggiungere DDB_2026-12-12	https://github.com/byteclubunipd/Progetto-SWE/issues/110	ElicoPro	Done	1 - Alta			Dec 11, 2026	Dec 13, 2026			3	Responsabile	2026-12-12T19:46:45Z
+Test valutazione risposte AI con i dati	https://github.com/byteclubunipd/Progetto-SWE/issues/96	mimi8017	In Progress	3 - Bassa			Dec 11, 2026			2	2	Programmatore	2026-12-01T15:17:21Z
+Piano di progetto	https://github.com/byteclubunipd/Progetto-SWE/pull/122	BrunoGrimaldi	Waiting review	1 - Alta		rpontell	Dec 13, 2026	Dec 14, 2026	Ore produttive	1	2	Verificatore	2026-12-14T11:10:44Z
+Docs/DDB_2026-12-14	https://github.com/byteclubunipd/Progetto-SWE/pull/111	ElicoPro	Done	2 - Media		rpontell	Dec 13, 2026	Dec 13, 2026			2	Verificatore	2026-12-12T20:24:09Z
+Verbale esterno 2026-12-14	https://github.com/byteclubunipd/Progetto-SWE/issues/124	ElicoPro	Done	1 - Alta			Dec 14, 2026	Dec 15, 2026			3	Responsabile	2026-12-14T14:46:57Z
+Valutazione libreria typst per i diagrammi dei casi d'uso	https://github.com/byteclubunipd/Progetto-SWE/issues/125	rpontell	Done	2 - Media			Dec 14, 2026	Dec 15, 2026			3	Analista	2026-12-14T14:55:21Z
+Integrare le informazioni per i casi d'uso dell'autenticazione	https://github.com/byteclubunipd/Progetto-SWE/issues/128	mimi8017	Todo	2 - Media			Dec 14, 2026	Dec 18, 2026	Ore produttive		3	Analista	2026-12-14T15:35:13Z
+Verbale interno 2026-12-14	https://github.com/byteclubunipd/Progetto-SWE/issues/123	ElicoPro	In Progress	3 - Bassa			Dec 14, 2026				3	Responsabile	2026-12-14T14:46:30Z
+Docs/verbali	https://github.com/byteclubunipd/Progetto-SWE/pull/132	ElicoPro	Done	1 - Alta		BrunoGrimaldi	Dec 15, 2026	Dec 15, 2026			3	Verificatore	2026-12-15T20:02:56Z
+Definire uno standard grafico condiviso per diagrammi dell'analisi dei requisiti	https://github.com/byteclubunipd/Progetto-SWE/issues/112	rpontell	Done	1 - Alta			Dec 15, 2026	Dec 15, 2026			3	Amministratore	2026-12-13T12:53:59Z
+Aggiornamento template Piano di progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/130	ElicoPro	Done	2 - Media	https://github.com/byteclubunipd/Progetto-SWE/pull/133		Dec 15, 2026	Dec 16, 2026	Ore produttive	2	3	Responsabile	2026-12-14T18:28:14Z
+Fix/template piano di progetto #130	https://github.com/byteclubunipd/Progetto-SWE/pull/133	ElicoPro	Done	2 - Media		BrunoGrimaldi	Dec 15, 2026	Dec 16, 2026	Ore produttive	1	3	Verificatore	2026-12-15T23:52:57Z
+Completare e uniformare i diagrammi dei casi d'uso	https://github.com/byteclubunipd/Progetto-SWE/issues/113	rpontell	In Progress	2 - Media			Dec 16, 2026		Ore produttive		3	Analista	2026-12-13T12:56:21Z
+Diario di bordo 2026-12-21	https://github.com/byteclubunipd/Progetto-SWE/issues/127	ElicoPro	Waiting requirements	1 - Alta			Dec 19, 2026	Dec 21, 2026			3	Responsabile	2026-12-14T15:02:22Z
+Chiarire il requisito delle mappe geografiche	https://github.com/byteclubunipd/Progetto-SWE/issues/116	lololoren, PitinPitan	Todo	1 - Alta							3	Analista	2026-12-13T13:06:17Z
+Template diagrammi typst casi d'uso	https://github.com/byteclubunipd/Progetto-SWE/pull/131	rpontell	Done	1 - Alta		BrunoGrimaldi	Dec 16, 2026	Dec 16, 2026			3	Verificatore	2026-12-15T15:06:23Z
+Docs/Piano di qualifica v0.1.0	https://github.com/byteclubunipd/Progetto-SWE/pull/84	lololoren	Done	2 - Media		mimi8017			Ore produttive	1	1	Verificatore	2026-11-26T20:26:58Z
+Sperimentare la realizzazione delle schede KPI	https://github.com/byteclubunipd/Progetto-SWE/issues/115	lololoren, PitinPitan	Todo	2 - Media							3	Programmatore	2026-12-13T13:02:08Z
+Progettare e prototipare il sistema di filtraggio dei dati	https://github.com/byteclubunipd/Progetto-SWE/issues/118	lololoren, PitinPitan	Todo	2 - Media					Ore produttive		3	Progettista	2026-12-13T13:10:05Z
+Implementare e verificare l'esportazione PDF di singole card e dashboard	https://github.com/byteclubunipd/Progetto-SWE/issues/119	lololoren, PitinPitan	Waiting requirements	2 - Media					Ore produttive		3	Progettista	2026-12-13T13:14:03Z
+Implementare e verificare l'esportazione Excel delle tabelle	https://github.com/byteclubunipd/Progetto-SWE/issues/120	lololoren, PitinPitan	Todo	2 - Media					Ore produttive		3	Progettista	2026-12-13T13:17:10Z
+Integrare le informazioni per i casi d'uso della persistenza	https://github.com/byteclubunipd/Progetto-SWE/issues/129	mimi8017	Todo	2 - Media							3	Analista	2026-12-14T15:47:51Z
+Mantenere aggiornato Glossario	https://github.com/byteclubunipd/Progetto-SWE/issues/90	ElicoPro	Todo	3 - Bassa							3	Amministratore	2026-12-01T14:49:49Z
+Verificare e completare la struttura dell'Analisi dei Requisiti	https://github.com/byteclubunipd/Progetto-SWE/issues/114	mimi8017	Todo	3 - Bassa							3	Analista	2026-12-13T12:59:12Z
+Sperimentare la realizzazione delle mappe geografiche	https://github.com/byteclubunipd/Progetto-SWE/issues/117	lololoren, PitinPitan	Waiting requirements	3 - Bassa					Ore produttive		3	Progettista	2026-12-13T13:07:38Z
+Aggiornare piano di progetto	https://github.com/byteclubunipd/Progetto-SWE/issues/126	ElicoPro	Waiting requirements	3 - Bassa					Ore produttive	1	3	Responsabile	2026-12-14T14:57:31Z
+Verificare l'integrazione dei tre ruoli utente e il rispetto dei permessi da parte dell'assistente AI	https://github.com/byteclubunipd/Progetto-SWE/issues/121	lololoren, PitinPitan	Todo	3 - Bassa						0	3	Progettista	2026-12-13T13:45:40Z
