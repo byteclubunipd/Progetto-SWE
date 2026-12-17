@@ -84,6 +84,42 @@
   }
 }
 
+// Ultima domenica del mese indicato (weekday: lunedì = 1, domenica = 7).
+#let ultima-domenica(anno, mese) = {
+  let ultimo = datetime(year: anno, month: mese, day: giorni-mese(anno, mese))
+  ultimo.day() - calc.rem(ultimo.weekday(), 7)
+}
+
+// Converte un timestamp UTC di GitHub ("2026-12-12T19:46:45Z", campo Created)
+// nella data del fuso italiano: UTC+1, UTC+2 con l'ora legale europea (dalle
+// 01:00 UTC dell'ultima domenica di marzo alle 01:00 UTC dell'ultima domenica
+// di ottobre). Un valore senza orario viene interpretato come una data normale.
+#let parse-timestamp(testo, origine: "timestamp") = {
+  if testo == none or testo.trim() == "" {
+    none
+  } else if not testo.contains("T") {
+    parse-data(testo, origine: origine)
+  } else {
+    let parti = testo.trim().replace("Z", "").split("T")
+    let data = parse-data(parti.at(0), origine: origine)
+    let orario = parti.at(1).split(":")
+    let utc = datetime(
+      year: data.year(),
+      month: data.month(),
+      day: data.day(),
+      hour: int(orario.at(0)),
+      minute: int(orario.at(1)),
+      second: 0,
+    )
+    let anno = data.year()
+    let inizio-legale = datetime(year: anno, month: 3, day: ultima-domenica(anno, 3), hour: 1, minute: 0, second: 0)
+    let fine-legale = datetime(year: anno, month: 10, day: ultima-domenica(anno, 10), hour: 1, minute: 0, second: 0)
+    let ore = if utc >= inizio-legale and utc < fine-legale { 2 } else { 1 }
+    let locale = utc + duration(hours: ore)
+    datetime(year: locale.year(), month: locale.month(), day: locale.day())
+  }
+}
+
 #let milestone(nome, data) = {
   let valore = parse-data(data, origine: "milestone " + nome)
   if valore == none { panic("La milestone " + nome + " richiede una data") }
@@ -170,6 +206,11 @@
   let indice = indice-colonna(nome)
   if indice < colonne.len() { colonne.at(indice).trim() } else { "" }
 }
+// Come cella-colonna, ma restituisce una stringa vuota se la colonna non è
+// presente nell'export (es. Created nei TSV esportati senza quel campo).
+#let cella-colonna-opzionale(colonne, nome) = {
+  if tsv-intestazioni.contains(nome) { cella-colonna(colonne, nome) } else { "" }
+}
 
 #let id-url(url) = {
   let parti = url.split("/")
@@ -195,6 +236,7 @@
   let ruolo = cella-colonna(colonne, "Ruolo")
   let inizio-data = parse-data(inizio, origine: "Inizio issue " + titolo)
   let fine-data = parse-data(fine, origine: "Fine issue " + titolo)
+  let creazione-data = parse-timestamp(cella-colonna-opzionale(colonne, "Created"), origine: "Created issue " + titolo)
   (
     id: id-url(url),
     titolo: titolo,
@@ -207,6 +249,7 @@
     fine: fine,
     inizio-data: inizio-data,
     fine-data: fine-data,
+    creazione-data: creazione-data,
     sprint: if sprint == "" { 1 } else { int(sprint) },
     ruolo: if ruolo == "" { "-" } else { ruolo },
     conteggio: conteggio,
@@ -219,6 +262,18 @@
 }
 
 #let issue-records = tsv-righe.map(tsv-record)
+// Stima della data dell'export del TSV: l'evento più recente registrato, cioè
+// la creazione più recente, l'ultima Fine di una card completata o l'ultimo
+// Inizio di una card già avviata. Le date pianificate di card non ancora
+// avviate non vengono considerate.
+#let data-export = issue-records.map(record => (
+  record.creazione-data,
+  if record.stato == "Done" { record.fine-data } else { none },
+  if record.stato == "Done" or record.stato == "In Progress" { record.inizio-data } else { none },
+)).flatten().filter(data => data != none).fold(
+  datetime(year: 1970, month: 1, day: 1),
+  (ultima, data) => if data > ultima { data } else { ultima },
+)
 #let records-sprint(numero) = issue-records.filter(record => record.sprint == numero)
 #let records-sprint-calcolati(dati) = records-sprint(dati.numero).map(record => adatta-record-sprint(record, dati))
 #let persone-record(record) = {
@@ -636,31 +691,51 @@
   // come righe autonome nel TSV. Le PR restano invece disponibili per il Gantt
   // e per il conteggio delle ore dei verificatori.
   let records = records-sprint-calcolati(dati).filter(record => record.is-pull-request == false)
-  // Il valore viene ricalcolato per ogni giorno dello Sprint usando le date
-  // di inizio e di completamento effettivo delle issue.
-  let valore-giorno = giorno => records.filter(record => {
-    let giorno-inizio = if record.inizio-data == none {
-      1
-    } else {
-      int((record.inizio-data - dati.data-inizio).days()) + 1
-    }
-    let giorno-fine = if record.stato == "Done" and record.fine-data != none {
-      int((record.fine-data - dati.data-inizio).days()) + 1
-    } else {
-      dati.gantt.giorni + 1
-    }
-    giorno-inizio <= giorno and giorno < giorno-fine
-  }).len()
+  // Burndown con variazioni di scope: il lavoro rimanente al termine del
+  // giorno g è il numero di issue dello Sprint create (campo Created) entro g
+  // meno quelle completate (campo Fine) entro g. Quando vengono aggiunte issue
+  // la curva risale, quando vengono completate scende. Il giorno 0 rappresenta
+  // l'inizio dello Sprint (issue create prima dello Sprint), il giorno g la
+  // fine del g-esimo giorno di calendario.
+  let giorno-relativo = data => int((data - dati.data-inizio).days()) + 1
+  let giorno-creazione = record => {
+    // Senza Created si ripiega sulla data di inizio e, se manca anche quella,
+    // si considera la issue presente dall'inizio dello Sprint.
+    let data = if record.creazione-data != none { record.creazione-data } else { record.inizio-data }
+    if data == none { 0 } else { calc.max(0, giorno-relativo(data)) }
+  }
+  let giorno-completamento = (record, creazione) => if record.stato != "Done" {
+    // Issue non completata: resta nel lavoro rimanente per tutto lo Sprint.
+    none
+  } else if record.fine-data == none {
+    // Issue completata senza data di fine: si assume chiusa a fine Sprint.
+    calc.max(creazione, dati.gantt.giorni)
+  } else {
+    // Una issue non può essere chiusa prima di esistere: se Fine precede
+    // Created viene chiusa il giorno stesso della creazione.
+    calc.max(creazione, giorno-relativo(record.fine-data))
+  }
+  let eventi = records.map(record => {
+    let creazione = giorno-creazione(record)
+    (creazione: creazione, completamento: giorno-completamento(record, creazione))
+  })
+  let valore-giorno = giorno => eventi.filter(evento => evento.creazione <= giorno).len() - eventi.filter(
+    evento => evento.completamento != none and evento.completamento <= giorno
+  ).len()
+  let totale-iniziale = valore-giorno(0)
+  // La retta ideale parte dallo scope complessivo dello Sprint, cioè da tutte
+  // le issue lavorabili nello Sprint (escluse quelle già completate prima del
+  // suo inizio), e arriva a zero alla fine prevista.
+  let totale-ideale = eventi.filter(evento => evento.completamento == none or evento.completamento > 0).len()
 
-  let totale-iniziale = if dati.gantt.giorni == 0 { 0 } else { valore-giorno(1) }
-  let totale-ideale = records.len()
-  // Le osservazioni effettive sono costruite solo nei giorni in cui una o più
-  // card vengono chiuse. La coordinata conserva comunque la distanza reale
-  // tra i giorni, quindi le etichette non comprimono la timeline.
+  // La curva effettiva si ferma alla data dell'export: per uno Sprint in corso
+  // i giorni futuri non hanno ancora osservazioni reali. La data di
+  // compilazione non è usabile perché la build è deterministica.
+  let ultimo-giorno = calc.min(dati.gantt.giorni, calc.max(0, giorno-relativo(data-export)))
   let punti = if records.len() == 0 or dati.gantt.giorni == 0 {
     ()
   } else {
-    ((giorno: 0, valore: totale-iniziale),) + range(1, dati.gantt.giorni + 1).map(giorno => (
+    ((giorno: 0, valore: totale-iniziale),) + range(1, ultimo-giorno + 1).map(giorno => (
       giorno: giorno,
       valore: valore-giorno(giorno),
     ))
