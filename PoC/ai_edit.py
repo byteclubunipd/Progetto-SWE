@@ -8,6 +8,13 @@ from dashboard_v2 import (ANNO_MAX, ANNO_MIN, DIMENSIONI, GRIGLIA, LIMITE_MAX, S
                           ErroreOperazione, RispostaAI, applica_ops)
 
 MAX_TOKEN = 4000
+MISURE_KPI = {
+    'margine_medio_perc': '% margine medio ponderato',
+    'quantita_peso': 'quantità venduta in peso, kg',
+    'nr_intestatari': 'numero di intestatari, cioè clienti distinti',
+}
+# Ultimo mese del dataset di prova: Ergon l'ha inviato a novembre 2026, quindi novembre è incompleto.
+ULTIMO_MESE_DATI = '2026-11 (novembre 2026 è incompleto)'
 NOME_STRUMENTO = 'applica_operazioni'
 
 
@@ -34,17 +41,24 @@ def costruisci_system(stato, protette=SEZIONI_PROTETTE):
     for s in stato.sezioni:
         sezioni.append({
             'id': s.id, 'titolo': s.titolo, 'azienda': s.azienda, 'protetta': s.id in protette or s.protetta,
-            'widget': [w.model_dump(mode='json', exclude_none=True, exclude={'misura', 'aggregazione'}) for w in s.widget],
+            'widget': [w.model_dump(mode='json', exclude_none=True, exclude={'aggregazione'}) for w in s.widget],
         })
     taglie = {g: {k: f'{w}x{h}' for k, (w, h) in v.items()} for g, v in TAGLIE.items()}
     return f'''Sei l'assistente che modifica una dashboard aziendale. Rispondi SOLO chiamando lo strumento \
 {NOME_STRUMENTO} (o restituendo il JSON richiesto) con una lista di operazioni. Nessun testo libero.
 
 CATALOGO (unico, non esistono altri campi)
-- dimensioni: {', '.join(DIMENSIONI)}; misura: fatturato_netto; aggregazione: sum; anni validi {ANNO_MIN}-{ANNO_MAX}.
-- Non esistono dimensioni geografiche: una mappa non è disponibile e va rifiutata. Non esistono altre misure (es. margine).
+- dimensioni: {', '.join(DIMENSIONI)}; aggregazione: sum; anni validi {ANNO_MIN}-{ANNO_MAX}.
+- misure: fatturato_netto (tutte le card) e, solo per kpi, {', '.join(f"{nome} ({descrizione})" for nome, descrizione in MISURE_KPI.items())}.
+- Non esistono dimensioni geografiche: una mappa non è disponibile e va rifiutata. Non esistono altre misure oltre a \
+queste (ad esempio margine lordo, margine in euro, numero di fatture): vanno rifiutate.
+- Periodo: anni come [inizio, fine] oppure periodo come {{"da": "AAAA-MM", "a": "AAAA-MM"}} per indicare dei mesi \
+(es. "da gennaio a marzo 2025" → {{"da": "2025-01", "a": "2025-03"}}). Mai entrambi nella stessa card. I dati arrivano \
+fino a {ULTIMO_MESE_DATI}.
+- Solo per kpi: confronto "anno_precedente" (variazione rispetto allo stesso periodo dell'anno prima, es. "rispetto \
+all'anno scorso") e trend true (andamento mensile nel periodo).
 - Tipi di card: kpi, bar, line, pie, gauge (richiede target > 0), table (1-2 dimensioni in righe), pivot (righe: 1 \
-dimensione, colonne: 0-1 dimensioni diverse, anni obbligatori come [inizio, fine]). limite massimo {LIMITE_MAX}.
+dimensione, colonne: 0-1 dimensioni diverse, anni o periodo obbligatori). limite massimo {LIMITE_MAX}.
 
 LAYOUT
 - Griglia a {GRIGLIA} colonne. Tu scegli solo la dimensione (S, M, L, XL) e la posizione; non scrivere coordinate. \

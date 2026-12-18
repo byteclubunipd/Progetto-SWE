@@ -157,6 +157,42 @@ def test_richieste_non_valide(database, campi):
     assert client.post('/db/widget-data', json=corpo).status_code == 422
 
 
+def pivot(**campi):
+    corpo = {'id': 'p', 'tipo': 'pivot', 'titolo': 'P', 'righe': ['canale'], 'colonne': ['anno'], **campi}
+    return client.post('/db/widget-data', json=corpo)
+
+
+def test_pivot_con_periodo_per_mese(database):
+    # Da novembre 2024 a gennaio 2025: 100 + 100 nel 2024, 120 nel 2025.
+    righe = pivot(periodo={'da': '2024-11', 'a': '2025-01'}).json()['rows']
+    assert righe == [{'canale': 'A', '2024': 200.0, '2025': 120.0, 'totale': 320.0}]
+
+
+def test_pivot_con_anni_come_prima(database):
+    # Retrocompatibilità: anni e periodo sugli stessi anni interi danno lo stesso risultato.
+    con_anni = pivot(anni=[2024, 2025]).json()
+    con_periodo = pivot(periodo={'da': '2024-01', 'a': '2025-12'}).json()
+    assert con_anni == con_periodo
+    assert con_anni['rows'][0]['2024'] == 1050.0  # 12 mesi da 100, meno il reso di marzo (150)
+
+
+def test_pivot_senza_anni_ne_periodo_rifiutata(database):
+    assert pivot().status_code == 422
+
+
+def test_scheda_creata_dall_assistente_funziona_con_il_backend(database):
+    # La card prodotta da un'operazione dell'assistente è accettata e calcolata da widget-data.
+    import dashboard_v2 as v2
+    operazione = v2.Operazione(op='aggiungi_widget', sezione_id='test-a', tipo='kpi', titolo='Margine',
+                               misura='margine_medio_perc', confronto='anno_precedente', trend=True,
+                               periodo={'da': '2025-01', 'a': '2025-03'})
+    stato, _ = v2.applica_ops(v2.seed(), [operazione])
+    widget = next(s for s in stato.sezioni if s.id == 'test-a').widget[0]
+    scheda = client.post('/db/widget-data', json=widget.model_dump(mode='json', exclude_none=True)).json()
+    assert scheda['misura'] == 'margine_medio_perc' and scheda['confronto']['delta'] is not None
+    assert len(scheda['trend']) == 3
+
+
 def test_k13_gauge_senza_dati_restituisce_null(database):
     gauge = client.post('/db/widget-data', json={'id': 'g', 'tipo': 'gauge', 'titolo': 'G', 'target': 500,
                                                   'periodo': {'da': '2025-02', 'a': '2025-02'}}).json()

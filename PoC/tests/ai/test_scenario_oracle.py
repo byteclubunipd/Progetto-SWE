@@ -32,6 +32,10 @@ ORACOLO = {
     18: [{'op': 'chiarimento', 'domanda': 'Quale grafico vuoi eliminare?'}],
     19: [{'op': 'rifiuta', 'motivo': 'il margine lordo non esiste nel catalogo'}],
     20: [{'op': 'rifiuta', 'motivo': 'sezione protetta'}],
+    21: [{'op': 'aggiungi_widget', 'sezione_id': 'test-b', 'tipo': 'kpi', 'titolo': 'Margine vs anno scorso',
+          'misura': 'margine_medio_perc', 'confronto': 'anno_precedente', 'periodo': {'da': '2026-01', 'a': '2026-10'}}],
+    22: [{'op': 'modifica_widget', 'widget_id': 'margine-vs-anno-scorso', 'trend': True, 'dimensione': 'L'}],
+    23: [{'op': 'modifica_widget', 'widget_id': 'pivot-canali-per-anno', 'periodo': {'da': '2025-03', 'a': '2025-06'}}],
 }
 
 

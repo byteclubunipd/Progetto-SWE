@@ -1,5 +1,7 @@
 import duckdb
 import pytest
+from pydantic import ValidationError
+from typing import get_args
 from fastapi.testclient import TestClient
 import sys
 from pathlib import Path
@@ -142,6 +144,64 @@ def test_schema_strict_per_i_provider():
     op_schema = schema['$defs']['Operazione']
     assert op_schema['additionalProperties'] is False and set(op_schema['required']) == set(op_schema['properties'])
     assert 'default' not in str(schema)
+
+
+def test_schema_conosce_i_campi_della_scheda_kpi():
+    schema = ai_edit.schema_operazioni()
+    campi = schema['$defs']['Operazione']['properties']
+    assert {'periodo', 'confronto', 'trend', 'misura'} <= set(campi)
+    misure = next(x for x in campi['misura']['anyOf'] if 'enum' in x)['enum']
+    assert set(misure) == set(get_args(v2.Misura))
+    periodo = schema['$defs']['Periodo']
+    assert periodo['additionalProperties'] is False and set(periodo['required']) == {'da', 'a'}
+
+
+def test_prompt_elenca_tutte_le_misure_del_catalogo():
+    system = ai_edit.costruisci_system(v2.seed())
+    assert {'fatturato_netto', *ai_edit.MISURE_KPI} == set(get_args(v2.Misura))
+    for misura in get_args(v2.Misura):
+        assert misura in system
+    assert 'anno_precedente' in system and 'AAAA-MM' in system
+
+
+def test_aggiungi_kpi_con_misura_periodo_confronto_e_trend():
+    stato = aggiungi(v2.seed(), tipo='kpi', titolo='Margine', misura='margine_medio_perc', confronto='anno_precedente',
+                     trend=True, periodo={'da': '2026-01', 'a': '2026-10'})
+    w = sez(stato, 'test-a').widget[0]
+    assert (w.misura, w.confronto, w.trend) == ('margine_medio_perc', 'anno_precedente', True)
+    assert w.periodo.model_dump() == {'da': '2026-01', 'a': '2026-10'} and w.anni is None
+
+
+def test_modifica_periodo_sostituisce_anni_e_viceversa():
+    stato = aggiungi(v2.seed(), tipo='pivot', titolo='P', righe=['canale'], anni=[2024, 2025])
+    stato, _ = v2.applica_ops(stato, [op(op='modifica_widget', widget_id='p', periodo={'da': '2025-03', 'a': '2025-06'})])
+    w = sez(stato, 'test-a').widget[0]
+    assert w.anni is None and w.periodo.da == '2025-03'
+    stato, _ = v2.applica_ops(stato, [op(op='modifica_widget', widget_id='p', anni=[2025, 2025])])
+    w = sez(stato, 'test-a').widget[0]
+    assert w.periodo is None and w.anni == (2025, 2025)
+
+
+def test_cambio_tipo_da_kpi_toglie_i_campi_solo_kpi():
+    stato = aggiungi(v2.seed(), tipo='kpi', titolo='K', misura='nr_intestatari', confronto='anno_precedente', trend=True)
+    stato, _ = v2.applica_ops(stato, [op(op='modifica_widget', widget_id='k', tipo='bar', dim_x='canale')])
+    w = sez(stato, 'test-a').widget[0]
+    assert (w.tipo, w.misura, w.confronto, w.trend) == ('bar', 'fatturato_netto', None, None)
+
+
+@pytest.mark.parametrize('campi, messaggio', [
+    (dict(tipo='bar', titolo='B', dim_x='canale', confronto='anno_precedente'), 'solo per kpi'),
+    (dict(tipo='line', titolo='L', dim_x='anno', misura='quantita_peso'), 'solo per kpi'),
+    (dict(tipo='kpi', titolo='K', anni=[2025, 2025], periodo={'da': '2025-01', 'a': '2025-02'}), 'non entrambi'),
+])
+def test_operazioni_non_valide_sui_nuovi_campi(campi, messaggio):
+    with pytest.raises(v2.ErroreOperazione, match=messaggio):
+        aggiungi(v2.seed(), **campi)
+
+
+def test_periodo_non_valido_rifiutato_dallo_schema():
+    with pytest.raises(ValidationError):
+        op(op='aggiungi_widget', sezione_id='test-a', tipo='kpi', titolo='K', periodo={'da': '2025-13', 'a': '2025-12'})
 
 
 def test_retry_corregge_una_risposta_non_valida():

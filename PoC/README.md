@@ -185,7 +185,7 @@ Due LLM (OpenAI e Anthropic) ricevono lo stesso prompt, lo stesso schema e le st
 | `ai_edit.py` | prompt di sistema, schema strict, adapter OpenAI/Anthropic, un solo retry |
 | `app.py` | `GET /dashboard/v2/seed`, `POST /ai/edit`, `POST /db/widget-data` |
 | `files/config.yaml` | assunzioni A1-A4, catalogo reale, prezzi dei token (vuoti) |
-| `tests/ai/` | `scenario.yaml` (20 turni), `run_test8.py`, test "oracolo" |
+| `tests/ai/` | `scenario.yaml` (23 turni: i turni 21–23 sono stati aggiunti con la scheda KPI e non fanno parte dell'esito sotto), `run_test8.py`, test "oracolo" |
 | `ai/ai.html`, `ai.js` | pannello di prova con rendering per sezione |
 
 Nel `.env` servono anche `OPENAI_MODEL` e `ANTHROPIC_MODEL` per il test automatico (nessun modello è scelto nel codice del test); scegliere due modelli di fascia equivalente.
@@ -399,7 +399,7 @@ Come deciso nel gruppo, la scheda usa `POST /db/widget-data`, lo stesso endpoint
 
 | Campo | Valori | Note |
 |---|---|---|
-| `periodo` | `{"da": "AAAA-MM", "a": "AAAA-MM"}` | Formato anno-mese concordato nel gruppo; vale per tutte le card tranne la pivot. `anni` resta accettato, ma non insieme a `periodo` |
+| `periodo` | `{"da": "AAAA-MM", "a": "AAAA-MM"}` | Formato anno-mese concordato nel gruppo; vale per tutte le card, pivot compresa. `anni` resta accettato, ma non insieme a `periodo` |
 | `misura` | `fatturato_netto`, `margine_medio_perc`, `quantita_peso`, `nr_intestatari` | Le altre card accettano solo `fatturato_netto` |
 | `confronto` | `anno_precedente` o assente | Solo `kpi` |
 | `trend` | `true` o assente | Solo `kpi` |
@@ -582,16 +582,18 @@ Prove svolte con Firefox 147 in modalità headless e con il database di Ergon, s
 | K10 | Superato | axe-core 4.14.1 (WCAG 2.2 AA e best practice) a 1366 e 820 px, nei due temi: 0 violazioni. Restano da controllare a mano le frecce ▲▼■, che axe non valuta: hanno lo stesso colore del testo accanto. Il valore abbreviato è raggiungibile con il tasto Tab e mostra il valore completo; lo stato è scritto anche come testo ("Favorevole", "Sfavorevole", "Invariato") |
 | K11 | Superato | Stati di caricamento, errore con "Riprova" e nessun dato distinti tra loro |
 | K12 | Superato | 30 schede L con trend, anno precedente e assi: 223–324 ms in cinque misure (la prima è la più lenta). Con la sola linea del periodo corrente erano 116–216 ms |
-| K13 | Superato | I 95 test esistenti passano (111 con i nuovi); sul database di Ergon barre, linee, torta, tabella e pivot rispondono come prima. La gauge restituisce `null` senza dati e il pannello `ai/ai.html` mostra "Nessun dato nel periodo" |
+| K13 | Superato | I 95 test esistenti passano (125 con i nuovi); sul database di Ergon barre, linee, torta, tabella e pivot rispondono come prima. La gauge restituisce `null` senza dati e il pannello `ai/ai.html` mostra "Nessun dato nel periodo" |
 
 Con il database di Ergon una scheda con confronto e trend risponde in 35–70 ms.
 
 **Ultimo mese parziale.** Il dataset è stato inviato da Ergon a novembre 2026, quindi novembre contiene solo una parte del mese: il 63% delle righe di novembre 2025 e circa metà del fatturato. Nella PoC il confronto gennaio–novembre risulta perciò più negativo del reale: per il fatturato netto −11,0%, contro −7,9% su gennaio–ottobre. Non è un errore di calcolo ma un limite del dataset di prova, che non ha una data giornaliera da cui riconoscere il mese incompleto. Per questo la pagina di prova chiede i dati reali fino a ottobre 2026. Con dati aggiornati regolarmente il problema riguarderebbe solo il mese in corso.
 
-Limiti del prototipo:
+**Estensioni concordate con il gruppo**, tutte retrocompatibili (le richieste con `anni` funzionano come prima):
 
-- la pivot non accetta ancora `periodo` e resta su `anni`;
-- l'assistente AI non conosce ancora `periodo`, le nuove misure, `confronto` e `trend`: lo schema delle operazioni in `ai_edit.py` non è stato modificato.
+- **Pivot con `periodo`.** Anche la pivot accetta l'intervallo di mesi; serve `anni` oppure `periodo`. Il vecchio endpoint `POST /db/pivot` non cambia. Un test controlla che `anni` e il `periodo` sugli stessi anni interi diano lo stesso risultato.
+- **Assistente AI.** Lo schema delle operazioni (`dashboard_v2.py`) e il prompt (`ai_edit.py`) conoscono `periodo`, le quattro misure, `confronto` e `trend`. Una richiesta come "aggiungi un KPI del margine rispetto all'anno scorso" diventa una card valida, mentre le misure fuori catalogo (es. margine lordo) restano rifiutate. Quando un'operazione indica `periodo` sostituisce `anni` (e viceversa); cambiando tipo da kpi a un'altra card, i campi solo-kpi vengono tolti. Un test controlla che le misure elencate nel prompt coincidano con il catalogo.
+- **Pannello `ai/ai.html`.** Le card KPI usano la stessa formattazione del prototipo (€, %, kg, conteggio) e mostrano la variazione; prima ogni KPI era mostrato in euro.
+- **Test.** 125 test Python superati (erano 112): operazioni e schema dell'assistente, pivot per mese, una card creata dall'assistente e calcolata da `widget-data`, e tre turni nuovi nello scenario (21–23: KPI del margine con confronto, aggiunta del trend, pivot su marzo–giugno). Il test oracolo verifica che lo scenario sia risolvibile; i turni nuovi non sono ancora stati provati con i modelli reali.
 
 Quattro scelte fatte nel prototipo, da confermare:
 
@@ -607,4 +609,4 @@ Quattro scelte fatte nel prototipo, da confermare:
   - se servono soglie o obiettivi oltre al confronto con l'anno precedente;
   - se il confronto con il mese precedente è utile;
   - il comportamento con AP negativo.
-- **Con il gruppo:** confermati il formato anno-mese e il calcolo in `POST /db/widget-data`. Restano da decidere l'estensione di `periodo` alla pivot e l'aggiornamento dello schema dell'assistente AI, insieme alla [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118).
+- **Con il gruppo:** confermati il formato anno-mese, il calcolo in `POST /db/widget-data`, l'estensione di `periodo` alla pivot e l'aggiornamento dell'assistente AI (fatti, vedi sopra; collegati alla [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118)).

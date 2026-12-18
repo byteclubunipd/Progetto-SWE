@@ -166,27 +166,31 @@ def connessione():
     return duckdb.connect(str(DATABASE), read_only=True)
 
 
-def risultato_pivot(con, spec):
+def risultato_pivot(con, spec, mesi=None):
+    """Pivot sul fatturato netto. Con `mesi` (AAAAMM iniziale e finale) filtra per mese, altrimenti per anni."""
     dimensioni_sql = {'anno': 'cal.anno', 'canale': 'cn.des_cod'}
     dimensioni = spec.righe + spec.colonne
     select_dimensioni = ', '.join(
         f'{dimensioni_sql[nome]} AS {nome}' for nome in dimensioni
     )
     group_by = ', '.join(dimensioni_sql[nome] for nome in dimensioni)
-    inizio_anno, fine_anno = spec.filtri[0].valore
+    if mesi is None:
+        filtro, intervallo = 'cal.anno BETWEEN ? AND ?', list(spec.filtri[0].valore)
+    else:
+        filtro, intervallo = f'{kpi.MESE_SQL} BETWEEN ? AND ?', list(mesi)
     query = f'''
         SELECT {select_dimensioni}, {FATTURATO_NETTO} AS {MISURA}
         FROM dwh.fact_fatturato f
         JOIN dwh.dim_calendario_custom cal ON f.id_anno_mese = cal.id
         JOIN dwh.dim_tabgen cn ON f.sk_id_canale = cn.sk_id AND cn.tipo_tab = 'CN'
-        WHERE cal.anno BETWEEN ? AND ?
+        WHERE {filtro}
         GROUP BY {group_by}
         ORDER BY {group_by}
         LIMIT ?
     '''
     righe = con.execute(
         query,
-        [inizio_anno, fine_anno, LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT + 1],
+        [*intervallo, LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT + 1],
     ).fetchall()
     if len(righe) > LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT:
         raise HTTPException(422, 'Risultato pivot troppo ampio; restringere il filtro.')
@@ -494,7 +498,6 @@ def dati_widget(con, widget):
         # Come per la scheda KPI, "nessun dato" è null e non 0.
         valore = kpi.valore(con, kpi.CATALOGO['fatturato_netto'], da, a)
         return {'tipo': 'gauge', 'valore': None if valore is None else round(valore, 2), 'target': widget.target}
-    anni = list(widget.anni or (v2.ANNO_MIN, v2.ANNO_MAX))
     dal = f'''
         FROM dwh.fact_fatturato f
         JOIN dwh.dim_calendario_custom cal ON f.id_anno_mese = cal.id
@@ -502,12 +505,13 @@ def dati_widget(con, widget):
         WHERE {kpi.MESE_SQL} BETWEEN ? AND ?
     '''
     if widget.tipo == 'pivot':
+        # Il filtro sugli anni serve solo a validare la spec; il periodo effettivo è quello in mesi.
         spec = PivotSpec(
             righe=widget.righe, colonne=widget.colonne or [],
-            filtri=[{'campo': 'anno', 'operatore': 'between', 'valore': anni}],
+            filtri=[{'campo': 'anno', 'operatore': 'between', 'valore': [da // 100, a // 100]}],
             limite=min(widget.limite or 100, LIMITE_RIGHE_PIVOT),
         )
-        return {'tipo': 'pivot', **risultato_pivot(con, spec)}
+        return {'tipo': 'pivot', **risultato_pivot(con, spec, (da, a))}
     dimensioni = [widget.dim_x] if widget.tipo in ('bar', 'line', 'pie') else list(widget.righe)
     sql_dim = [DIMENSIONI_WIDGET_SQL[d] for d in dimensioni]
     ordine = f'{MISURA} {"ASC" if widget.ordinamento == "asc" else "DESC"}' if (

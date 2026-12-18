@@ -111,10 +111,8 @@ class Widget(BaseModel):
                 raise ValueError('pivot: 1 dimensione in righe e al massimo 1 in colonne')
             if set(self.righe) & set(self.colonne or []):
                 raise ValueError('pivot: una dimensione non può stare sia in righe sia in colonne')
-            if self.periodo:
-                raise ValueError('pivot: il periodo per mese non è ancora supportato, usare anni')
-            if self.anni is None:
-                raise ValueError('pivot: anni obbligatorio')
+            if self.anni is None and self.periodo is None:
+                raise ValueError('pivot: anni o periodo obbligatorio')
         return self
 
 
@@ -162,7 +160,7 @@ class Operazione(BaseModel):
     tipo: Optional[Tipo] = None
     dimensione: Optional[Taglia] = None
     posizione: Optional[Posizione] = None
-    misura: Optional[Literal['fatturato_netto']] = None
+    misura: Optional[Misura] = None
     aggregazione: Optional[Literal['sum']] = None
     dim_x: Optional[Dim] = None
     righe: Optional[list[Dim]] = None
@@ -171,6 +169,9 @@ class Operazione(BaseModel):
     limite: Optional[int] = None
     ordinamento: Optional[Literal['asc', 'desc']] = None
     target: Optional[float] = None
+    periodo: Optional[Periodo] = None
+    confronto: Optional[Literal['anno_precedente']] = None
+    trend: Optional[bool] = None
     criterio: Optional[Literal['nessuno', 'tipo', 'titolo']] = None
     colonne_per_riga: Optional[int] = None
     motivo: Optional[str] = None
@@ -183,7 +184,8 @@ class RispostaAI(BaseModel):
 
 
 CAMPI_WIDGET = ('titolo', 'dimensione', 'misura', 'aggregazione', 'dim_x', 'righe', 'colonne',
-                'anni', 'limite', 'ordinamento', 'target')
+                'anni', 'limite', 'ordinamento', 'target', 'periodo', 'confronto', 'trend')
+SOLO_KPI = ('confronto', 'trend')
 
 
 def slug(testo):
@@ -267,12 +269,24 @@ def _modificabile(sezione, protette):
 
 def _costruisci(o, wid, base=None):
     dati = base.model_dump(exclude={'layout', 'id'}, exclude_none=True) if base else {}
+    # anni e periodo si escludono: quello indicato nell'operazione sostituisce l'altro.
+    if o.periodo is not None:
+        dati.pop('anni', None)
+    if o.anni is not None:
+        dati.pop('periodo', None)
     for c in CAMPI_WIDGET:
         v = getattr(o, c)
         if v is not None:
-            dati[c] = tuple(v) if c == 'anni' else v
+            dati[c] = tuple(v) if c == 'anni' else v.model_dump() if c == 'periodo' else v
     if o.tipo:
         dati['tipo'] = o.tipo
+    # Cambiando tipo, i campi solo-kpi ereditati dalla card precedente non valgono più.
+    if base is not None and dati.get('tipo') != 'kpi':
+        for c in SOLO_KPI:
+            if getattr(o, c) is None:
+                dati.pop(c, None)
+        if o.misura is None:
+            dati.pop('misura', None)
     if 'tipo' not in dati:
         raise ErroreOperazione('tipo mancante')
     t = dati['tipo']
@@ -280,7 +294,7 @@ def _costruisci(o, wid, base=None):
         dati.setdefault('dim_x', 'canale')
     if t in ('table', 'pivot'):
         dati.setdefault('righe', ['canale'])
-    if t == 'pivot':
+    if t == 'pivot' and 'periodo' not in dati:
         dati.setdefault('anni', (2024, 2025))
     dati.setdefault('titolo', 'Senza titolo')
     try:
