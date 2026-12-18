@@ -135,7 +135,7 @@ I requisiti obbligatori sono stati definiti in accordo con le indicazioni del @p
 Il sistema si rivolge a utenti aziendali con competenze di base nell'uso di strumenti informatici e nella lettura di dati. In particolare:
 - *Utente autenticato*: utilizzatore della @dashboard per l'analisi e la visualizzazione dei dati aziendali.
 - *@amministratore:cap*: gestisce gli utenti e i relativi permessi; crea delle @dashboard aziendali.
-- *Amministratore di gestione*: crea altri utenti, ne imposta i ruoli e gli abilita o disabilita le autorizzazioni; ha accesso alle impostazioni generali della piattaforma (configurazione @api).
+- *Amministratore di gestione*: crea altri utenti, ne imposta i ruoli e abilita o disabilita le autorizzazioni; ha accesso alle impostazioni generali della piattaforma (configurazione @api).
 Ogni ruolo eredita i permessi e le funzionalità del ruolo precedente, con l'aggiunta di privilegi specifici.\
 Gli utenti dovranno essere in grado di interagire con l'interfaccia del sistema, comprendere le visualizzazioni dei dati e utilizzare le funzionalità di filtraggio e personalizzazione delle @dashboard.
 == Piattaforma di esecuzione
