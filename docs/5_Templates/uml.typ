@@ -482,7 +482,10 @@
 //   decisione(pos, id)                      rombo, sia per le scelte sia per le fusioni
 //   flusso(a, b, via: (..), guardia: [..], lato: left)
 //                                           freccia da a a b; `via` sono le coordinate
-//                                           dei punti in cui piega, `guardia` la condizione
+//                                           dei punti in cui piega, `guardia` la condizione.
+//                                           Le coordinate di `via` fuori dalla griglia sono
+//                                           bloccate al bordo delle azioni: un ritorno va fatto
+//                                           passare per una riga o una colonna libera.
 //   diagramma-attivita(corsie: (([Utente], 0, 0), ([Sistema], 1, 2)), ..elementi)
 //                                           ogni corsia è (nome, prima colonna, ultima colonna)
 
