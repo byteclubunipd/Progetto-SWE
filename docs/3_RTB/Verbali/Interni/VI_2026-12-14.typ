@@ -164,8 +164,6 @@
     ([A54], [Completata], [Sperimentare la libreria di layout (issue \#105)]),
   ),
 
-  // DA CONFERMARE: scadenze. Ho usato la fine dello sprint 3 (2026-12-31)
-  // e la scadenza della milestone M2 (2026-12-23) per l'Analisi dei Requisiti.
   azioni: (
     ([A61], [Redigere il verbale interno del 2026-12-14 (issue \#123)], EH, [2026-12-16], [D53-D57]),
     ([A62], [Redigere il verbale esterno del 2026-12-14 (issue \#124)], EH, [2026-12-16], [D56]),
