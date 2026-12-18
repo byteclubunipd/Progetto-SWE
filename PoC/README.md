@@ -312,3 +312,299 @@ Simple Table va rivalutata se Ergon richiederà che l'utente scelga i campi dell
 - Mappe geografiche (RFOB4.8) non testate; il catalogo usato dalla PoC non ha dimensioni geografiche.
 - Confronto tra modelli e provider con T8, a partire da Anthropic.
 - Licenza di Simple Table da verificare nel file `LICENSE` della versione che si intende adottare.
+
+## Progettazione della scheda KPI
+
+**Bozza** per la issue [#115](https://github.com/byteclubunipd/Progetto-SWE/issues/115). Questa parte definisce il contenuto e il comportamento della scheda (requisiti), la divisione dei compiti tra backend e frontend (architettura), la soluzione tecnica proposta, i criteri di accettazione e gli esiti del prototipo.
+
+Riferimenti: RFOB4.4 (indicatori KPI), RFOB4.9 (configurazione dei widget), RQOB1 (desktop e tablet), RQDE1 (coerenza dei valori), RQDE3 (tema chiaro e scuro), RVOB3 (livello dati non esposto al frontend). Le formule degli indicatori sono quelle di Ergon, nella sezione *Indicatori calcolati* di `data/docs/documentazione_dataset.html`.
+
+### Situazione di partenza
+
+Prima di questa issue la specifica v2 prevedeva la card `kpi` in forma minima:
+
+- mostra solo titolo e valore, senza periodo, confronto, stato o trend;
+- l'unica misura è `fatturato_netto`;
+- un risultato assente diventa 0 in `dati_widget` (`app.py`), quindi "nessun dato" e "valore zero" non si distinguono; vale anche per la gauge;
+- `ai/ai.js` formatta ogni valore in euro senza decimali.
+
+### Contenuto della scheda
+
+| Campo | Obbligatorio | Descrizione |
+|---|---|---|
+| Titolo | Sì | Nome dell'indicatore o titolo scelto dall'utente |
+| Valore | Sì | Indicatore nel periodo selezionato (AC, anno corrente, nella documentazione di Ergon) |
+| Unità di misura | Sì | Euro, percentuale, quantità o conteggio; dipende dall'indicatore |
+| Periodo | Sì | Periodo a cui si riferisce il valore, per esempio "gen–nov 2026" |
+| Variazione | No | % Delta rispetto all'anno precedente (AP), con il periodo di confronto |
+| Stato | No | Variazione favorevole, sfavorevole o neutra |
+| Trend | No | Andamento mensile dell'indicatore nel periodo, con assi; se è richiesto anche il confronto, sullo sfondo in grigio tratteggiato l'andamento dello stesso periodo dell'anno precedente |
+
+Per iniziare si propongono quattro indicatori, uno per tipo di unità:
+
+| Indicatore | Formula di Ergon | Unità | Un aumento è |
+|---|---|---|---|
+| Fatturato netto | Fatturato lordo − valore sconto − valore reso | € | favorevole |
+| % margine medio ponderato | (Fatturato netto − costo medio ponderato) / fatturato netto × 100 | % | favorevole |
+| Quantità (peso) | Venduto − reso + omaggio, in peso | kg | favorevole |
+| Numero di intestatari | Conteggio distinto degli intestatari | conteggio | favorevole |
+
+Per altri indicatori, come la percentuale di reso, un aumento è sfavorevole: il verso va quindi definito nel catalogo per ciascun indicatore. I costi del dataset sono sintetici, perciò il margine serve a provare la scheda e non ha valore di analisi.
+
+### Regole di calcolo
+
+1. **Dopo l'aggregazione.** Percentuali e conteggi distinti si calcolano sull'intero periodo, mai sommando o mediando i valori mensili.
+2. **Variazione.** % Delta = (AC − AP) / AP × 100, sui valori non arrotondati. Per gli indicatori già in percentuale si mostra la differenza AC − AP in punti percentuali.
+3. **Stessi mesi.** AP usa gli stessi filtri e gli stessi mesi di AC, un anno prima. I dati del 2026 arrivano a novembre: il confronto va fatto con gennaio–novembre 2025, altrimenti risulterebbe un calo falso.
+4. **Periodi oltre 12 mesi.** La variazione non si calcola, perché AC e AP si sovrapporrebbero.
+5. **Stato.** Dipende dal segno di AC − AP e dal verso dell'indicatore; è neutro se la differenza è zero. Non sono previste soglie.
+
+### Casi limite
+
+| Caso | Comportamento |
+|---|---|
+| Valore negativo | Segno meno davanti al valore; il colore resta riservato allo stato |
+| Valore zero | Si mostra `0` con l'unità: è un dato valido |
+| Nessun dato nel periodo | Si mostra `—` con il testo "Nessun dato nel periodo", mai `0` |
+| AP assente o zero | Valore visibile, variazione sostituita da "Confronto non disponibile" |
+| AP negativo | Come sopra: la percentuale avrebbe un segno fuorviante. È una scelta aggiuntiva rispetto alla formula di Ergon |
+| AP zero o negativo per un indicatore in percentuale | La differenza in punti percentuali resta valida e si mostra |
+| Denominatore zero (indicatori in percentuale) | Trattato come valore assente |
+| Valore molto grande | Da un milione in su forma abbreviata, con il valore completo nel tooltip e accessibile da tastiera e screen reader |
+| Mese senza dati nel trend | Interruzione della linea, non un punto a zero; un mese isolato tra due vuoti si mostra come punto |
+| Caricamento o errore | Stati distinti da "nessun dato"; in caso di errore la scheda propone di riprovare |
+
+I numeri seguono il formato italiano: importi e quantità senza decimali quando sono scritti per intero, percentuali con un decimale.
+
+### Divisione dei compiti
+
+| Componente | Compiti |
+|---|---|
+| Specifica della dashboard | Conserva la configurazione della scheda: indicatore, periodo, confronto e trend attivi o no. Non contiene i dati |
+| Catalogo degli indicatori (backend) | Per ogni indicatore: formula SQL, unità, decimali e verso |
+| Backend | Valida la specifica, interroga DuckDB, calcola valore, variazione, stato e trend |
+| Frontend | Formatta i numeri, sceglie cosa mostrare in base allo spazio, applica il tema e gestisce caricamento ed errori |
+
+Il calcolo sta nel backend per tre motivi: il livello dati non va esposto al frontend (RVOB3), la proponente consiglia l'aggregazione lato server (VE 2026-12-14, D37) e dashboard, esportazioni e assistente AI usano così gli stessi valori (RQDE1). L'assistente AI modifica solo la configurazione, non l'aspetto grafico (D39).
+
+```
+specifica della scheda → POST /db/widget-data → validazione → catalogo → DuckDB
+                                                                           ↓
+        scheda KPI ← formattazione e tema ← valore, variazione, stato, trend
+```
+
+### Contratto dei dati
+
+Come deciso nel gruppo, la scheda usa `POST /db/widget-data`, lo stesso endpoint delle altre card, che calcola anche variazione, stato e trend. Il catalogo e i calcoli sono in `kpi.py`. Campi della richiesta:
+
+| Campo | Valori | Note |
+|---|---|---|
+| `periodo` | `{"da": "AAAA-MM", "a": "AAAA-MM"}` | Formato anno-mese concordato nel gruppo; vale per tutte le card tranne la pivot. `anni` resta accettato, ma non insieme a `periodo` |
+| `misura` | `fatturato_netto`, `margine_medio_perc`, `quantita_peso`, `nr_intestatari` | Le altre card accettano solo `fatturato_netto` |
+| `confronto` | `anno_precedente` o assente | Solo `kpi` |
+| `trend` | `true` o assente | Solo `kpi` |
+
+Se il periodo va oltre l'ultimo mese con dati, il backend lo ferma a quel mese e restituisce il periodo effettivo. Così il confronto con l'anno precedente avviene a parità di mesi (K4). Esempio di risposta, con valori inventati:
+
+```json
+{
+  "tipo": "kpi",
+  "misura": "fatturato_netto",
+  "unita": "EUR",
+  "decimali": 0,
+  "periodo": { "da": "2026-01", "a": "2026-11" },
+  "valore": 1250000.0,
+  "confronto": {
+    "periodo": { "da": "2025-01", "a": "2025-11" },
+    "valore": 1000000.0,
+    "delta": 250000.0,
+    "delta_percentuale": 25.0,
+    "stato": "favorevole",
+    "trend": [
+      { "mese": "2025-01", "valore": 98000.0 },
+      { "mese": "2025-02", "valore": 101000.0 }
+    ]
+  },
+  "trend": [
+    { "mese": "2026-01", "valore": 110000.0 },
+    { "mese": "2026-02", "valore": null }
+  ]
+}
+```
+
+- `valore` è `null` quando non ci sono dati e `0` solo quando il risultato è zero.
+- `confronto.trend` c'è solo se sono richiesti sia il confronto sia il trend: ha gli stessi mesi di `trend`, un anno prima, così i due andamenti si sovrappongono mese per mese.
+- Con `confronto.trend`, ogni mese di `trend` ha anche un proprio `confronto` (`delta`, `delta_percentuale`, `stato`) rispetto allo stesso mese dell'anno precedente, calcolato con le stesse regole della variazione sul periodo. Il tooltip del grafico lo mostra senza calcolare nulla nel frontend.
+- `confronto` e `trend` sono assenti se non richiesti. Se il confronto è richiesto ma non calcolabile, `delta_percentuale` e `stato` sono `null`.
+- Per gli indicatori in percentuale il frontend mostra `delta`, espresso in punti percentuali, e `delta_percentuale` è `null`.
+- I numeri viaggiano senza formattazione; `unita` e `decimali` dicono al frontend come mostrarli.
+- Anche la gauge restituisce `valore: null` quando non ci sono dati, invece di `0`.
+
+### Adattamento allo spazio
+
+Le taglie sono quelle già definite in `dashboard_v2.py`:
+
+| Taglia | Colonne × righe | Contenuto |
+|---|---|---|
+| S | 3 × 2 | Titolo, valore con unità, periodo |
+| M | 4 × 2 | Come S, più variazione e stato |
+| L, XL | 6 × 3, 12 × 3 | Come M, più trend con assi e andamento dell'anno precedente |
+
+Se lo spazio non basta si nasconde prima il trend e poi la variazione; titolo, valore, unità e periodo restano sempre visibili. Lo stato è indicato da freccia e testo oltre che dal colore, e i colori cambiano con il tema.
+
+### Confronto tra le soluzioni tecniche
+
+Sono state confrontate tre soluzioni:
+
+- **A. Solo componente UI:** testi, numeri e freccia in HTML e CSS; la sparkline è un piccolo SVG scritto dal gruppo.
+- **B. Solo ECharts:** l'intera scheda, testi compresi, è disegnata da ECharts.
+- **C. Mista:** testi e numeri in un componente UI, ECharts soltanto per la sparkline.
+
+| Criterio | A. Solo UI | B. Solo ECharts | C. Mista |
+|---|---|---|---|
+| Testi lunghi e adattamento allo spazio | Gestiti dal browser con il CSS | Posizioni e dimensioni da calcolare nelle opzioni del grafico | Come A |
+| Accessibilità | Testo reale, letto dagli screen reader; il valore completo può ricevere il focus | Il contenuto è un'immagine con una descrizione (`aria`); nessuna gestione del focus da tastiera | Come A; la sparkline è decorativa e il suo contenuto va riassunto in testo |
+| Tema chiaro e scuro | CSS | Colori da passare nelle opzioni del grafico | CSS per i testi; per la sparkline si aggiornano i colori con `setOption`, senza ricreare l'istanza (verificato nel prototipo) |
+| Trend | Da sviluppare: scala, interruzioni, tooltip | Già disponibile | Già disponibile |
+| Coerenza con gli altri grafici | Stile da riprodurre a mano | Stessa libreria | Stessa libreria |
+| Peso aggiuntivo | Circa 0,3 kB per un SVG minimo, senza tooltip | Nessuna libreria nuova | Nessuna libreria nuova |
+| Codice da mantenere | Componente e sparkline | Opzioni del grafico, più complesse per i testi | Componente e opzioni della sparkline |
+
+Controlli svolti su ECharts 6.1.0 (licenza Apache 2.0), senza realizzare la scheda:
+
+- **Peso.** Con i soli moduli per linee, barre, torta e gauge ECharts pesa circa 201 kB compressi, contro i 383 kB della libreria completa caricata oggi dalla PoC. Serve comunque per i grafici, quindi la sparkline non aggiunge una dipendenza.
+- **Mesi senza dati.** Con un valore `null` la linea si interrompe, come richiesto. Un mese isolato tra due vuoti però non si vede se i simboli sono disattivati (`showSymbol: false`): va mostrato come punto.
+- **Accessibilità.** Con l'opzione `aria` il grafico riceve `role="img"` e una descrizione testuale; nel codice della libreria non risulta alcuna gestione del focus da tastiera.
+
+Il tempo di disegno con molte schede è stato misurato con il prototipo statico (K12, sotto). Le altre valutazioni della tabella sono qualitative.
+
+**Soluzione proposta: C, mista.** La scheda è un componente UI autonomo, che funziona anche senza grafico; la sparkline ECharts è una parte facoltativa, creata solo nelle taglie L e XL quando il trend è attivo.
+
+- La B è esclusa perché la scheda è soprattutto testo: ECharts renderebbe più difficili adattamento e accessibilità senza un vantaggio.
+- La A resta l'alternativa se la sparkline in ECharts risultasse lenta con molte schede; il prototipo non lo ha evidenziato (K12). Cambierebbe solo la parte interna della sparkline, non il contratto dei dati.
+- La scelta vale con qualunque framework, quindi non dipende dalla [#97](https://github.com/byteclubunipd/Progetto-SWE/issues/97).
+
+### Criteri di accettazione del prototipo
+
+Il prototipo è accettato se supera tutte le verifiche. Va provato prima con dati statici, che riproducono la risposta del contratto, e poi con i dati di `POST /db/widget-data`.
+
+| # | Verifica | Esito atteso |
+|---|---|---|
+| K1 | Dati statici per i quattro indicatori iniziali | Titolo, valore, unità e periodo corretti per €, %, kg e conteggio |
+| K2 | Dati dinamici dal backend | Stesso componente, senza modifiche; il fatturato netto di un anno intero coincide con il `totale` di `/db/fatturato`, salvo gli arrotondamenti |
+| K3 | Confronto con l'anno precedente | % Delta uguale al calcolo fatto con una query separata; punti percentuali per gli indicatori in percentuale |
+| K4 | Periodo gennaio–novembre 2026 | Confronto con gennaio–novembre 2025, non con l'anno intero |
+| K5 | Valore negativo, zero, assente, oltre il miliardo | Comportamento della tabella *Casi limite*; "nessun dato" distinto da `0` |
+| K6 | AP assente, zero o negativo (per gli indicatori in percentuale solo assente) | "Confronto non disponibile", con il valore ancora visibile |
+| K7 | Trend con un mese vuoto e un mese isolato | Linea interrotta; mese isolato visibile come punto |
+| K8 | Taglie S, M, L e XL, su desktop e tablet | Contenuto previsto per la taglia, nessun testo tagliato o sovrapposto |
+| K9 | Cambio di tema senza ricaricare la pagina | Testi e sparkline adottano il tema; contrasto di almeno 4,5:1 per i testi (3:1 se grandi) e 3:1 per gli elementi grafici |
+| K10 | Accessibilità | Nessuna violazione axe; valore completo raggiungibile da tastiera; stato comprensibile senza il colore |
+| K11 | Caricamento ed errore del backend | Stati distinti tra loro e da "nessun dato"; possibilità di riprovare |
+| K12 | Dashboard con 30 schede con trend | Tempo di disegno misurato e riportato; nessuna soglia fissata, serve a confermare la sparkline in ECharts |
+| K13 | Altre card dopo la modifica dell'endpoint | Barre, linee, torta, gauge, tabella e pivot funzionano come prima; la gauge gestisce il valore assente |
+
+K4 richiede il periodo in formato anno-mese, da applicare in modo uniforme con i filtri della [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118). Le verifiche sui calcoli (K2–K7, per la parte del backend) e K13 vanno automatizzate con `pytest`, quando possibile.
+
+### Ordine di realizzazione
+
+1. **Subito, con dati statici:** scheda, casi limite, trend, taglie, temi e accessibilità (K1, K5–K12). Non dipende da altre issue: bastano risposte di esempio nel formato del contratto.
+2. **Dopo l'accordo sull'endpoint:** catalogo degli indicatori, estensione di `POST /db/widget-data` e confronto su anni interi (K2, K3, K13).
+3. **Con il periodo in formato anno-mese, coordinato con la [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118):** confronto a parità di mesi (K4).
+
+Finché la [#97](https://github.com/byteclubunipd/Progetto-SWE/issues/97) è aperta, il prototipo si può realizzare in JavaScript senza framework, come il resto della PoC. Fino al punto 3 il 2026 non va confrontato con il 2025 intero: la scheda mostra "Confronto non disponibile".
+
+### Prototipo
+
+Il frontend del prototipo è in `frontend/kpi/`, in JavaScript senza framework; il calcolo è in `kpi.py`:
+
+| File | Contenuto |
+|---|---|
+| `formato.js` | Formattazione di valori, periodo, variazione e trend: funzioni senza DOM |
+| `kpi.js` | Componente della scheda (`creaSchedaKpi`), con stati di caricamento, errore e nessun dato |
+| `kpi.css` | Stile e colori dei due temi |
+| `esempi.js` | Risposte di esempio nel formato del contratto, con valori inventati, per i casi che il dataset non contiene |
+| `index.html`, `pagina.js` | Pagina di prova: una sezione con i dati reali del backend, le altre con i dati di esempio |
+| `kpi.test.mjs` | Verifiche automatiche di formattazione e contrasti |
+| `../../kpi.py`, `tests/ai/test_widget_kpi.py` | Catalogo, calcolo nel backend e relativi test |
+
+#### Come provarlo
+
+Prerequisiti: ambiente Python e database creati come nelle sezioni *Preparazione* e *Creazione del database*, e Node.js 22 o successivo per i test del frontend. Tutti i comandi si eseguono dalla cartella `PoC`.
+
+1. **Test automatici**, senza browser né server:
+
+   ```bash
+   source .venv/bin/activate
+   pytest tests/ai/test_widget_kpi.py        # calcolo nel backend, su un database di prova
+   pytest                                    # tutta la PoC, per controllare che le altre card funzionino come prima
+   node --test frontend/kpi/kpi.test.mjs     # formattazione e contrasti
+   ```
+
+2. **Backend**, in un primo terminale:
+
+   ```bash
+   source .venv/bin/activate
+   uvicorn app:app --reload
+   ```
+
+3. **Pagina di prova**, in un secondo terminale (la porta deve essere 5173: il backend accetta richieste solo da lì):
+
+   ```bash
+   python -m http.server 5173
+   ```
+
+4. Aprire `http://127.0.0.1:5173/frontend/kpi/index.html` e controllare:
+   - *K1–K4 · I quattro indicatori, con i dati reali*: i quattro indicatori su gennaio–ottobre 2026, confrontati con gennaio–ottobre 2025. Novembre è escluso perché incompleto (vedi *Ultimo mese parziale*);
+   - le altre sezioni, con dati di esempio inventati, per i casi che il dataset non contiene: valori negativi, mesi senza dati, taglie, caricamento ed errore;
+   - il passaggio del mouse su un mese del grafico, che mostra il valore dei due anni e la variazione di quel mese;
+   - il tema: la pagina parte con quello del sistema operativo e lo segue se cambia; il pulsante in alto a destra passa all'altro tema senza ricaricare la pagina;
+   - il tasto Tab sui valori abbreviati, che mostra il valore completo;
+   - il pulsante **Disegna 30 schede**, che ripete la misura di K12.
+
+Se la sezione *K1–K4* mostra "Backend non raggiungibile", il backend non è avviato o non risponde su `http://127.0.0.1:8000`; le altre sezioni funzionano comunque, perché non usano il backend.
+
+#### Esiti del 2026-12-18
+
+Prove svolte con Firefox 147 in modalità headless e con il database di Ergon, su un solo computer; i tempi sono un ordine di grandezza.
+
+| # | Esito | Come |
+|---|---|---|
+| K1 | Superato | Test automatico: `1,25 Mln €`, `23,4%`, `482.350 kg`, `1.843`; nella pagina i quattro indicatori sono mostrati con i dati reali (la sezione con dati di esempio è stata tolta perché duplicava quella con i dati reali) |
+| K2 | Superato | Test automatico; sul database di Ergon il fatturato netto del 2024 e del 2025 coincide con il `totale` di `/db/fatturato` (differenza massima 0,01 € di arrotondamento). Il componente mostra i dati del backend senza modifiche |
+| K3 | Superato | Test automatico su dati costruiti a mano: % Delta, punti percentuali per il margine, stato favorevole, sfavorevole e neutro |
+| K4 | Superato | Chiedendo gennaio–dicembre 2026 il backend restituisce gennaio–novembre 2026, confrontato con gennaio–novembre 2025. Novembre 2026 è però incompleto: vedi *Ultimo mese parziale*, sotto |
+| K5 | Superato | Test automatico e controllo visivo: `-12.450 €`, `0 €`, `—` con "Nessun dato nel periodo", `10,73 Mld €` con il valore completo `10.725.806.281 €` |
+| K6 | Superato | Test automatico: AP assente, zero o negativo danno "Confronto non disponibile"; con un indicatore in percentuale e AP negativo la differenza `+5,7 p.p.` resta visibile |
+| K7 | Superato | Controllo visivo: linea interrotta nei mesi vuoti, mese isolato mostrato come punto; assi con mesi e valori, anno precedente in grigio tratteggiato con legenda; il tooltip mostra entrambi i mesi (es. "mar 2026" e "mar 2025"); riassunto testuale di entrambi gli andamenti per gli screen reader |
+| K8 | Superato | A 1366, 820 e 500 px di larghezza nessun testo esce dalla scheda e non c'è scorrimento orizzontale; i titoli lunghi sono troncati con "…" e il titolo completo è nel tooltip |
+| K9 | Superato | Cambio di tema senza ricaricare: i testi seguono il CSS, la sparkline cambia colore (`#2563eb` → `#60a5fa`). Test automatico dei contrasti: almeno 4,5:1 per i testi, 3:1 per le due linee del trend e per il focus, in entrambi i temi |
+| K10 | Superato | axe-core 4.14.1 (WCAG 2.2 AA e best practice) a 1366 e 820 px, nei due temi: 0 violazioni. Restano da controllare a mano le frecce ▲▼■, che axe non valuta: hanno lo stesso colore del testo accanto. Il valore abbreviato è raggiungibile con il tasto Tab e mostra il valore completo; lo stato è scritto anche come testo ("Favorevole", "Sfavorevole", "Invariato") |
+| K11 | Superato | Stati di caricamento, errore con "Riprova" e nessun dato distinti tra loro |
+| K12 | Superato | 30 schede L con trend, anno precedente e assi: 223–324 ms in cinque misure (la prima è la più lenta). Con la sola linea del periodo corrente erano 116–216 ms |
+| K13 | Superato | I 95 test esistenti passano (111 con i nuovi); sul database di Ergon barre, linee, torta, tabella e pivot rispondono come prima. La gauge restituisce `null` senza dati e il pannello `ai/ai.html` mostra "Nessun dato nel periodo" |
+
+Con il database di Ergon una scheda con confronto e trend risponde in 35–70 ms.
+
+**Ultimo mese parziale.** Il dataset è stato inviato da Ergon a novembre 2026, quindi novembre contiene solo una parte del mese: il 63% delle righe di novembre 2025 e circa metà del fatturato. Nella PoC il confronto gennaio–novembre risulta perciò più negativo del reale: per il fatturato netto −11,0%, contro −7,9% su gennaio–ottobre. Non è un errore di calcolo ma un limite del dataset di prova, che non ha una data giornaliera da cui riconoscere il mese incompleto. Per questo la pagina di prova chiede i dati reali fino a ottobre 2026. Con dati aggiornati regolarmente il problema riguarderebbe solo il mese in corso.
+
+Limiti del prototipo:
+
+- la pivot non accetta ancora `periodo` e resta su `anni`;
+- l'assistente AI non conosce ancora `periodo`, le nuove misure, `confronto` e `trend`: lo schema delle operazioni in `ai_edit.py` non è stato modificato.
+
+Quattro scelte fatte nel prototipo, da confermare:
+
+- **Andamento dell'anno precedente sullo sfondo, con la variazione del mese nel tooltip.** Permette di confrontare mese per mese senza leggere i numeri. È una scelta di presentazione basata sul confronto AC/AP già previsto dalla documentazione di Ergon: va mostrata alla proponente al prossimo incontro come proposta.
+- **Tema del sistema come predefinito**, con un pulsante per passare all'altro; i due temi hanno gli stessi controlli di contrasto.
+- **Separatore delle migliaia anche con 4 cifre** (`5.000 €`, `1.843`): con le impostazioni predefinite il formato italiano scrive `5000`, incoerente accanto a `12.450`.
+- **Freccia e stato separati:** la freccia indica la direzione della variazione, l'etichetta e il colore indicano se è favorevole. Con un indicatore come la percentuale di reso, una freccia verso l'alto è quindi rossa.
+
+### Punti da confermare
+
+- **Con la proponente** (domande inviate, in attesa di risposta):
+  - gli indicatori iniziali;
+  - se servono soglie o obiettivi oltre al confronto con l'anno precedente;
+  - se il confronto con il mese precedente è utile;
+  - il comportamento con AP negativo.
+- **Con il gruppo:** confermati il formato anno-mese e il calcolo in `POST /db/widget-data`. Restano da decidere l'estensione di `periodo` alla pivot e l'aggiornamento dello schema dell'assistente AI, insieme alla [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118).

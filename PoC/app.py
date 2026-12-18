@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 import ai_edit
 import dashboard_v2 as v2
+import kpi
 
 CARTELLA = Path(__file__).resolve().parent
 
@@ -37,14 +38,7 @@ TIMEOUT = 60.0
 
 WIDGET_TABELLA = {'pivot-table', 'simple-table'}
 
-FATTURATO_NETTO = '''
-    SUM(COALESCE(f.ven_lordo, 0)
-        - (COALESCE(f.ven_incondizionato, 0) + COALESCE(f.ven_offerta, 0)
-           + COALESCE(f.ven_canvass, 0) + COALESCE(f.ven_finanziari, 0))
-        - (COALESCE(f.res_lordo, 0)
-           - (COALESCE(f.res_incondizionato, 0) + COALESCE(f.res_offerta, 0)
-              + COALESCE(f.res_canvass, 0) + COALESCE(f.res_finanziari, 0))))
-'''
+FATTURATO_NETTO = kpi.FATTURATO_NETTO  # formula unica, condivisa con il catalogo KPI
 
 app = FastAPI(title='PoC SmartDashboard', version='0.1.0')
 app.add_middleware(
@@ -493,16 +487,20 @@ DIMENSIONI_WIDGET_SQL = {'anno': 'cal.anno', 'canale': 'cn.des_cod'}
 
 def dati_widget(con, widget):
     """Dati aggregati di un widget validato: gli identificatori SQL vengono solo da allowlist."""
+    da, a = kpi.intervallo(widget, v2.ANNO_MIN, v2.ANNO_MAX)
+    if widget.tipo == 'kpi':
+        return kpi.dati_kpi(con, widget, da, a, kpi.ultimo_mese_disponibile(con, DATABASE))
+    if widget.tipo == 'gauge':
+        # Come per la scheda KPI, "nessun dato" è null e non 0.
+        valore = kpi.valore(con, kpi.CATALOGO['fatturato_netto'], da, a)
+        return {'tipo': 'gauge', 'valore': None if valore is None else round(valore, 2), 'target': widget.target}
     anni = list(widget.anni or (v2.ANNO_MIN, v2.ANNO_MAX))
     dal = f'''
         FROM dwh.fact_fatturato f
         JOIN dwh.dim_calendario_custom cal ON f.id_anno_mese = cal.id
         JOIN dwh.dim_tabgen cn ON f.sk_id_canale = cn.sk_id AND cn.tipo_tab = 'CN'
-        WHERE cal.anno BETWEEN ? AND ?
+        WHERE {kpi.MESE_SQL} BETWEEN ? AND ?
     '''
-    if widget.tipo in ('kpi', 'gauge'):
-        valore = con.execute(f'SELECT {FATTURATO_NETTO} {dal}', anni).fetchone()[0] or 0
-        return {'tipo': widget.tipo, 'valore': round(float(valore), 2), 'target': widget.target}
     if widget.tipo == 'pivot':
         spec = PivotSpec(
             righe=widget.righe, colonne=widget.colonne or [],
@@ -518,7 +516,7 @@ def dati_widget(con, widget):
     righe = con.execute(f'''
         SELECT {', '.join(f'{s} AS {d}' for s, d in zip(sql_dim, dimensioni))}, ROUND({FATTURATO_NETTO}, 2) AS {MISURA}
         {dal} GROUP BY {', '.join(sql_dim)} ORDER BY {ordine} LIMIT ?
-    ''', [*anni, widget.limite or v2.LIMITE_MAX]).fetchall()
+    ''', [da, a, widget.limite or v2.LIMITE_MAX]).fetchall()
     return {
         'tipo': widget.tipo,
         'dimensioni': dimensioni,

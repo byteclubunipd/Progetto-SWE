@@ -193,12 +193,12 @@ def database(monkeypatch, tmp_path):
     percorso = tmp_path / 'w.duckdb'
     con = duckdb.connect(str(percorso))
     con.execute('CREATE SCHEMA dwh')
-    con.execute('CREATE TABLE dwh.dim_calendario_custom (id INTEGER, anno INTEGER)')
+    con.execute('CREATE TABLE dwh.dim_calendario_custom (id INTEGER, anno INTEGER, mese INTEGER)')
     con.execute('CREATE TABLE dwh.dim_tabgen (sk_id INTEGER, tipo_tab VARCHAR, des_cod VARCHAR)')
     colonne = ['ven_lordo', 'ven_incondizionato', 'ven_offerta', 'ven_canvass', 'ven_finanziari',
                'res_lordo', 'res_incondizionato', 'res_offerta', 'res_canvass', 'res_finanziari']
     con.execute(f"CREATE TABLE dwh.fact_fatturato (id_anno_mese INTEGER, sk_id_canale INTEGER, {', '.join(c + ' DOUBLE' for c in colonne)})")
-    con.executemany('INSERT INTO dwh.dim_calendario_custom VALUES (?, ?)', [(1, 2024), (2, 2025)])
+    con.executemany('INSERT INTO dwh.dim_calendario_custom VALUES (?, ?, ?)', [(1, 2024, 3), (2, 2025, 3)])
     con.executemany('INSERT INTO dwh.dim_tabgen VALUES (?, ?, ?)', [(10, 'CN', 'A'), (20, 'CN', 'B')])
     for ym, ch, lordo in [(1, 10, 100), (2, 10, 200), (2, 20, 50)]:
         con.execute('INSERT INTO dwh.fact_fatturato VALUES (?, ?, ?, ' + ', '.join('0' for _ in range(9)) + ')', [ym, ch, lordo])

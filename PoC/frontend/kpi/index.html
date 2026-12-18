@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prototipo della scheda KPI</title>
+  <script>
+    // Tema del sistema, applicato prima di disegnare la pagina per evitare un lampo del tema sbagliato.
+    document.documentElement.dataset.tema = matchMedia("(prefers-color-scheme: dark)").matches ? "scuro" : "chiaro";
+  </script>
+  <link rel="stylesheet" href="kpi.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"></script>
+  <style>
+    body { margin: 0; padding: 16px 24px 48px; background: var(--kpi-pagina); color: var(--kpi-testo); font-family: system-ui, "Segoe UI", sans-serif; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    h1 { margin: 0; font-size: 1.4rem; flex: 1; }
+    h2 { margin: 28px 0 4px; font-size: 1.1rem; }
+    p.descrizione { margin: 0 0 12px; color: var(--kpi-testo-secondario); font-size: 0.9rem; }
+    button.comando { padding: 6px 14px; font: inherit; color: var(--kpi-testo); background: var(--kpi-sfondo); border: 1px solid var(--kpi-bordo); border-radius: 6px; cursor: pointer; }
+    button.comando:focus-visible { outline: 2px solid var(--kpi-focus); outline-offset: 2px; }
+    .griglia { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 70px; gap: 12px; }
+    .cella[data-taglia="S"] { grid-column: span 3; grid-row: span 2; }
+    .cella[data-taglia="M"] { grid-column: span 4; grid-row: span 2; }
+    .cella[data-taglia="L"] { grid-column: span 6; grid-row: span 3; }
+    .cella[data-taglia="XL"] { grid-column: span 12; grid-row: span 3; }
+    /* Tablet: 6 colonne. */
+    @media (max-width: 1024px) {
+      .griglia { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .cella[data-taglia="S"], .cella[data-taglia="M"] { grid-column: span 3; }
+      .cella[data-taglia="L"], .cella[data-taglia="XL"] { grid-column: span 6; }
+    }
+    /* Smartphone (requisito desiderabile): una colonna. */
+    @media (max-width: 600px) {
+      .griglia { grid-template-columns: minmax(0, 1fr); }
+      .cella[data-taglia] { grid-column: span 1; }
+    }
+    #esito-prestazioni { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Prototipo della scheda KPI</h1>
+    <button type="button" class="comando" id="tema">Tema</button>
+    <p class="descrizione" style="flex-basis: 100%">La sezione K1–K4 usa i dati reali del database di Ergon, calcolati da <code>POST /db/widget-data</code>. Le altre sezioni usano dati di esempio inventati, nello stesso formato, per provare casi che il dataset non contiene (valori negativi, mesi senza dati, errori). Specifica e criteri K1–K13 nel README della PoC.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="t-backend">
+      <h2 id="t-backend">K1–K4 · I quattro indicatori, con i dati reali del database di Ergon</h2>
+      <p class="descrizione">Periodo gennaio–ottobre 2026, confrontato con gennaio–ottobre 2025. Novembre è escluso perché il dataset è stato inviato a metà novembre 2026: il mese è incompleto e farebbe sembrare un crollo finale che non c'è.</p>
+      <p class="descrizione" id="stato-backend" role="status">Richiede FastAPI avviato (sezione "Avvio di FastAPI"); indirizzo modificabile con <code>?backend=</code>.</p>
+      <div class="griglia" id="backend"></div>
+    </section>
+
+    <section aria-labelledby="t-limite">
+      <h2 id="t-limite">K5, K6 · Casi limite (dati di esempio)</h2>
+      <div class="griglia" id="casi-limite"></div>
+    </section>
+
+    <section aria-labelledby="t-trend">
+      <h2 id="t-trend">K7 · Trend con mesi senza dati (dati di esempio)</h2>
+      <p class="descrizione">Mancano marzo, giugno e agosto: luglio è isolato e deve comparire come punto.</p>
+      <div class="griglia" id="trend"></div>
+    </section>
+
+    <section aria-labelledby="t-taglie">
+      <h2 id="t-taglie">K8 · Taglie S, M, L e XL (dati di esempio)</h2>
+      <div class="griglia" id="taglie"></div>
+    </section>
+
+    <section aria-labelledby="t-stati">
+      <h2 id="t-stati">K11 · Caricamento ed errore</h2>
+      <p class="descrizione">La seconda scheda simula un errore del backend: "Riprova" carica i dati dopo un secondo.</p>
+      <div class="griglia" id="stati"></div>
+    </section>
+
+    <section aria-labelledby="t-prestazioni">
+      <h2 id="t-prestazioni">K12 · 30 schede con trend</h2>
+      <p class="descrizione">Misura il tempo tra la creazione delle schede e il primo disegno completo, sparkline comprese.</p>
+      <button type="button" class="comando" id="misura">Disegna 30 schede</button>
+      <p id="esito-prestazioni" role="status"></p>
+      <div class="griglia" id="prestazioni"></div>
+    </section>
+  </main>
+
+  <script type="module" src="pagina.js"></script>
+</body>
+</html>

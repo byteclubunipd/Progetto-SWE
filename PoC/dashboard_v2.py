@@ -23,6 +23,9 @@ SEZIONI_PROTETTE = frozenset(
 Tipo = Literal['kpi', 'bar', 'line', 'pie', 'gauge', 'table', 'pivot', 'map']
 Taglia = Literal['S', 'M', 'L', 'XL']
 Dim = Literal['anno', 'canale']
+# Indicatori del catalogo KPI (kpi.py); le altre card usano solo il fatturato netto.
+Misura = Literal['fatturato_netto', 'margine_medio_perc', 'quantita_peso', 'nr_intestatari']
+MESE = re.compile(r'^(\d{4})-(0[1-9]|1[0-2])$')
 GRUPPO = {'kpi': 'kpi', 'bar': 'grafico', 'line': 'grafico', 'pie': 'grafico', 'gauge': 'grafico',
           'map': 'grafico', 'table': 'tabella', 'pivot': 'tabella'}
 TAGLIE = {  # (w, h) per gruppo e taglia: configurabile
@@ -43,6 +46,23 @@ class Layout(BaseModel):
     h: int
 
 
+class Periodo(BaseModel):
+    """Intervallo di mesi, estremi compresi, nel formato anno-mese (AAAA-MM)."""
+    model_config = ConfigDict(extra='forbid')
+    da: str
+    a: str
+
+    @model_validator(mode='after')
+    def controlla(self):
+        for estremo in (self.da, self.a):
+            corrispondenza = MESE.match(estremo)
+            if not corrispondenza or not ANNO_MIN <= int(corrispondenza.group(1)) <= ANNO_MAX:
+                raise ValueError(f'periodo: mesi nel formato AAAA-MM tra {ANNO_MIN} e {ANNO_MAX}')
+        if self.da > self.a:
+            raise ValueError('periodo: "da" non può seguire "a"')
+        return self
+
+
 class Widget(BaseModel):
     model_config = ConfigDict(extra='forbid')
     id: str
@@ -51,7 +71,7 @@ class Widget(BaseModel):
     dimensione: Taglia = 'M'
     w: Optional[int] = None  # override di larghezza (es. griglia a 2 colonne)
     layout: Optional[Layout] = None
-    misura: Literal['fatturato_netto'] = 'fatturato_netto'
+    misura: Misura = 'fatturato_netto'
     aggregazione: Literal['sum'] = 'sum'
     dim_x: Optional[Dim] = None
     righe: Optional[list[Dim]] = None
@@ -60,6 +80,9 @@ class Widget(BaseModel):
     limite: Optional[int] = None
     ordinamento: Optional[Literal['asc', 'desc']] = None
     target: Optional[float] = None
+    periodo: Optional[Periodo] = None  # alternativa ad `anni`, con la granularità del mese
+    confronto: Optional[Literal['anno_precedente']] = None  # solo kpi
+    trend: Optional[bool] = None  # solo kpi: andamento mensile nel periodo
 
     @model_validator(mode='after')
     def controlla(self):
@@ -79,11 +102,17 @@ class Widget(BaseModel):
             raise ValueError('target > 0 obbligatorio per la gauge')
         if self.tipo == 'table' and not 1 <= len(self.righe or []) <= 2:
             raise ValueError('table: servono 1 o 2 dimensioni in righe')
+        if self.anni and self.periodo:
+            raise ValueError('indicare anni oppure periodo, non entrambi')
+        if self.tipo != 'kpi' and (self.misura != 'fatturato_netto' or self.confronto or self.trend):
+            raise ValueError('misure del catalogo, confronto e trend sono disponibili solo per kpi')
         if self.tipo == 'pivot':
             if len(self.righe or []) != 1 or len(self.colonne or []) > 1:
                 raise ValueError('pivot: 1 dimensione in righe e al massimo 1 in colonne')
             if set(self.righe) & set(self.colonne or []):
                 raise ValueError('pivot: una dimensione non può stare sia in righe sia in colonne')
+            if self.periodo:
+                raise ValueError('pivot: il periodo per mese non è ancora supportato, usare anni')
             if self.anni is None:
                 raise ValueError('pivot: anni obbligatorio')
         return self

@@ -72,6 +72,8 @@ async function riempi(w, el) {
     const r = await post("/db/widget-data", w);
     const d = await r.json();
     if (!r.ok) throw new Error(JSON.stringify(d.detail ?? d));
+    // valore null = nessun dato nel periodo (diverso da 0)
+    if ((w.tipo === "kpi" || w.tipo === "gauge") && d.valore === null) { el.innerHTML = '<p class="vuota">Nessun dato nel periodo</p>'; return; }
     if (w.tipo === "kpi") { el.innerHTML = `<div class="kpi">${euro(d.valore)}</div>`; return; }
     if (w.tipo === "pivot") { grafici.push(new Tabulator(el, { data: d.rows, columns: d.columns, layout: "fitDataStretch", height: "100%" })); return; }
     if (w.tipo === "table") {
