@@ -17,7 +17,7 @@
   destinatari: "Tutti i componenti del gruppo ByteClub",
   proprietario: "ByteClub",
   registroModifiche: (
-    ("0.5.1", "2026-12-18", "Aggiunte nella sezione Diagrammi le regole sui diagrammi per area e sui percorsi dei diagrammi di attività, e il loro inserimento nell'Analisi dei Requisiti.", RP, BR),
+    ("0.5.1", "2026-12-18", "Aggiunte nella sezione Diagrammi le regole sui diagrammi per area e sui percorsi dei diagrammi di attività, e il loro inserimento nell'Analisi dei Requisiti.", RP, BG),
     ("0.5.0", "2026-12-16", "Definita la nomenclatura di requisiti e casi d'uso e la loro gestione nel sorgente. Aggiornata la sezione Diagrammi.", RP, BG),
     ("0.4.1", "2026-12-15", "Aggiunta della sezione Diagrammi: stile grafico, leggibilità e uso del template dei casi d'uso.", RP, BG),
     ("0.4.0", "2026-11-28", "Riorganizzazione del documento e correzione degli errori evidenziati.", EH, LS),
