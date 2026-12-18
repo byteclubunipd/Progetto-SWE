@@ -8,7 +8,7 @@
 #show: documento.with(
   titolo: "Norme di Progetto",
   mostraRegistro: true,
-  versione: "0.5.0",
+  versione: "0.5.1",
   stato: "In redazione",
   redazione: (EH,RP),
   verifica: (LS,BG),
@@ -17,6 +17,7 @@
   destinatari: "Tutti i componenti del gruppo ByteClub",
   proprietario: "ByteClub",
   registroModifiche: (
+    ("0.5.1", "2026-12-18", "Aggiunte nella sezione Diagrammi le regole sui diagrammi per area e sui percorsi dei diagrammi di attività, e il loro inserimento nell'Analisi dei Requisiti.", RP, BG),
     ("0.5.0", "2026-12-16", "Definita la nomenclatura di requisiti e casi d'uso e la loro gestione nel sorgente. Aggiornata la sezione Diagrammi.", RP, BG),
     ("0.4.1", "2026-12-15", "Aggiunta della sezione Diagrammi: stile grafico, leggibilità e uso del template dei casi d'uso.", RP, BG),
     ("0.4.0", "2026-11-28", "Riorganizzazione del documento e correzione degli errori evidenziati.", EH, LS),
@@ -161,7 +162,8 @@ Ogni requisito e ogni caso d'uso è scritto una sola volta, nella sezione dei da
 - per aggiungere un requisito si aggiunge una voce alla lista `requisiti`;
 - per aggiungere un caso d'uso si aggiunge una voce alla lista `casi-uso`, dopo il suo eventuale padre; i campi disponibili sono i parametri della funzione `scheda-uc`;
 - il collegamento tra un requisito e i casi d'uso si indica soltanto nel campo `uc` del requisito: i requisiti associati a un caso d'uso sono ricavati da lì;
-- nel testo un caso d'uso si cita con `@uc-[ID]`, ad esempio `@uc-01.2`.
+- nel testo un caso d'uso si cita con `@uc-[ID]`, ad esempio `@uc-01.2`;
+- i diagrammi si assegnano ai casi d'uso in `Analisi_dei_Requisiti.typ`, nella chiamata `lista-casi-uso(diagrammi: (..), attivita: (..))`: `diagrammi` associa all'ID di un caso d'uso la figura da mostrare sotto il suo titolo, `attivita` il diagramma di attività da mostrare in fondo alla sua scheda (si veda la sezione Diagrammi).
 
 La compilazione si interrompe con un messaggio di errore in caso di codici duplicati, codici non conformi alla nomenclatura o collegamenti a casi d'uso inesistenti.
 
@@ -303,16 +305,19 @@ Il comando richiede che @typst sia installato e aggiorna i PDF in `docs/6_Output
 
 === Diagrammi
 
-I diagrammi dei casi d'uso sono realizzati direttamente in @typst con il template `docs/5_Templates/uml.typ`, basato sul pacchetto `@preview/fletcher`. Non devono essere inseriti come immagini esterne.
+I diagrammi dei casi d'uso e i diagrammi di attività sono realizzati direttamente in @typst con il template `docs/5_Templates/uml.typ`, basato sul pacchetto `@preview/fletcher`. Non devono essere inseriti come immagini esterne.
 
 *Stile grafico.* Colori, spessori e dimensioni del testo sono definiti una sola volta in `docs/5_Templates/base.typ` (voci `diagramma*`) e riprendono la palette delle tabelle dei documenti:
 
 - casi d'uso: ellisse con riempimento lilla chiaro (`tabellaTotale`) e tratto scuro;
-- riquadro di sistema: riempimento azzurro chiarissimo (`tabellaRigaPari`) con titolo in grassetto;
-- associazioni e generalizzazioni: linea continua grigio scuro; `extend` e `include`: freccia tratteggiata con etichetta «extend» o «include» posta sopra la linea;
+- riquadro di sistema: riempimento azzurro chiarissimo (`tabellaRigaPari`), con il nome del sistema in grassetto fuori dal riquadro in alto a destra;
+- associazioni e generalizzazioni: linea continua grigio scuro; `extend` e `include`: freccia tratteggiata con etichetta «extend» o «include»;
+- condizione di un'estensione: nota con l'angolo piegato, collegata alla freccia «extend» con una linea a pallini (`estende(a, b, condizione: [...], nota: (x, y))`);
 - testo nero a 9pt (etichette 8pt, titolo di sistema 10pt).
 
-*Leggibilità.* Un diagramma più largo della pagina viene ridotto automaticamente. Se la scala scende sotto il 70% la compilazione si interrompe con un errore: in tal caso si riduce `spazio` o si divide il diagramma in due figure. La soglia può essere cambiata per un singolo diagramma con il parametro `scala-minima`, da usare solo se le alternative non sono praticabili. I colori sono scelti per mantenere il contrasto anche nel PDF stampato in bianco e nero.
+*Linguetta.* Il riquadro di sistema può avere una linguetta in alto a sinistra (parametro `cornice`). Si usa solo nei diagrammi di dettaglio, cioè quelli che mostrano i sotto-casi di un unico caso d'uso, e riporta codice e nome del caso d'uso padre (ad esempio «UC_01 - Autenticazione»). Nei diagrammi generali, che raggruppano più casi d'uso di primo livello, non si usa.
+
+*Leggibilità.* Un diagramma più largo o più alto della pagina viene ridotto automaticamente. Se la scala scende sotto il 70% la compilazione si interrompe con un errore: in tal caso si riduce `spazio` o si divide il diagramma in due figure. La soglia può essere cambiata per un singolo diagramma con il parametro `scala-minima`, da usare solo se le alternative non sono praticabili. I colori sono scelti per mantenere il contrasto anche nel PDF stampato in bianco e nero.
 
 *Uso.* Si importa il template e si compone il diagramma con le funzioni `attore`, `caso-uso`, `associazione`, `estende`, `includi`, `generalizza`, inserendolo in una `figure` con didascalia:
 
@@ -331,6 +336,22 @@ I diagrammi dei casi d'uso sono realizzati direttamente in @typst con il templat
 Sono inoltre disponibili `attore-sistema`, per gli attori non umani come i servizi esterni, e `riquadro`, per raggruppare i casi d'uso in sottosistemi, anche annidati.
 
 Le coordinate sono celle di una griglia (x verso destra, y verso il basso). Esempi completi si trovano nell'Analisi dei Requisiti, sezione Lista casi d'uso. Per cambiare lo stile di tutti i diagrammi si modificano solo le voci `diagramma*` di `base.typ`.
+
+*Diagrammi per area.* Nell'@analisi-dei-requisiti ogni caso d'uso compare in un diagramma. I casi d'uso sono raggruppati per area funzionale (ad esempio autenticazione e sessione, @dashboard, gestione degli utenti e dei gruppi) e il diagramma di ciascuna area è posto sotto il primo caso d'uso dell'area. Quando si aggiunge un caso d'uso, lo si inserisce nel diagramma della sua area. Se l'area diventa troppo grande per una figura leggibile, la si divide in due aree, ognuna con il proprio diagramma. Quando un caso d'uso viene eliminato, va tolto anche dal diagramma.
+
+*Diagramma generale.* Si compone con `diagramma-generale-uc`, elencando i casi d'uso per area: posizioni e titoli sono ricavati automaticamente. Per aggiungere un caso d'uso si inserisce una riga nella sua area; le aree si distribuiscono su più figure, in modo che nessun diagramma generale occupi un'intera pagina.
+
+*Diagrammi di attività.* Si realizzano solo per i casi d'uso il cui scenario contiene ramificazioni o cicli: non si produce un diagramma per un flusso lineare, né per uno che ripete un diagramma già presente. Si compongono con `diagramma-attivita` e le funzioni `nodo-iniziale`, `nodo-finale`, `azione`, `decisione`, `flusso`, rispettando le seguenti regole:
+
+- due corsie, «Utente» e «Sistema»: ogni azione sta nella corsia di chi la esegue;
+- azioni in rettangoli arrotondati con lo stesso riempimento dei casi d'uso, decisioni e fusioni in rombi bianchi;
+- la condizione di ogni ramo è scritta sulla freccia, tra parentesi quadre;
+- azioni, rami ed esiti corrispondono a scenario principale, scenari alternativi e scenari di errore del caso d'uso;
+- un ritorno a un passo precedente (ad esempio un nuovo tentativo dopo un errore) entra in un nodo di fusione, mai direttamente in un'azione;
+- i flussi non si incrociano e non passano sopra azioni o nodi: i ritorni si fanno passare per righe o colonne libere della griglia;
+- la didascalia riporta codice e titolo del caso d'uso («Diagramma di attività di UC_XX: Titolo») e la figura è richiamata nel testo.
+
+Il diagramma si passa senza `figure` nel parametro `attivita` di `lista-casi-uso`, con l'ID del caso d'uso come chiave. La figura viene posta in fondo alla scheda, dopo gli scenari che rappresenta. Didascalia, etichetta (`fig-attivita-uc-[ID]`) e richiamo nella scheda sono generati automaticamente e non vanno scritti a mano.
 
 == Gestione della Configurazione
 

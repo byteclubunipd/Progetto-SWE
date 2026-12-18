@@ -877,6 +877,7 @@
   generalizzazioni: (),
   note: (),
   diagramma: none,
+  attivita: none,
 ) = {
   // UC_01 è un titolo di livello 3, UC_01.1 di livello 4, e così via.
   [#heading(level: 2 + id.split(".").len())[UC\_#id: #titolo] #_etichetta-uc(id)]
@@ -893,17 +894,33 @@
   _campo-elenco("Inclusioni", inclusioni)
   _campo-elenco("Estensioni", estensioni)
   _campo-elenco("Generalizzazioni", generalizzazioni)
+  // Il diagramma di attività segue gli scenari che rappresenta: didascalia,
+  // etichetta e richiamo nel testo sono generati qui, uguali per tutti.
+  if attivita != none {
+    let etichetta = label("fig-attivita-uc-" + id)
+    _campo("Diagramma di attività", [scenari e decisioni sono rappresentati in #ref(etichetta).])
+    [#figure(attivita, caption: [Diagramma di attività di UC\_#id: #titolo]) #etichetta]
+  }
 }
 
 // Stampa tutti i casi d'uso nell'ordine dei dati.
 // `diagrammi`: dizionario id -> figura, da mostrare sotto il titolo di quel caso d'uso.
-#let lista-casi-uso(diagrammi: (:)) = {
+// `attivita`: dizionario id -> diagramma-attivita(..), senza `figure`: la figura,
+//   con didascalia e richiamo nel testo, è creata da `scheda-uc` in fondo alla scheda.
+#let lista-casi-uso(diagrammi: (:), attivita: (:)) = {
   let ids = casi-uso.map(c => c.id)
   for id in diagrammi.keys() {
     assert(id in ids, message: "diagramma assegnato a UC_" + id + ", che non esiste")
   }
+  for id in attivita.keys() {
+    assert(id in ids, message: "diagramma di attività assegnato a UC_" + id + ", che non esiste")
+  }
   for caso in casi-uso {
-    scheda-uc(..caso, diagramma: diagrammi.at(caso.id, default: none))
+    scheda-uc(
+      ..caso,
+      diagramma: diagrammi.at(caso.id, default: none),
+      attivita: attivita.at(caso.id, default: none),
+    )
   }
 }
 

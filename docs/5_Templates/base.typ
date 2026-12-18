@@ -49,6 +49,7 @@
 #let diagrammaTrattoLinea = 0.7pt + luma(30%)
 #let diagrammaTrattoSistema = 0.8pt + luma(35%)
 #let diagrammaTrattoTratteggiato = (paint: luma(30%), thickness: 0.7pt, dash: "dashed")
+#let diagrammaTrattoPallini = (paint: luma(30%), thickness: 1.3pt, cap: "round", dash: (0pt, 4pt)) // collegamento delle note
 #let diagrammaTesto = 9pt
 #let diagrammaTestoEtichetta = 8pt   // minimo consentito per leggibilità nel PDF
 #let diagrammaTestoTitolo = 10pt
