@@ -10,16 +10,17 @@
 
 #let gruppo = "ByteClub"
 #let linkLezioneAnalisi = "https://www.math.unipd.it/~tullio/IS-1/2026/Dispense/T05.pdf"
+#let linkVerbaleErgon1412 = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Verbali/Esterni/VE_2026-12-14.pdf"
 #let linkNormeProgetto = "InserireLinkNormeProgetto"
 // Sta prima del template perché l'indice viene generato lì: lo fa rientrare in una pagina.
 #show outline: set text(size: 8.7pt)
 #show: documento.with(
   titolo: "Analisi dei Requisiti",
-  versione: "0.5.0",
+  versione: "0.6.0",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
-  redazione: (BG,EH,LS,RP,MMI),
+  redazione: (BG,EH,LS,RP,MMO),
   verifica: (LS,MMI),
   approvazione: "",
   proprietario: gruppo,
@@ -27,6 +28,8 @@
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
+    ("0.6.0", "2026-12-17", "Aggiunti i casi d'uso da UC_12 a UC_16 e aggiornati di conseguenza UC_01, UC_04 e UC_07.", MMO, BG),
+    ("0.5.2", "2026-12-17", "Rivisti i casi d'uso esistenti. Aggiunto il verbale esterno del 2026-12-14 tra i riferimenti.", MMO, BG),
     ("0.5.1", "2026-12-16", "Aggiunti obiettivi del prodotto e piattaforma di esecuzione.", RP, BG),
     ("0.5.0", "2026-12-16", "Modifica template con generazione automatica di tabelle, tracciamento e riepilogo.", RP, BG),
     ("0.4.2", "2026-12-13", "Aggiornati il diagramma e gli scenari di autenticazione.", LS, MMI),
@@ -159,6 +162,7 @@ SmartDashboard è un'applicazione web, composta da un @frontend eseguito nel bro
 === Riferimenti informativi
 - #link(linkVerbaleEsterno)[#underline[Verbale esterno del 2026-11-13]]. Ultima consultazione: 2026-11-13.
 - #link(linkVerbaleErgon04)[#underline[Verbale esterno del 2026-11-04]]. Ultima consultazione: 2026-12-13.
+- #link(linkVerbaleErgon1412)[#underline[Verbale esterno del 2026-12-14]]. Ultima consultazione: 2026-12-17.
 - #link(linkLezioneAnalisi)[#underline[Lezione del prof. Tullio sull'@analisi-dei-requisiti]]. Ultima consultazione: 2026-11-15.
 - #underline[@glossario:cap]. Ultima consultazione: 2026-11-13.
 = Casi d'uso

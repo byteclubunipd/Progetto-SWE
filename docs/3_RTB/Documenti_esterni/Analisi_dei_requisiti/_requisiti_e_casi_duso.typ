@@ -91,7 +91,7 @@
     codice: "RFOB2.1", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire agli utenti di autenticarsi.],
     fonti: (fonteCapitolato,),
-    uc: ("01", "01.1", "01.2"),
+    uc: ("01", "01.1"),
   ),
   (
     codice: "RFOB2.2", tipo: "F", priorita: "OB",
@@ -447,14 +447,9 @@
       [Il sistema riconosce le credenziali e consente all'utente di accedere alle funzionalità previste dal suo ruolo.],
     ),
     postcondizioni: [Al termine del login, l'utente dispone di una sessione autenticata e può accedere alle funzionalità previste dal proprio ruolo.],
-    note: (
-      ([Scadenza della sessione], [Dopo un periodo di inattività, il sistema termina la sessione. Per accedere nuovamente alle funzionalità riservate, l'utente deve autenticarsi di nuovo.]),
-    ),
-    alternativi: (
-      [*Primo accesso con credenziali iniziali valide.* Il sistema richiede la modifica della password iniziale (si veda @uc-01.2). Completata la modifica, l'utente accede alle funzionalità previste dal proprio ruolo.],
-    ),
     errori: (
       [*Credenziali non valide.* Il sistema segnala che l'autenticazione non è riuscita (si veda @uc-01.1). L'utente rimane non autenticato e può effettuare un nuovo tentativo.],
+      [*Account disabilitato.* Il sistema segnala che l'account è disabilitato e non consente l'accesso (si veda @uc-15). L'utente rimane non autenticato.],
     ),
   ),
   (
@@ -464,23 +459,10 @@
     precondizioni: [L'utente ha inviato una richiesta di accesso con username e password.],
     trigger: [Il sistema rileva che le credenziali inserite non sono valide.],
     scenario: (
-      [Il sistema mostra un messaggio che informa l'utente che le credenziali inserite non sono valide.],
+      [Il sistema mostra un messaggio che informa l'utente che username o password non sono corretti, senza indicare quale dei due sia errato.],
       [L'utente visualizza il messaggio nella schermata di accesso.],
     ),
     postcondizioni: [L'utente rimane non autenticato e può effettuare un nuovo tentativo di accesso.],
-  ),
-  (
-    id: "01.2",
-    titolo: [Modifica della password al primo accesso],
-    attori-primari: [Utente non autenticato],
-    precondizioni: [L'utente sta effettuando il primo accesso e il sistema ha riconosciuto le credenziali fornite dall'amministratore di gestione.],
-    trigger: [Il sistema richiede all'utente di sostituire la password iniziale.],
-    scenario: (
-      [L'utente inserisce una nuova password.],
-      [L'utente invia la richiesta di modifica.],
-      [Il sistema registra la nuova password in sostituzione di quella iniziale.],
-    ),
-    postcondizioni: [La password iniziale è stata sostituita. Per gli accessi successivi, l'utente utilizza la nuova password.],
   ),
   (
     id: "02",
@@ -490,48 +472,61 @@
     trigger: [L'utente richiede di modificare la propria password.],
     scenario: (
       [L'utente accede alla funzione di modifica della password.],
-      [L'utente inserisce la nuova password e invia la richiesta.],
+      [L'utente inserisce la password attuale e la nuova password, ripetendo quest'ultima per conferma.],
+      [L'utente invia la richiesta.],
       [Il sistema aggiorna la password e comunica l'esito all'utente.],
     ),
     postcondizioni: [Per gli accessi successivi è valida la nuova password. La password precedente non consente più l'accesso.],
+    errori: (
+      [*Password attuale errata.* Il sistema segnala che la password attuale non è corretta. La password non viene modificata.],
+      [*Conferma non coincidente.* Il sistema segnala che la nuova password e la sua conferma non coincidono. La password non viene modificata.],
+    ),
   ),
   (
     id: "03",
     titolo: [Reimpostazione della password dimenticata],
     attori-primari: [Utente non autenticato],
+<<<<<<< HEAD
     precondizioni: [L'utente dispone di un account e non ricorda la password necessaria per accedere.],
+=======
+    precondizioni: [L'utente dispone di un account, a cui è associato un indirizzo email, e non ricorda la password necessaria per accedere.],
+>>>>>>> c97db1e198e1baae26cd6e9637a6a14058bf84bc
     trigger: [L'utente necessita di recuperare l'accesso al proprio account a causa della password dimenticata.],
     scenario: (
-      [Viene avviata la procedura di reimpostazione della password (chi la avvia e la esegue è da chiarire con la proponente).],
-      [Viene verificata l'identità dell'utente (le modalità di verifica sono da chiarire con la proponente).],
-      [Viene impostata una nuova password (i passaggi richiesti sono da chiarire con la proponente).],
+      [L'utente richiede il recupero della password.],
+      [Il sistema invia all'utente un'email contenente un collegamento per reimpostare la password.],
+      [L'utente apre il collegamento e inserisce una nuova password.],
       [Il sistema registra la nuova password in sostituzione di quella dimenticata.],
     ),
     postcondizioni: [L'utente può autenticarsi con la nuova password.],
+    errori: (
+      [*Collegamento non valido.* Il sistema segnala che il collegamento non è più valido e consente di effettuare una nuova richiesta di recupero. La password non viene modificata.],
+    ),
   ),
   (
     id: "04",
     titolo: [Visualizzazione delle dashboard salvate],
     attori-primari: [Utente autenticato],
-    precondizioni: [L'utente ha effettuato l'accesso al sistema e possiede i permessi necessari per visualizzare almeno una dashboard.],
+    precondizioni: [L'utente ha effettuato l'accesso al sistema.],
     trigger: [L'utente richiede di visualizzare le dashboard disponibili.],
     scenario: (
       [L'utente accede alla sezione dedicata alle dashboard.],
-      [Il sistema recupera le dashboard associate all'utente e per le quali possiede i permessi di visualizzazione.],
+      [Il sistema recupera le dashboard associate all'utente e per le quali possiede i permessi di visualizzazione, assegnati direttamente o tramite un gruppo di cui fa parte.],
       [Il sistema mostra all'utente l'elenco delle dashboard disponibili.],
       [L'utente seleziona una dashboard.],
       [Il sistema recupera la configurazione salvata e mostra la dashboard selezionata.],
     ),
     postcondizioni: [L'utente visualizza una dashboard recuperata dalla persistenza del sistema.],
-    estensioni: (
+    errori: (
       [Se l'utente non possiede dashboard accessibili, il sistema mostra un messaggio informativo.],
       [Se la dashboard selezionata non è più disponibile, il sistema segnala l'impossibilità di recuperarla.],
+      [Se l'utente richiede una dashboard per la quale non dispone dei permessi di visualizzazione, anche tramite una richiesta diretta, il sistema nega l'accesso e lo segnala all'utente.],
     ),
   ),
   (
     id: "05",
     titolo: [Creazione e salvataggio di una dashboard],
-    attori-primari: [Utente amministratore],
+    attori-primari: [Amministratore],
     precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per creare dashboard.],
     trigger: [L'utente richiede la creazione di una nuova dashboard.],
     scenario: (
@@ -543,7 +538,7 @@
       [Il sistema registra la dashboard e la relativa configurazione nella persistenza.],
     ),
     postcondizioni: [La nuova dashboard è stata salvata e risulta disponibile per le successive consultazioni.],
-    estensioni: (
+    errori: (
       [Se i dati inseriti non sono validi, il sistema segnala gli errori e richiede la correzione.],
       [Se si verifica un errore durante il salvataggio, il sistema informa l'utente che la dashboard non è stata registrata correttamente.],
     ),
@@ -551,8 +546,8 @@
   (
     id: "06",
     titolo: [Modifica e salvataggio di una dashboard],
-    attori-primari: [Utente amministratore],
-    precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per modificare la dashboard selezionata. La dashboard esiste nella persistenza.],
+    attori-primari: [Amministratore],
+    precondizioni: [L'utente ha effettuato l'accesso al sistema ed è l'amministratore che ha creato la dashboard selezionata, oppure è l'amministratore di gestione. La dashboard esiste nella persistenza.],
     trigger: [L'utente richiede la modifica di una dashboard esistente.],
     scenario: (
       [L'utente seleziona la dashboard da modificare.],
@@ -562,7 +557,7 @@
       [Il sistema aggiorna la configurazione della dashboard nella persistenza.],
     ),
     postcondizioni: [La dashboard contiene la nuova configurazione, che risulta disponibile per le successive consultazioni.],
-    estensioni: (
+    errori: (
       [Se la dashboard non è più disponibile, il sistema informa l'utente.],
       [Se si verifica un errore durante il salvataggio, il sistema segnala che le modifiche non sono state registrate.],
     ),
@@ -570,30 +565,30 @@
   (
     id: "07",
     titolo: [Gestione dei permessi di visualizzazione delle dashboard],
-    attori-primari: [Utente amministratore],
-    precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire le autorizzazioni delle dashboard. Esistono almeno una dashboard e un utente registrato.],
+    attori-primari: [Amministratore],
+    precondizioni: [L'utente ha effettuato l'accesso al sistema ed è l'amministratore che ha creato la dashboard selezionata. Esiste almeno un utente registrato.],
     trigger: [L'utente richiede di modificare i permessi di visualizzazione di una dashboard.],
     scenario: (
       [L'utente seleziona la dashboard di cui desidera gestire i permessi.],
-      [Il sistema recupera gli utenti e i relativi permessi associati alla dashboard.],
-      [L'utente seleziona gli utenti a cui concedere o revocare il permesso di visualizzazione.],
+      [Il sistema recupera gli utenti, i gruppi di utenti e i relativi permessi associati alla dashboard.],
+      [L'utente seleziona gli utenti o i gruppi di utenti a cui concedere o revocare il permesso di visualizzazione.],
       [L'utente conferma le modifiche.],
-      [Il sistema aggiorna nella persistenza le associazioni tra utenti e dashboard.],
+      [Il sistema aggiorna nella persistenza le associazioni tra la dashboard e gli utenti o i gruppi selezionati.],
     ),
-    postcondizioni: [I permessi di visualizzazione della dashboard risultano aggiornati e vengono applicati alle successive richieste di accesso.],
-    estensioni: (
-      [Se uno degli utenti selezionati non esiste, il sistema segnala l'errore.],
+    postcondizioni: [I permessi di visualizzazione della dashboard risultano aggiornati e vengono applicati alle successive richieste di accesso. Una dashboard assegnata a un gruppo è visibile a tutti i suoi membri.],
+    errori: (
+      [Se uno degli utenti o dei gruppi selezionati non esiste, il sistema segnala l'errore.],
       [Se si verifica un errore durante il salvataggio, il sistema informa l'utente che le modifiche non sono state registrate.],
     ),
   ),
   (
     id: "08",
     titolo: [Creazione di un nuovo utente],
-    attori-primari: [Utente amministratore di gestione],
+    attori-primari: [Amministratore di gestione],
     precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per creare nuovi utenti.],
-    trigger: [L'utente amministratore di gestione richiede la registrazione di un nuovo utente.],
+    trigger: [L'amministratore di gestione richiede la registrazione di un nuovo utente.],
     scenario: (
-      [L'utente amministratore di gestione accede alla sezione di gestione degli utenti.],
+      [L'amministratore di gestione accede alla sezione di gestione degli utenti.],
       [Inserisce le informazioni richieste per il nuovo account.],
       [Seleziona il ruolo da assegnare al nuovo utente.],
       [Conferma la creazione dell'account.],
@@ -601,7 +596,7 @@
       [Il sistema conferma l'avvenuta creazione dell'account.],
     ),
     postcondizioni: [Il nuovo utente è registrato nella piattaforma e dispone del ruolo assegnato.],
-    estensioni: (
+    errori: (
       [Se le informazioni inserite non sono valide, il sistema segnala gli errori.],
       [Se esiste già un account con lo stesso username, il sistema impedisce la registrazione e informa l'amministratore.],
       [Se si verifica un errore durante il salvataggio, il sistema segnala che l'account non è stato creato.],
@@ -610,18 +605,18 @@
   (
     id: "09",
     titolo: [Modifica dei dati e del ruolo di un utente],
-    attori-primari: [Utente amministratore di gestione],
+    attori-primari: [Amministratore di gestione],
     precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire gli account. L'utente da modificare è registrato nella piattaforma.],
-    trigger: [L'utente amministratore di gestione richiede la modifica delle informazioni o del ruolo di un account.],
+    trigger: [L'amministratore di gestione richiede la modifica delle informazioni o del ruolo di un account.],
     scenario: (
-      [L'utente amministratore di gestione seleziona l'account da modificare.],
+      [L'amministratore di gestione seleziona l'account da modificare.],
       [Il sistema recupera le informazioni associate all'account.],
-      [L'utente amministratore di gestione modifica i dati o il ruolo assegnato.],
+      [L'amministratore di gestione modifica i dati o il ruolo assegnato.],
       [Conferma le modifiche.],
       [Il sistema aggiorna le informazioni dell'account nella persistenza.],
     ),
     postcondizioni: [Le informazioni e il ruolo dell'utente risultano aggiornati nella piattaforma.],
-    estensioni: (
+    errori: (
       [Se l'account selezionato non esiste, il sistema segnala l'impossibilità di effettuare la modifica.],
       [Se i dati inseriti non sono validi, il sistema richiede la loro correzione.],
       [Se si verifica un errore durante il salvataggio, il sistema informa l'amministratore che le modifiche non sono state registrate.],
@@ -630,11 +625,11 @@
   (
     id: "10",
     titolo: [Gestione delle impostazioni generali della piattaforma],
-    attori-primari: [Utente amministratore di gestione],
+    attori-primari: [Amministratore di gestione],
     precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per accedere alle impostazioni generali.],
-    trigger: [L'utente amministratore di gestione richiede di visualizzare o modificare le impostazioni della piattaforma.],
+    trigger: [L'amministratore di gestione richiede di visualizzare o modificare le impostazioni della piattaforma.],
     scenario: (
-      [L'utente amministratore di gestione accede alla sezione delle impostazioni generali.],
+      [L'amministratore di gestione accede alla sezione delle impostazioni generali.],
       [Il sistema recupera le configurazioni attualmente salvate.],
       [L'utente modifica le impostazioni desiderate, comprese le configurazioni delle API degli LLM e gli eventuali limiti di utilizzo.],
       [L'utente conferma le modifiche.],
@@ -642,7 +637,7 @@
       [Il sistema registra le nuove impostazioni nella persistenza.],
     ),
     postcondizioni: [Le impostazioni generali della piattaforma risultano aggiornate.],
-    estensioni: (
+    errori: (
       [Se le configurazioni inserite non sono valide, il sistema segnala gli errori e richiede la correzione.],
       [Se si verifica un errore durante il salvataggio, il sistema informa l'utente che le modifiche non sono state registrate.],
     ),
@@ -650,11 +645,11 @@
   (
     id: "11",
     titolo: [Abilitazione e disabilitazione delle funzionalità],
-    attori-primari: [Utente amministratore di gestione],
+    attori-primari: [Amministratore di gestione],
     precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire le funzionalità della piattaforma.],
-    trigger: [L'utente amministratore di gestione richiede di abilitare o disabilitare una funzionalità.],
+    trigger: [L'amministratore di gestione richiede di abilitare o disabilitare una funzionalità.],
     scenario: (
-      [L'utente amministratore di gestione accede alla sezione di gestione delle funzionalità.],
+      [L'amministratore di gestione accede alla sezione di gestione delle funzionalità.],
       [Il sistema recupera lo stato delle funzionalità attualmente disponibili.],
       [L'utente seleziona la funzionalità da modificare.],
       [L'utente ne modifica lo stato, abilitandola o disabilitandola.],
@@ -662,9 +657,95 @@
       [Il sistema aggiorna lo stato della funzionalità nella persistenza.],
     ),
     postcondizioni: [Lo stato della funzionalità risulta aggiornato e viene applicato dalla piattaforma.],
-    estensioni: (
+    errori: (
       [Se la funzionalità selezionata non è disponibile, il sistema segnala l'impossibilità di modificarne lo stato.],
       [Se si verifica un errore durante il salvataggio, il sistema informa l'utente che la modifica non è stata registrata.],
+    ),
+  ),
+  (
+    id: "12",
+    titolo: [Logout],
+    attori-primari: [Utente autenticato],
+    precondizioni: [L'utente ha una sessione autenticata attiva.],
+    trigger: [L'utente richiede di uscire dal sistema.],
+    scenario: (
+      [L'utente seleziona la funzione di logout.],
+      [Il sistema termina la sessione dell'utente.],
+      [Il sistema mostra la schermata di accesso.],
+    ),
+    postcondizioni: [L'utente non è più autenticato. Per accedere nuovamente alle funzionalità riservate deve autenticarsi di nuovo.],
+  ),
+  (
+    id: "13",
+    titolo: [Scadenza della sessione per inattività],
+    attori-primari: [Utente autenticato],
+    precondizioni: [L'utente ha una sessione autenticata attiva.],
+    trigger: [La sessione resta inattiva oltre il tempo massimo previsto.],
+    scenario: (
+      [Il sistema rileva che la sessione è rimasta inattiva oltre il tempo massimo previsto.],
+      [Il sistema termina la sessione dell'utente.],
+      [Alla richiesta successiva dell'utente, il sistema mostra la schermata di accesso.],
+    ),
+    postcondizioni: [L'utente non è più autenticato. Per accedere nuovamente alle funzionalità riservate deve autenticarsi di nuovo.],
+  ),
+  (
+    id: "14",
+    titolo: [Reimpostazione della password di un utente],
+    attori-primari: [Amministratore di gestione],
+    precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire gli account. L'utente di cui reimpostare la password è registrato nella piattaforma.],
+    trigger: [L'amministratore di gestione richiede di reimpostare la password di un utente.],
+    scenario: (
+      [L'amministratore di gestione seleziona l'account dell'utente.],
+      [Assegna una nuova password all'utente.],
+      [Conferma la reimpostazione.],
+      [Il sistema registra la nuova password in sostituzione della precedente.],
+    ),
+    postcondizioni: [L'utente può autenticarsi con la nuova password assegnata, che può mantenere o modificare in seguito. La password precedente non consente più l'accesso.],
+    errori: (
+      [Se l'account selezionato non esiste, il sistema segnala l'impossibilità di reimpostare la password.],
+      [Se si verifica un errore durante il salvataggio, il sistema informa l'amministratore che la password non è stata modificata.],
+    ),
+  ),
+  (
+    id: "15",
+    titolo: [Disabilitazione e riabilitazione di un account],
+    attori-primari: [Amministratore di gestione],
+    precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire gli account. L'account da gestire è registrato nella piattaforma.],
+    trigger: [L'amministratore di gestione richiede di disabilitare o riabilitare un account.],
+    scenario: (
+      [L'amministratore di gestione seleziona l'account da gestire.],
+      [Il sistema mostra lo stato attuale dell'account.],
+      [L'amministratore di gestione disabilita l'account oppure, se è già disabilitato, lo riabilita.],
+      [Conferma l'operazione.],
+      [Il sistema aggiorna lo stato dell'account nella persistenza, senza eliminarne i dati.],
+    ),
+    postcondizioni: [Lo stato dell'account risulta aggiornato. Un account disabilitato non consente l'accesso al sistema. I dati dell'account e la tracciabilità delle operazioni svolte dall'utente restano conservati.],
+    errori: (
+      [Se l'account selezionato non esiste, il sistema segnala l'impossibilità di modificarne lo stato.],
+      [Se si verifica un errore durante il salvataggio, il sistema informa l'amministratore che lo stato dell'account non è stato modificato.],
+    ),
+  ),
+  (
+    id: "16",
+    titolo: [Gestione dei gruppi di utenti],
+    attori-primari: [Amministratore di gestione],
+    precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire gli account.],
+    trigger: [L'amministratore di gestione richiede di creare, modificare o eliminare un gruppo di utenti.],
+    scenario: (
+      [L'amministratore di gestione accede alla sezione di gestione dei gruppi.],
+      [Il sistema mostra i gruppi esistenti e i relativi membri.],
+      [L'amministratore di gestione crea un nuovo gruppo oppure seleziona un gruppo esistente.],
+      [Definisce il nome del gruppo e aggiunge o rimuove i membri.],
+      [Conferma le modifiche.],
+      [Il sistema registra il gruppo e i suoi membri nella persistenza.],
+    ),
+    postcondizioni: [I gruppi di utenti e i relativi membri risultano aggiornati nella persistenza. Ai membri di un gruppo sono visibili le dashboard assegnate al gruppo.],
+    alternativi: (
+      [*Eliminazione di un gruppo.* L'amministratore di gestione seleziona un gruppo esistente e ne conferma l'eliminazione. Il sistema elimina il gruppo dalla persistenza, senza modificare gli account dei suoi membri.],
+    ),
+    errori: (
+      [Se i dati inseriti non sono validi, il sistema segnala gli errori e richiede la correzione.],
+      [Se si verifica un errore durante il salvataggio, il sistema informa l'amministratore che le modifiche non sono state registrate.],
     ),
   ),
 )
