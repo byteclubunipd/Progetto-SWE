@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 import ai_edit
 import dashboard_v2 as v2
 import kpi
+import mappa
 
 CARTELLA = Path(__file__).resolve().parent
 
@@ -494,6 +495,8 @@ def dati_widget(con, widget):
     da, a = kpi.intervallo(widget, v2.ANNO_MIN, v2.ANNO_MAX)
     if widget.tipo == 'kpi':
         return kpi.dati_kpi(con, widget, da, a, kpi.ultimo_mese_disponibile(con, DATABASE))
+    if widget.tipo == 'map':
+        return mappa.dati_mappa(con, widget, da, a, kpi.ultimo_mese_disponibile(con, DATABASE))
     if widget.tipo == 'gauge':
         # Come per la scheda KPI, "nessun dato" è null e non 0.
         valore = kpi.valore(con, kpi.CATALOGO['fatturato_netto'], da, a)

@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 GRIGLIA = 12
 ANNO_MIN, ANNO_MAX = 2010, 2026
 LIMITE_MAX = 100
-DIMENSIONI = ('anno', 'canale')  # catalogo reale del DWH: nessuna colonna azienda né geografica
+DIMENSIONI = ('anno', 'canale')  # dimensioni per grafici e tabelle; le coordinate dei clienti le usa solo la mappa
 SEZIONI_PROTETTE = frozenset(
     s.strip() for s in os.getenv('PROTECTED_SECTIONS', 'acme').split(',') if s.strip()
 )
@@ -25,6 +25,8 @@ Taglia = Literal['S', 'M', 'L', 'XL']
 Dim = Literal['anno', 'canale']
 # Indicatori del catalogo KPI (kpi.py); le altre card usano solo il fatturato netto.
 Misura = Literal['fatturato_netto', 'margine_medio_perc', 'quantita_peso', 'nr_intestatari']
+# Posizione dei punti della mappa: punto di consegna (dove va la merce) o intestatario (chi è fatturato).
+Luogo = Literal['punto_consegna', 'intestatario']
 MESE = re.compile(r'^(\d{4})-(0[1-9]|1[0-2])$')
 GRUPPO = {'kpi': 'kpi', 'bar': 'grafico', 'line': 'grafico', 'pie': 'grafico', 'gauge': 'grafico',
           'map': 'grafico', 'table': 'tabella', 'pivot': 'tabella'}
@@ -83,13 +85,12 @@ class Widget(BaseModel):
     periodo: Optional[Periodo] = None  # alternativa ad `anni`, con la granularità del mese
     confronto: Optional[Literal['anno_precedente']] = None  # solo kpi
     trend: Optional[bool] = None  # solo kpi: andamento mensile nel periodo
+    luogo: Optional[Luogo] = None  # solo map
 
     @model_validator(mode='after')
     def controlla(self):
         if not 1 <= len(self.titolo) <= 120:
             raise ValueError('titolo: da 1 a 120 caratteri')
-        if self.tipo == 'map':
-            raise ValueError('map non disponibile: il catalogo non ha dimensioni geografiche')
         if self.anni and not (ANNO_MIN <= self.anni[0] <= self.anni[1] <= ANNO_MAX):
             raise ValueError(f'anni: intervallo valido {ANNO_MIN}-{ANNO_MAX}')
         if self.limite is not None and not 1 <= self.limite <= LIMITE_MAX:
@@ -104,8 +105,12 @@ class Widget(BaseModel):
             raise ValueError('table: servono 1 o 2 dimensioni in righe')
         if self.anni and self.periodo:
             raise ValueError('indicare anni oppure periodo, non entrambi')
-        if self.tipo != 'kpi' and (self.misura != 'fatturato_netto' or self.confronto or self.trend):
-            raise ValueError('misure del catalogo, confronto e trend sono disponibili solo per kpi')
+        if self.tipo not in ('kpi', 'map') and self.misura != 'fatturato_netto':
+            raise ValueError('misure del catalogo disponibili solo per kpi e map')
+        if self.tipo != 'kpi' and (self.confronto or self.trend):
+            raise ValueError('confronto e trend sono disponibili solo per kpi')
+        if self.tipo != 'map' and self.luogo:
+            raise ValueError('luogo disponibile solo per map')
         if self.tipo == 'pivot':
             if len(self.righe or []) != 1 or len(self.colonne or []) > 1:
                 raise ValueError('pivot: 1 dimensione in righe e al massimo 1 in colonne')
@@ -290,6 +295,9 @@ def _costruisci(o, wid, base=None):
     if 'tipo' not in dati:
         raise ErroreOperazione('tipo mancante')
     t = dati['tipo']
+    if t == 'map':
+        # La card mappa esiste nel backend, ma l'assistente non la propone finché il gruppo non lo decide.
+        raise ErroreOperazione("map non disponibile tramite l'assistente")
     if t in ('bar', 'line', 'pie'):
         dati.setdefault('dim_x', 'canale')
     if t in ('table', 'pivot'):

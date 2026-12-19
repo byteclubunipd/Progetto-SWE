@@ -50,7 +50,7 @@ def costruisci_system(stato, protette=SEZIONI_PROTETTE):
 CATALOGO (unico, non esistono altri campi)
 - dimensioni: {', '.join(DIMENSIONI)}; aggregazione: sum; anni validi {ANNO_MIN}-{ANNO_MAX}.
 - misure: fatturato_netto (tutte le card) e, solo per kpi, {', '.join(f"{nome} ({descrizione})" for nome, descrizione in MISURE_KPI.items())}.
-- Non esistono dimensioni geografiche: una mappa non è disponibile e va rifiutata. Non esistono altre misure oltre a \
+- Le mappe non sono disponibili tramite l'assistente: una richiesta di mappa va rifiutata. Non esistono altre misure oltre a \
 queste (ad esempio margine lordo, margine in euro, numero di fatture): vanno rifiutate.
 - Periodo: anni come [inizio, fine] oppure periodo come {{"da": "AAAA-MM", "a": "AAAA-MM"}} per indicare dei mesi \
 (es. "da gennaio a marzo 2025" → {{"da": "2025-01", "a": "2025-03"}}). Mai entrambi nella stessa card. I dati arrivano \

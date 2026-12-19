@@ -669,13 +669,148 @@ Per la card della mappa nella specifica della dashboard servono:
 
 Per Ergon:
 
-1. Nei dati reali le coordinate ci sono per tutti i punti di consegna? Nel dataset mancano per il 43% del fatturato 2025.
-2. I dati di logistica (consegne giornaliere, mezzi) arriveranno da altre tabelle, o per ora la mappa deve mostrare la distribuzione dei clienti?
-3. Il punto sulla mappa è il punto di consegna (dove va la merce) o l'intestatario (chi riceve la fattura)?
-4. Per lo sfondo va bene OpenStreetMap, o serve Google Maps con una chiave API a carico del cliente?
-5. Una mappa coropletica per provincia o regione è utile come complemento?
+1. Le coordinate ci sono per tutti i punti di consegna?
+
+   Perché: nel dataset solo 2.363 clienti su 4.226 hanno latitudine e longitudine; gli altri hanno 0, cioè "sconosciuta". Tradotto in soldi, i punti senza coordinate valgono il 43% del fatturato 2025. Una mappa a marker mostrerebbe quindi poco più di metà del lavoro dell'azienda.
+
+   Cosa cambia:
+   - se nei dati reali le coordinate ci sono quasi sempre, il problema riguarda solo il dataset di prova;
+   - se mancano davvero, la mappa deve avvisare ("N punti senza posizione, X% del valore") e conviene affiancarle una mappa per provincia, che copre l'89%.
+
+2. Arriveranno dati di logistica, o per ora basta la distribuzione dei clienti?
+
+   Perché: l'esempio di Ergon era il responsabile della logistica che vede le consegne del giorno e il mezzo che servirà ogni punto. Il dataset però è aggregato per mese: non ha consegne giornaliere, date di consegna né mezzi. Con questi dati si può mostrare solo dove sono i clienti e quanto valgono, per esempio una bolla grande per chi fattura di più.
+
+   Cosa cambia:
+   - se i dati di logistica arriveranno da altre tabelle, la mappa va progettata per accoglierli (filtro per giorno, colore per mezzo);
+   - se no, ci si limita alla distribuzione dei clienti, che è molto più semplice.
+   
+3. Il punto sulla mappa è il punto di consegna o l'intestatario?
+
+   Perché: sono due cose diverse. L'intestatario è chi riceve la fattura, per esempio la sede di una catena di supermercati. Il punto di consegna è dove arriva fisicamente la merce, cioè il singolo negozio o magazzino. Un intestatario può avere molti punti di consegna sparsi sul territorio.
+
+   Cosa cambia:
+   - per la logistica ha senso il punto di consegna;
+   - per un commerciale che guarda i clienti ha più senso l'intestatario.
+
+   La copertura è simile (57% contro 60%), ma la mappa risultante è diversa.
+
+4. Per lo sfondo va bene OpenStreetMap, o serve Google Maps?
+
+   Perché: sotto i marker serve una cartina con strade e città, fatta di "tile" (tessere) scaricate da un servizio esterno. Ergon ha detto "in stile Google Maps", ma non è chiaro se intendesse proprio Google.
+   - OpenStreetMap: gratuito, ma obbliga a citare la fonte e i suoi server pubblici hanno limiti d'uso. Per un prodotto vero servirebbe un fornitore di tile o un server proprio.
+   - Google Maps: serve una chiave API e oltre una certa soglia si paga. Qualcuno deve sostenere quel costo: il cliente, Ergon o noi.
+
+   In entrambi i casi il browser dell'utente fa richieste a un servizio esterno, cosa che a un'azienda può interessare per la privacy.
+
+   Cosa cambia: la scelta della libreria nella #117. Leaflet e MapLibre funzionano con OpenStreetMap; Google ha una sua libreria.
+
+5. Una mappa per provincia o regione vi è utile come complemento?
+
+   Perché: è un tipo di mappa diverso da quello chiesto. Invece dei marker, ogni provincia è colorata in base al valore: più scura dove si fattura di più. Non l'hanno chiesta, ma con questo dataset copre l'89% del fatturato contro il 57% delle coordinate, e non ha bisogno di una cartina esterna, quindi niente tile né chiavi API.
+
+   Cosa cambia: se dicono di sì, è una card in più da prevedere, ed è anche la più facile da realizzare, perché ECharts la supporta già. Se dicono di no, ci si concentra sui marker.
 
 Per il gruppo:
 
 - se proporre a Ergon la mappa coropletica, che con questo dataset copre più dati;
 - quando collegare le coordinate al catalogo della PoC e all'assistente AI. Data la priorità bassa decisa nel SAL, si propone di farlo con la #117, solo per il prototipo.
+
+## Sperimentazione delle mappe geografiche
+
+Sperimentazione per la issue [#117](https://github.com/byteclubunipd/Progetto-SWE/issues/117), a partire dall'analisi del requisito (sezione precedente, #116). Le mappe hanno priorità bassa (VE_2026-12-14, decisione 40): il prototipo è volutamente minimo.
+
+### Librerie candidate
+
+Dati presi dal registro npm e dai file distribuiti dalla CDN jsDelivr il 2026-12-19. Le dimensioni sono quelle dei file per il browser, compressi con gzip.
+
+| Libreria | Versione | Licenza | Peso (gzip) | Sfondo cartografico | Raggruppamento dei punti | Note |
+|---|---|---|---|---|---|---|
+| **Leaflet** + **Leaflet.markercluster** | 1.9.4 + 2.0.0 | BSD-2-Clause + MIT | 44 kB + 10 kB | Tile raster (es. OpenStreetMap) | Sì, con il plugin | Leaflet 1.9.4 è del 2023; la 2.0 è in beta (2.0.0-beta.6, dicembre 2026). markercluster 2.0 (novembre 2026) supporta entrambe e rende i gruppi accessibili da tastiera |
+| **Apache ECharts** (componente `geo`) | 6.1.0 | Apache-2.0 | 0 aggiuntivi (già usata) + confini | No: solo confini da GeoJSON | No | Disegna confini e punti su una proiezione semplice, senza strade né città. Ha zoom e trascinamento |
+| ECharts + `echarts-extension-leaflet` | 1.2.2 | MIT | 4 kB + Leaflet | Tramite Leaflet | No | Estensione di terzi, ultima versione dell'aprile 2024: compatibilità con ECharts 6 non garantita |
+| **MapLibre GL JS** | 6.23.0 | BSD-3-Clause | 263 kB + 140 kB (worker) | Tile vettoriali, WebGL | Sì, integrato | Adatta a decine di migliaia di punti e a stili personalizzati, tema scuro compreso; serve uno stile vettoriale da un fornitore |
+| **OpenLayers** | 10.11.0 | BSD-2-Clause | 291 kB | Raster e vettoriali | Sì, integrato | La più completa (proiezioni, formati GIS); più complessa da usare |
+
+Confini per la mappa ECharts: regioni ISTAT al 1° gennaio 2026, rielaborate da openpolis e distribuite con licenza CC-BY 4.0. La versione TopoJSON pesa circa 100 kB, quella GeoJSON 2,7 MB; la conversione usa `topojson-client` 3.1.0 (ISC).
+
+**ECharts copre i casi d'uso?** Solo in parte. Mostra punti, valori, tooltip e zoom sui confini delle regioni. Non ha uno sfondo stradale, quindi non è la mappa "in stile Google Maps" chiesta da Ergon, e non raggruppa i punti, che con centinaia di clienti si sovrappongono. È invece adatta alla mappa coropletica per regione o provincia, se verrà richiesta.
+
+### Card `map` nel backend
+
+`POST /db/widget-data` accetta `tipo: "map"`, con lo stesso endpoint e lo stesso periodo delle altre card. Il calcolo è in `mappa.py`.
+
+| Campo della richiesta | Obbligatorio | Descrizione |
+|---|---|---|
+| `misura` | No | Uno dei quattro indicatori del catalogo KPI; predefinito `fatturato_netto` |
+| `luogo` | No | `punto_consegna` (predefinito) o `intestatario`: quale cliente del fatto dà la posizione |
+| `periodo` o `anni` | No | Come per le altre card; il periodo si ferma all'ultimo mese con dati |
+
+```json
+{
+  "tipo": "map", "misura": "fatturato_netto", "unita": "EUR", "decimali": 0,
+  "luogo": "punto_consegna", "periodo": { "da": "2026-01", "a": "2026-10" },
+  "punti": [{ "id": 123, "nome": "…", "provincia": "VR", "lat": 45.4, "lon": 11.0, "valore": 38555826.0 }],
+  "esclusi": { "punti": 604, "valore": 941000000.0, "quota_percentuale": 43.2 }
+}
+```
+
+- `esclusi` conta i clienti senza coordinate (0, 0 o fuori intervallo). `valore` e `quota_percentuale` ci sono solo per gli indicatori sommabili (fatturato, quantità); per percentuali e conteggi distinti sono `null`.
+- L'assistente AI continua a rifiutare le mappe: la card c'è nel backend, ma collegarla all'assistente è una decisione del gruppo (sezione precedente). Il messaggio di rifiuto non dice più che mancano i dati geografici.
+
+### Prototipo
+
+| File | Contenuto |
+|---|---|
+| `mappa.py` | Calcolo della card `map` |
+| `frontend/mappe/formato-mappa.js` | Funzioni pure: raggio delle bolle, avviso sui punti esclusi, tooltip, riassunto per i lettori di schermo |
+| `frontend/mappe/mappa-leaflet.js` | Mappa Leaflet: sfondo OpenStreetMap, bolle, raggruppamento |
+| `frontend/mappe/mappa-echarts.js` | Mappa ECharts: confini delle regioni e bolle |
+| `frontend/mappe/index.html`, `pagina.js` | Pagina di prova: le stesse risposte disegnate con le due librerie, con filtri su indicatore, posizione e periodo |
+| `frontend/mappe/mappe.test.mjs`, `tests/ai/test_widget_mappa.py` | Test del frontend e del backend |
+
+Per provarlo: backend e server statico come nella sezione *Come provarlo* della scheda KPI, poi `http://127.0.0.1:5173/frontend/mappe/index.html`. Test: `pytest tests/ai/test_widget_mappa.py` e `node --test frontend/mappe/mappe.test.mjs`.
+
+La dimensione della bolla segue la radice quadrata del valore, così l'**area** è proporzionale al valore. I punti con valore nullo o negativo hanno il raggio minimo e restano visibili.
+
+### Risultati
+
+Misure con Firefox 147 headless, finestra 1366 × 1000, dati reali gennaio–ottobre 2026 (749 punti di consegna con coordinate, 604 senza).
+
+| Verifica | Leaflet + markercluster | ECharts |
+|---|---|---|
+| Risposta del backend | 59–96 ms (750 punti, circa 90 kB) | stessa risposta |
+| Disegno dei 749 punti reali | 33–63 ms | 33–47 ms |
+| Disegno di 10.000 punti generati | circa 250 ms, con o senza raggruppamento | 282 ms |
+| Zoom di un livello con 10.000 punti | 31–64 ms | non misurato |
+| Tooltip | Nome, provincia, valore completo | Uguale |
+| Zoom e spostamento | Mouse, pulsanti, tastiera (frecce, + e −) | Rotella e trascinamento |
+| Raggruppamento | Sì; i gruppi si aprono con il clic o con Invio e si sciolgono dallo zoom 10 | No |
+| Aggiornamento dei dati | Cambiando indicatore, posizione o periodo si ridisegnano solo i punti, la mappa resta | Uguale, con `setOption` |
+| Selezione di un'area | Clic su un gruppo: zoom sui suoi punti | Non provata |
+| Tema chiaro e scuro | Tile invertite con un filtro CSS (vedi limiti) | Colori dal tema, senza ricaricare |
+| Accessibilità (axe-core 4.14.1) | Nessuna violazione in entrambi i temi; i gruppi sono pulsanti con etichetta ("10 punti di consegna") | Nessuna violazione; la mappa è nascosta ai lettori di schermo e sostituita da un riassunto testuale |
+
+Il riassunto testuale, comune alle due mappe, indica il numero di punti, i tre valori più alti e i clienti esclusi.
+
+### Limiti riscontrati
+
+- **Sfondo OpenStreetMap.** I server di OpenStreetMap vanno bene per un prototipo, ma la loro politica d'uso non ne consente un uso intenso: per un prodotto serve un fornitore di tile (a pagamento o ospitato in proprio). È anche una richiesta a un servizio esterno dal browser dell'utente.
+- **Tema scuro.** OpenStreetMap ha solo tile chiare: il prototipo le inverte con un filtro CSS, soluzione provvisoria. Una mappa scura vera richiede tile scure da un fornitore oppure MapLibre con uno stile scuro. Anche i colori dei gruppi (verde, giallo, arancio) e i pulsanti dello zoom sono quelli predefiniti, non seguono il tema.
+- **Coordinate approssimate.** Lo zoom di Leaflet è limitato al livello 12, perché le coordinate sono spostate di alcuni km.
+- **Clienti esteri.** Alcuni clienti sono in altri paesi: nella mappa ECharts compaiono fuori dai confini disegnati, che sono solo quelli italiani.
+- **Mappa coropletica.** Le province del dataset si collegano ai confini ISTAT con la sigla (`cod_prov` = `prov_acr`). Le regioni no: i nomi sono scritti diversamente ("EMILIA ROMAGNA" contro "Emilia-Romagna", "TRENTINO ALTO ADIGE" contro "Trentino-Alto Adige/Südtirol") e serve una tabella di corrispondenza.
+- **MapLibre e OpenLayers** sono stati valutati solo sui dati, senza prototipo: con i volumi del dataset (meno di 2.500 clienti con coordinate) Leaflet basta, e pesano 5–8 volte di più.
+
+### Libreria consigliata
+
+**Leaflet + Leaflet.markercluster** per la mappa a marker richiesta da Ergon:
+
+- è l'unica tra le provate con sfondo cartografico e raggruppamento dei punti, i due elementi necessari alla mappa "in stile Google Maps";
+- pesa circa 54 kB compressi, contro i 400 kB di MapLibre;
+- ha licenze permissive, nessuna dipendenza, e gruppi accessibili da tastiera;
+- regge 10.000 punti in circa 250 ms, quattro volte i clienti con coordinate dell'intero dataset.
+
+ECharts resta la libreria dei grafici e va riconsiderata per la mappa coropletica, se Ergon la vorrà. MapLibre va rivalutata se serviranno tile vettoriali, un tema scuro curato o molti più punti (ad esempio le consegne giornaliere della logistica).
+
+Restano da decidere con Ergon il fornitore delle tile e la posizione da usare (domande della sezione precedente).

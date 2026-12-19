@@ -284,5 +284,6 @@ def test_widget_data_grafico_tabella_e_pivot(database):
     assert pivot['rows'][0] == {'canale': 'A', '2024': 100.0, '2025': 200.0, 'totale': 300.0}
 
 
-def test_widget_data_mappa_rifiutata(database):
-    assert client.post('/db/widget-data', json={'id': 'w', 'tipo': 'map', 'titolo': 'M'}).status_code == 422
+def test_widget_data_mappa_con_campi_non_validi_rifiutata(database):
+    # La mappa è disponibile in widget-data (tests/ai/test_widget_mappa.py), ma confronto e trend restano solo per kpi.
+    assert client.post('/db/widget-data', json={'id': 'w', 'tipo': 'map', 'titolo': 'M', 'trend': True}).status_code == 422
