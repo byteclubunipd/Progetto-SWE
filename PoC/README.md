@@ -309,7 +309,7 @@ Simple Table va rivalutata se Ergon richiederà che l'utente scelga i campi dell
 
 ### Limiti e prossimi passi
 
-- Mappe geografiche (RFOB4.8) non testate; il catalogo usato dalla PoC non ha dimensioni geografiche.
+- Mappe geografiche (RFOB4.8) non testate; il catalogo usato dalla PoC non collega ancora le coordinate dei clienti (vedi *Requisito delle mappe geografiche*).
 - Confronto tra modelli e provider con T8, a partire da Anthropic.
 - Licenza di Simple Table da verificare nel file `LICENSE` della versione che si intende adottare.
 
@@ -610,3 +610,72 @@ Quattro scelte fatte nel prototipo, da confermare:
   - se il confronto con il mese precedente è utile;
   - il comportamento con AP negativo.
 - **Con il gruppo:** confermati il formato anno-mese, il calcolo in `POST /db/widget-data`, l'estensione di `periodo` alla pivot e l'aggiornamento dell'assistente AI (fatti, vedi sopra; collegati alla [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118)).
+
+## Requisito delle mappe geografiche
+
+Analisi per la issue [#116](https://github.com/byteclubunipd/Progetto-SWE/issues/116). La sperimentazione delle librerie e il prototipo sono nella [#117](https://github.com/byteclubunipd/Progetto-SWE/issues/117).
+
+### Che cosa intende la proponente
+
+Nel SAL del 2026-12-14 (verbale VE_2026-12-14, decisione 40) Ergon ha chiarito che si intendono **mappe in stile Google Maps**. A partire da latitudine, longitudine e un valore numerico si mostra un marker nella posizione corrispondente. L'esempio d'uso è il responsabile della logistica che vede:
+
+- le consegne della giornata;
+- la distribuzione dei clienti sul territorio;
+- il mezzo che servirà ciascun punto.
+
+Le mappe sono un requisito da sviluppare **tra gli ultimi**.
+
+### Dati geografici disponibili
+
+Misure fatte sul database della PoC, anno 2025 (`dwh`):
+
+| Dato | Dove | Copertura |
+|---|---|---|
+| Latitudine e longitudine | `dim_anacli`, collegata a `fact_fatturato` come punto di consegna (`sk_id_punto_consegna`) o intestatario (`sk_id_intestatario`) | 2.363 clienti su 4.226 (2.240 in Italia). Nel 2025: 835 punti di consegna attivi su 1.493, pari al **57%** del fatturato netto; per intestatario il 60% |
+| Provincia | `dim_anacli` → `dim_tabprov` (150 province) | **89%** del fatturato netto 2025; il resto ha provincia "N/D" |
+| Regione e paese | `dim_anacli` | Clienti soprattutto in Italia, ma anche esteri (Germania, Gran Bretagna, Francia, …) |
+| Zona di vendita | `fact_fatturato` → `dim_tabzone` | Presente su ogni riga del fatto |
+
+Nella documentazione del dataset il valore 0 indica coordinate sconosciute. Una query che unisce fatto e clienti per un anno impiega 25–35 ms.
+
+### Limiti del dataset
+
+- **Coordinate approssimate.** Per anonimizzare i clienti, latitudine e longitudine sono spostate casualmente di alcuni km. Vanno bene per una vista nazionale o regionale, non per lo zoom a livello di strada.
+- **Niente dati di logistica.** Il fatto è aggregato per mese: non ci sono consegne giornaliere, date di consegna né mezzi. L'esempio di Ergon non si può riprodurre con questo dataset. Si può mostrare la distribuzione dei clienti sul territorio, con un indicatore come valore (fatturato netto, quantità).
+- **Coordinate mancanti.** Il 43% del fatturato 2025 viene da punti di consegna senza coordinate. Una mappa a marker deve dirlo, ad esempio con una nota "N punti senza posizione, X% del valore", per non far sembrare completi dati che non lo sono.
+- **Catalogo della PoC non aggiornato.** `dashboard_v2.py` e il prompt dell'assistente AI dicono che non esistono dimensioni geografiche e fanno rifiutare le mappe. Non è esatto: le coordinate ci sono, ma non sono ancora collegate al catalogo.
+
+### Tipi di mappa
+
+| Tipo | Che cosa mostra | Dati necessari | Pertinenza |
+|---|---|---|---|
+| Marker o bolle | Un punto per cliente; la dimensione o il colore della bolla dipende dal valore | Latitudine, longitudine, valore | È quella richiesta da Ergon |
+| Marker raggruppati (clustering) | I punti vicini si uniscono in un unico simbolo con il numero di punti, che si separa con lo zoom | Come sopra | Necessaria con centinaia di punti: 835 punti attivi nel 2025 si sovrappongono nella vista nazionale |
+| Mappa di densità (heatmap) | Dove si concentrano clienti o valore | Come sopra | Utile per la distribuzione sul territorio; non mostra i singoli clienti |
+| Coropletica per regione o provincia | Ogni area è colorata in base al valore | Codice di provincia o regione e i confini delle aree (GeoJSON) | Non richiesta da Ergon, ma copre l'89% del fatturato contro il 57% delle coordinate. Da proporre come complemento |
+
+Una scelta da fare per tutte le mappe a marker è lo **sfondo** (le "tile" della cartina). OpenStreetMap è gratuito, ma chiede di citare la fonte e ha limiti d'uso sui propri server. Google Maps richiede una chiave API e, oltre una soglia, è a pagamento. Lo sfondo comporta anche richieste a un servizio esterno dal browser dell'utente.
+
+### Requisiti dei dati per la mappa
+
+Per la card della mappa nella specifica della dashboard servono:
+
+- la **posizione**: punto di consegna oppure intestatario, da confermare con Ergon;
+- il **valore**: uno degli indicatori del catalogo KPI (fatturato netto, quantità, …), aggregato per punto nel periodo scelto;
+- il **periodo**, nel formato anno-mese già usato dalle altre card;
+- il numero di punti esclusi perché senza coordinate, e la quota di valore che rappresentano.
+
+### Domande
+
+Per Ergon:
+
+1. Nei dati reali le coordinate ci sono per tutti i punti di consegna? Nel dataset mancano per il 43% del fatturato 2025.
+2. I dati di logistica (consegne giornaliere, mezzi) arriveranno da altre tabelle, o per ora la mappa deve mostrare la distribuzione dei clienti?
+3. Il punto sulla mappa è il punto di consegna (dove va la merce) o l'intestatario (chi riceve la fattura)?
+4. Per lo sfondo va bene OpenStreetMap, o serve Google Maps con una chiave API a carico del cliente?
+5. Una mappa coropletica per provincia o regione è utile come complemento?
+
+Per il gruppo:
+
+- se proporre a Ergon la mappa coropletica, che con questo dataset copre più dati;
+- quando collegare le coordinate al catalogo della PoC e all'assistente AI. Data la priorità bassa decisa nel SAL, si propone di farlo con la #117, solo per il prototipo.
