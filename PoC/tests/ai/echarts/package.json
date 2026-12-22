@@ -1,0 +1,9 @@
+{
+  "name": "poc-valutazione-ai-echarts",
+  "private": true,
+  "description": "ECharts per disegnare i grafici della valutazione AI con i dati (stessa versione di ai/ai.html)",
+  "type": "module",
+  "dependencies": {
+    "echarts": "6.1.0"
+  }
+}

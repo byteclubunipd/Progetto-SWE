@@ -75,7 +75,8 @@ def chiamata_openai(client, modello):
             model=modello, instructions=system, input=utente, max_output_tokens=MAX_TOKEN,
             text={'format': {'type': 'json_schema', 'name': NOME_STRUMENTO, 'schema': schema, 'strict': True}},
         )
-        return json.loads(r.output_text), {'input': r.usage.input_tokens, 'output': r.usage.output_tokens}
+        uso = {'input': r.usage.input_tokens, 'output': r.usage.output_tokens, 'modello': r.model}
+        return json.loads(r.output_text), uso
     return chiama
 
 
@@ -94,7 +95,7 @@ def chiamata_anthropic(client, modello):
             messages=[{'role': 'user', 'content': utente}],
         )
         blocco = next((b for b in r.content if b.type == 'tool_use'), None)
-        uso = {'input': r.usage.input_tokens, 'output': r.usage.output_tokens}
+        uso = {'input': r.usage.input_tokens, 'output': r.usage.output_tokens, 'modello': r.model}
         if blocco is None:
             raise ValueError('il modello non ha chiamato lo strumento')
         return blocco.input, uso

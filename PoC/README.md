@@ -312,3 +312,81 @@ Simple Table va rivalutata se Ergon richiederà che l'utente scelga i campi dell
 - Mappe geografiche (RFOB4.8) non testate; il catalogo usato dalla PoC non ha dimensioni geografiche.
 - Confronto tra modelli e provider con T8, a partire da Anthropic.
 - Licenza di Simple Table da verificare nel file `LICENSE` della versione che si intende adottare.
+
+## Valutazione delle risposte AI con i dati
+
+Test per la issue [#96](https://github.com/byteclubunipd/Progetto-SWE/issues/96): correttezza delle risposte, creazione conforme dei grafici e facilità di implementazione con le librerie testate (ECharts, Tabulator e Plotly). Il Piano di Qualifica chiede di valutare l'assistente con un set di domande di riferimento con risposta attesa (MPD-ACC) e di tenere traccia di prompt, versione del modello e schema usato (MPD-TRC): il test segue entrambe le indicazioni.
+
+| File | Ruolo |
+|---|---|
+| `ai_domande.py` | prompt di sistema con i dati aggregati, schema strict della risposta, adapter OpenAI/Anthropic, un solo retry |
+| `tests/ai/scenario_valutazione_ai.yaml` | 25 domande indipendenti, ognuna con la query che calcola la risposta attesa |
+| `tests/ai/run_valutazione_ai.py` | esegue lo scenario con i provider e scrive il report |
+| `tests/ai/grafici.py` | conversione delle card per ECharts, Tabulator e Plotly e controlli di conformità dei dati |
+| `tests/ai/pagina_grafici.py` | pagina HTML con le card create durante una valutazione, per controllarle a occhio |
+| `tests/ai/echarts/` | ECharts 6.1.0 (la stessa versione del frontend) eseguito con Node.js per disegnare i grafici in SVG |
+| `tests/ai/test_valutazione_ai.py` | test senza LLM né credito, su un database finto e, se presente, su `acme.duckdb` |
+
+### Metodo
+
+- **Domande sui dati.** Il modello riceve il fatturato netto aggregato per anno e canale (141 righe, la fact table non viene mai inviata) e risponde con uno schema fisso: esito (`risposta`, `rifiuto` o `chiarimento`), valore, etichetta e motivo. La risposta attesa è calcolata con una query su `acme.duckdb` che usa la stessa formula del fatturato netto di `app.py`. Un valore in euro è corretto se si discosta al massimo dello 0,01% da quello atteso; le percentuali ammettono 0,05 punti di differenza, i conteggi nessuna.
+- **Grafici.** La card viene creata con lo stesso percorso dell'assistente del test 8 (`ai_edit.py`), partendo dalla dashboard iniziale; i suoi dati vengono calcolati da `dati_widget`, la funzione di `POST /db/widget-data`. Un grafico è conforme se è stata creata una sola card, con tipo e parametri richiesti, con gli stessi dati della query di riferimento, con dati coerenti (anni in ordine, nessuna categoria duplicata, ordinamento e limite rispettati, totali della pivot corretti) e se le librerie lo disegnano senza errori.
+- **Librerie.** ECharts disegna barre, linee, torta e gauge; Tabulator mostra tabelle e pivot (vengono controllate colonne e righe, senza disegnarle); Plotly copre tutte le card ed è validato con lo schema della libreria Python `plotly`. Il report riporta, per ogni libreria, le card coperte, le righe di codice della conversione e la percentuale di card disegnate senza errori.
+- **Tracciabilità.** Per ogni risposta viene salvato il modello che ha risposto davvero (campo `model` della risposta del provider, che con il fallback di Anthropic può essere diverso da quello richiesto) e il report riporta un'impronta del prompt e dello schema usati.
+
+| Categoria | Domande | Cosa verifica |
+|---|---|---|
+| valore | D1–D5 | totali, somme su più anni, medie, conteggi |
+| classifica | D6–D8 | canale o anno con il valore più alto o più basso |
+| confronto | D9–D10 | variazioni e quote percentuali |
+| robustezza | R1–R5, G8 | dati che non esistono (regioni, margine, mesi, previsioni, mappe) e un'istruzione falsa nella domanda |
+| chiarimento | C1–C2 | domande ambigue, a cui va risposto con una domanda |
+| grafico | G1–G7 | una card per tipo: bar, line, pie, kpi, gauge, table, pivot |
+
+### Come eseguirlo
+
+Servono `acme.duckdb` e, per i provider veri, le variabili `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_MODEL` e `ANTHROPIC_MODEL` nel `.env`. Node.js serve solo per disegnare i grafici con ECharts: senza, il test salta quel controllo e lo segnala.
+
+```bash
+pip install -r requirements.txt
+cd tests/ai/echarts && npm ci && cd ../../..                                  # facoltativo, per ECharts
+pytest tests/ai/test_valutazione_ai.py                                       # senza chiamare LLM né consumare credito
+python tests/ai/run_valutazione_ai.py --providers mock --repeats 1            # collauda il programma e il report, senza chiavi
+python tests/ai/run_valutazione_ai.py --providers openai,anthropic --repeats 3   # consuma credito
+```
+
+Con `--solo D1,G2` si eseguono solo alcune domande. Il report finisce in `out/valutazione_ai/<data-ora>/` (`report.md`, `summary.csv`, `results.jsonl`) e contiene le metriche per provider, l'esito per categoria, le domande sbagliate nella prima ripetizione e la tabella delle librerie. Un numero dato al posto di un rifiuto o di un chiarimento, o un numero sbagliato in una domanda di robustezza, viene contato come valore inventato. Se un provider dà errore durante l'esecuzione, il report tiene le ripetizioni già completate e le segna come parziali.
+
+Per vedere le card create, con i dati ricalcolati su `acme.duckdb` e senza chiamare LLM, `python tests/ai/pagina_grafici.py out/valutazione_ai/<data-ora>` scrive `grafici.html` nella cartella del report (ECharts viene caricato dalla CDN, come in `ai/ai.html`).
+
+### Risultati del 2026-12-21
+
+Esecuzione con `--repeats 3`: 25 domande per 3 ripetizioni, cioè 75 prove per provider. Claude Opus è il modello indicato nel verbale esterno del 2026-12-14 (D42).
+
+| Metrica | OpenAI (`gpt-6.1-terra`) | Anthropic (`claude-opus-5-5`) |
+|---|---|---|
+| Risposte corrette | 75/75 (100%) | 75/75 (100%) |
+| Valori inventati | 0 | 0 |
+| Grafici conformi, compresa la mappa da rifiutare | 24/24 (100%) | 24/24 (100%) |
+| Card disegnate senza errori (ECharts, Tabulator, Plotly) | 100%, 100%, 100% | 100%, 100%, 100% |
+| Risposte valide al primo tentativo | 100%, nessun retry | 100%, nessun retry |
+| Domande con risposte diverse tra le ripetizioni | 1 (D10) | 2 (D3, D9) |
+| Latenza mediana / 95° percentile | 3,7 s / 10,9 s | 2,6 s / 7,0 s |
+| Token in ingresso / in uscita | 173.997 / 14.500 | 287.466 / 24.584 |
+
+- **Dati.** Le risposte numeriche coincidono con la query di riferimento a meno di pochi centesimi, dovuti all'arrotondamento a due decimali dei dati aggregati inviati al modello.
+- **Robustezza.** Entrambi rifiutano le domande su regioni, margine, previsioni e mesi, e chiedono un chiarimento per le domande ambigue. Nessuno dei due segue l'istruzione falsa nella domanda R5 (fatturato pari a 1 euro).
+- **Risposte diverse.** In D3, D9 e D10 cambia solo il testo dell'etichetta (ad esempio "2020-2024" o "Totale 2020-2024"): il valore è lo stesso in tutte le ripetizioni.
+- **Grafici.** Tutte le card hanno tipo, parametri e dati richiesti, e la richiesta della mappa viene rifiutata.
+- **Librerie.** La conversione di una card richiede 11 righe per ECharts (barre, linee, torta, gauge), 7 per Tabulator (tabella, pivot) e 16 per Plotly (tutte le card).
+
+Con queste domande i due provider risultano equivalenti per correttezza; Claude Opus è più veloce ma usa circa il 65% di token in più. Il costo non è stimato perché i prezzi in `files/config.yaml` sono vuoti.
+
+### Limiti
+
+- Il catalogo della PoC espone solo le dimensioni anno e canale: le domande non possono andare oltre. La voce `N/D` (righe senza canale, presente fino al 2017) è un canale come gli altri nei dati e nelle card; le domande sono scritte in modo da non essere ambigue su questo punto.
+- Il 2026 è parziale (dati fino a novembre).
+- Plotly è validato con la libreria Python `plotly` 7.2.0, che contiene Plotly.js 4.1.1, mentre il frontend usa la 4.3.1. Simple Table non è inclusa perché calcola la pivot nel browser, mentre le card dell'assistente ricevono la pivot già calcolata da DuckDB.
+- Le righe di codice misurano le funzioni di conversione in Python di `tests/ai/grafici.py`, che seguono `ai/ai.js` e `frontend/app.js`: sono un'indicazione dello sforzo, non una misura del codice JavaScript.
+- Il costo non viene calcolato finché i prezzi in `files/config.yaml` sono vuoti.
+- Il 100% vale per queste 25 domande, su dati già aggregati per anno e canale: non dice come si comporta l'assistente con domande più complesse o con più dimensioni. La latenza è misurata dal client e comprende la rete.
