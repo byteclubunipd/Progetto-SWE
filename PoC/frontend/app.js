@@ -367,6 +367,9 @@ async function renderPivotTables(result) {
                 height: `${height}px`,
                 theme: pal().st,
                 enablePagination: true,
+                onFilterChange: () => {
+                requestAnimationFrame(updateSimpleExportButton);
+        },
                 rowsPerPage: 10,
                 columnResizing: true,
                 columnReordering: true,
@@ -379,8 +382,7 @@ async function renderPivotTables(result) {
                 },
             });
             simpleTableInstance.mount(); // Quick Start (vanilla): dopo il costruttore serve sempre mount()
-            document.querySelector("#export-simple-excel").disabled =
-    result.rows.length === 0;
+            requestAnimationFrame(updateSimpleExportButton);
         } catch (error) {
             console.error("SimpleTable initialization failed:", error);
             setStatus(pivotStatus, `Pivot caricata, Simple Table non disponibile: ${error.message}`, "error");
@@ -540,6 +542,46 @@ exportPivotButton.addEventListener("click", () => {
     }
 });
 
+// Esportazione Excel di Simple Table - Issue #120
+
+const exportSimpleButton =
+    document.querySelector("#export-simple-excel");
+
+const simpleExportStatus =
+    document.querySelector("#simple-export-status");
+
+function updateSimpleExportButton() {
+    const api = simpleTableInstance?.getAPI?.();
+    const hasData = (api?.getAllRows().length ?? 0) > 0;
+
+    exportSimpleButton.disabled = !hasData;
+
+    simpleExportStatus.textContent = hasData
+        ? ""
+        : "Nessun dato disponibile per l'esportazione.";
+}
+
+exportSimpleButton.addEventListener("click", () => {
+    try {
+        updateSimpleExportButton();
+
+        if (exportSimpleButton.disabled) {
+            return;
+        }
+
+        exportSimpleTableExcel(simpleTableInstance);
+
+    } catch (error) {
+        console.error("Errore esportazione Excel:", error);
+
+        setStatus(
+            simpleExportStatus,
+            error.message,
+            "error"
+        );
+    }
+});
+
 /**
  * Modalità di test per l'esportazione Excel.
  * Attivabile tramite parametro URL ?testExcel=true
@@ -557,23 +599,4 @@ if (new URLSearchParams(window.location.search)
                 error
             );
         });
-
-        // Esportazione Excel di Simple Table - Issue #120
-
-const exportSimpleButton =
-    document.querySelector("#export-simple-excel");
-
-exportSimpleButton.addEventListener("click", () => {
-    try {
-    exportSimpleTableExcel(simpleTableInstance);
-    } catch (error) {
-        console.error("Errore esportazione Excel:", error);
-
-        setStatus(
-            pivotStatus,
-            error.message,
-            "error"
-        );
-    }
-});
 }
