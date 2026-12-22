@@ -331,6 +331,13 @@ async function loadPivot(baseUrl) {
         throw new Error(typeof reason === "string" ? reason : JSON.stringify(reason));
     }
     const result = await response.json();
+    await renderPivotTables(result);
+    }
+
+/**
+ * Popola i widget tabellari a partire dai dati ricevuti.
+ */
+async function renderPivotTables(result) {
     await pivotTable.setColumns(result.columns);
     await pivotTable.setData(result.rows);
 
@@ -528,3 +535,22 @@ exportPivotButton.addEventListener("click", () => {
         );
     }
 });
+
+/**
+ * Modalità di test per l'esportazione Excel.
+ * Attivabile tramite parametro URL ?testExcel=true
+ */
+if (new URLSearchParams(window.location.search)
+    .get("testExcel") === "true") {
+
+    import("./excel-test-data.js")
+        .then(({ excelTestData }) =>
+            renderPivotTables(excelTestData)
+        )
+        .catch(error => {
+            console.error(
+                "Errore caricamento dati di test:",
+                error
+            );
+        });
+}
