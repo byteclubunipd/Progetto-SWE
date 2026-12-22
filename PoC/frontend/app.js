@@ -1,3 +1,4 @@
+import { exportTabulatorExcel } from "./export-excel.js";
 const STORAGE_KEY = "smartdashboard.backend-url";
 const backendInput = document.querySelector("#backend-url");
 const form = document.querySelector("#connection-form");
@@ -497,3 +498,33 @@ window.__dash = {
     get themeMode() { return themeMode; },
     pivotTable, plotlyElement, yearSelect, chartTypeSelect, flattenCols, applyTheme, backendBaseUrl,
 };
+
+// Esportazione Excel della tabella pivot 
+
+const exportPivotButton =
+    document.querySelector("#export-pivot-excel");
+
+function updatePivotExportButton() {
+    exportPivotButton.disabled =
+        pivotTable.getRows("active").length === 0;
+}
+
+pivotTable.on("dataProcessed", updatePivotExportButton);
+
+pivotTable.on("dataFiltered", (filters, rows) => {
+    exportPivotButton.disabled = rows.length === 0;
+});
+
+exportPivotButton.addEventListener("click", () => {
+    try {
+        exportTabulatorExcel(pivotTable);
+    } catch (error) {
+        console.error("Errore esportazione Excel:", error);
+
+        setStatus(
+            pivotStatus,
+            "Impossibile esportare la tabella in Excel.",
+            "error"
+        );
+    }
+});

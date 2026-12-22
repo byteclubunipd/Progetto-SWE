@@ -75,3 +75,36 @@ export function exportToExcel(
 
     window.XLSX.writeFile(workbook, filename);
 }
+
+/**
+ * Esporta i dati attivi di una tabella Tabulator,
+ * rispettando filtri, ordinamento e colonne visibili.
+ */
+export function exportTabulatorExcel(table) {
+    if (!table) {
+        throw new Error("Tabella Tabulator non disponibile.");
+    }
+
+    const columns = table.getColumns().filter(column =>
+        column.isVisible() && column.getField()
+    );
+
+    const headers = columns.map(column =>
+        column.getDefinition().title
+    );
+
+    const activeRows = table.getRows("active");
+
+    const rows = activeRows.map(row =>
+        columns.map(column =>
+            row.getCell(column.getField()).getValue()
+        )
+    );
+
+    exportToExcel(
+        headers,
+        rows,
+        "tabella-pivot.xlsx",
+        "Pivot"
+    );
+}

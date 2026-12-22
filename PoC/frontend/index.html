@@ -121,6 +121,17 @@
                 <h2 class="text-lg font-bold">PivotSpec — Tabulator</h2>
                 <p class="text-slate-400 text-sm">Aggregazione DuckDB server-side; righe e colonne dalla specifica JSON.</p>
               </div>
+              <button
+          id="export-pivot-excel"
+          type="button"
+          class="flex-none px-3 py-1.5 rounded-lg bg-emerald-700
+                hover:bg-emerald-800 text-white text-sm font-semibold
+                transition-colors disabled:opacity-50
+                disabled:cursor-not-allowed"
+          aria-label="Esporta tabella pivot in formato Excel"
+          disabled>
+          Esporta Excel
+      </button>
               <button class="widget-handle flex-none px-3 py-1.5 border border-slate-700 rounded-lg bg-slate-900 text-slate-400 text-sm cursor-move" type="button" aria-label="Trascina la card pivot">Sposta</button>
             </div>
             <p id="pivot-status" class="text-slate-400 text-sm mt-3 min-h-[1.3em]" role="status">In attesa della connessione al backend.</p>
