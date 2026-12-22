@@ -6,17 +6,16 @@
 
 // Requisiti e casi d'uso (dati e funzioni che li impaginano) stanno nel file importato qui sotto.
 // Per aggiungere o modificare un requisito o un caso d'uso si interviene solo lì.
-#import "_requisiti_e_casi_duso.typ": casi-uso, linkCapitolato, linkVerbaleEsterno, linkVerbaleErgon04, lista-casi-uso, tabelle-requisiti, matrice-uc-requisiti, matrice-requisiti-uc, riepilogo-requisiti
+#import "_requisiti_e_casi_duso.typ": casi-uso, linkCapitolato, linkVerbaleEsterno, linkVerbaleErgon04, linkVerbaleErgon2711, linkVerbaleErgon1412, linkVerbaleInterno1412, linkNist, linkOwasp, lista-casi-uso, tabelle-requisiti, matrice-uc-requisiti, matrice-requisiti-uc, riepilogo-requisiti, riepilogo-errori
 
 #let gruppo = "ByteClub"
 #let linkLezioneAnalisi = "https://www.math.unipd.it/~tullio/IS-1/2026/Dispense/T05.pdf"
-#let linkVerbaleErgon1412 = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Verbali/Esterni/VE_2026-12-14.pdf"
 #let linkNormeProgetto = "InserireLinkNormeProgetto"
 // Sta prima del template perché l'indice viene generato lì: lo fa rientrare in una pagina.
 #show outline: set text(size: 8.7pt)
 #show: documento.with(
   titolo: "Analisi dei Requisiti",
-  versione: "0.6.1",
+  versione: "0.6.2",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -28,6 +27,7 @@
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
+    ("0.6.2", "2026-12-21", "Aggiunti i casi d'uso da UC_17 a UC_49 e i relativi requisiti, con le aree 8 e 9. Rivisti i casi d'uso esistenti, gli attori e le fonti dei requisiti.", MMO, BG),
     ("0.6.1", "2026-12-18", "Aggiornati i diagrammi dei casi d'uso con UC_12-UC_16 e divisa la gestione degli utenti da quella della piattaforma. Aggiunti i diagrammi di attività di UC_01 e UC_16.", RP, BG),
     ("0.6.0", "2026-12-17", "Aggiunti i casi d'uso da UC_12 a UC_16 e aggiornati di conseguenza UC_01, UC_04 e UC_07.", MMO, BG),
     ("0.5.2", "2026-12-17", "Rivisti i casi d'uso esistenti. Aggiunto il verbale esterno del 2026-12-14 tra i riferimenti.", MMO, BG),
@@ -50,6 +50,13 @@
   tabelle:true,
   immagini:true,
 )
+
+#show ref: it => {
+  let destinazione = str(it.target)
+  if destinazione.starts-with("uc-") {
+    link(it.target, underline("UC_" + destinazione.slice(3)))
+  } else { it }
+}
 
 // Le tabelle lunghe continuano sulla pagina successiva invece di lasciare una pagina semivuota.
 #show figure.where(kind: table): set block(breakable: true)
@@ -112,7 +119,7 @@ Con la realizzazione di SmartDashboard il gruppo si pone i seguenti obiettivi, i
 
 == Funzioni del prodotto
 Il sistema dovrà offrire le seguenti @funzionalita principali:
-- *Costruzione self-service delle @dashboard*: l'utente potrà creare e personalizzare le proprie @dashboard in modo intuitivo tramite un'interfaccia @drag-and-drop, selezionando e ridimensionando i @widget secondo le proprie esigenze. Avrà inoltre la possibilità di salvare le @dashboard per un utilizzo futuro;
+- *Costruzione self-service delle @dashboard*: l'amministratore potrà creare e personalizzare le proprie @dashboard in modo intuitivo tramite un'interfaccia @drag-and-drop, selezionando e ridimensionando i @widget secondo le proprie esigenze. Avrà inoltre la possibilità di salvare le @dashboard per un utilizzo futuro;
 - *Libreria di @widget*: il sistema fornirà una vasta gamma di @widget predefiniti:
   - Grafici (a barre, a torta e a linee);
   - Tabelle (normali e @tabelle-pivot);
@@ -134,8 +141,8 @@ I requisiti obbligatori sono stati definiti in accordo con le indicazioni del @p
 == Caratteristiche dell'utente
 Il sistema si rivolge a utenti aziendali con competenze di base nell'uso di strumenti informatici e nella lettura di dati. In particolare:
 - *Utente autenticato*: utilizzatore della @dashboard per l'analisi e la visualizzazione dei dati aziendali.
-- *@amministratore:cap*: gestisce gli utenti e i relativi permessi; crea delle @dashboard aziendali.
-- *Amministratore di gestione*: crea altri utenti, ne imposta i ruoli e abilita o disabilita le autorizzazioni; ha accesso alle impostazioni generali della piattaforma (configurazione @api).
+- *@amministratore:cap*: crea le @dashboard aziendali e sceglie a quali utenti o gruppi renderle visibili.
+- *Amministratore di gestione*: gestisce gli utenti, i loro ruoli e i gruppi e abilita o disabilita le funzionalità; può visualizzare e modificare tutte le @dashboard; ha accesso alle impostazioni generali della piattaforma (configurazione @api).
 Ogni ruolo eredita i permessi e le funzionalità del ruolo precedente, con l'aggiunta di privilegi specifici.\
 Gli utenti dovranno essere in grado di interagire con l'interfaccia del sistema, comprendere le visualizzazioni dei dati e utilizzare le funzionalità di filtraggio e personalizzazione delle @dashboard.
 == Piattaforma di esecuzione
@@ -151,7 +158,7 @@ SmartDashboard è un'applicazione web, composta da un @frontend eseguito nel bro
     [Base di dati], [Suggerito DuckDB; il suo utilizzo non è obbligatorio.], [#link(linkVerbaleErgon04)[VE 04/11/2026]],
     [Servizi AI], [@api:cap di modelli @llm, con credenziali e credito forniti dal @proponente.], [#link(linkVerbaleErgon04)[VE 04/11/2026]],
     [Rilascio], [Preferibilmente containerizzato tramite @docker.], [#link(linkVerbaleEsterno)[VE 13/11/2026, D18.1]],
-    [Browser supportati], [Browser e versioni minime sono da concordare con il @proponente.], [---],
+    [Browser supportati], [Versioni di Chrome, Edge, Firefox e Safari che ricevono ancora aggiornamenti di sicurezza dal produttore (requisito RVOB7).], [---],
   ),
   caption: [Piattaforma di esecuzione],
 ) <PiattaformaEsecuzione>
@@ -163,7 +170,11 @@ SmartDashboard è un'applicazione web, composta da un @frontend eseguito nel bro
 === Riferimenti informativi
 - #link(linkVerbaleEsterno)[#underline[Verbale esterno del 2026-11-13]]. Ultima consultazione: 2026-11-13.
 - #link(linkVerbaleErgon04)[#underline[Verbale esterno del 2026-11-04]]. Ultima consultazione: 2026-12-13.
-- #link(linkVerbaleErgon1412)[#underline[Verbale esterno del 2026-12-14]]. Ultima consultazione: 2026-12-17.
+- #link(linkVerbaleErgon2711)[#underline[Verbale esterno del 2026-11-27]]. Ultima consultazione: 2026-12-19.
+- #link(linkVerbaleErgon1412)[#underline[Verbale esterno del 2026-12-14]]. Ultima consultazione: 2026-12-19.
+- #link(linkVerbaleInterno1412)[#underline[Verbale interno del 2026-12-14]]. Ultima consultazione: 2026-12-19.
+- #link(linkNist)[#underline[NIST SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management]]. Ultima consultazione: 2026-12-19.
+- #link(linkOwasp)[#underline[OWASP Web Security Testing Guide v4.2, Testing for Weak Lock Out Mechanism]]. Ultima consultazione: 2026-12-19.
 - #link(linkLezioneAnalisi)[#underline[Lezione del prof. Tullio sull'@analisi-dei-requisiti]]. Ultima consultazione: 2026-11-15.
 - #underline[@glossario:cap]. Ultima consultazione: 2026-11-13.
 = Casi d'uso
@@ -213,9 +224,11 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
     fill: riempimentoTabella,
     table.header([#strong[Attore]], [#strong[Descrizione]]),
     [Utente non autenticato], [Accede alla piattaforma senza aver effettuato l'autenticazione e può utilizzare le funzionalità pubbliche, come l'accesso al sistema.],
-    [Utente autenticato], [Accede al sistema per visualizzare le @dashboard per cui possiede i permessi, consultare i dati, applicare filtri ed effettuare richieste all'assistente AI.],
-    [@amministratore:cap], [Oltre alle funzionalità dell'utente autenticato, crea nuove @dashboard tramite interfaccia drag-and-drop o assistente AI e assegna agli utenti i relativi permessi di visualizzazione.],
-    [@amministratore:cap di gestione], [Oltre alle funzionalità dell'utente amministratore, crea e gestisce gli altri utenti, ne modifica i ruoli, abilita o disabilita funzionalità e accede alle impostazioni generali della piattaforma, comprese le configurazioni delle @api degli LLM e gli eventuali limiti di utilizzo.],
+    [Utente autenticato], [Accede al sistema per visualizzare le @dashboard per cui possiede i permessi, consultare i dati, applicare filtri, esportare ed effettuare richieste all'assistente AI. Non può creare né modificare @dashboard.],
+    [@amministratore:cap], [Oltre alle funzionalità dell'utente autenticato, crea nuove @dashboard tramite interfaccia drag-and-drop e, se disponibile, tramite assistente AI. Può modificare le @dashboard che possiede e sceglie a quali utenti o gruppi renderle visibili; non può modificare quelle degli altri amministratori.],
+    [@amministratore:cap di gestione], [Oltre alle funzionalità dell'amministratore, visualizza e modifica tutte le @dashboard, crea e gestisce gli utenti e i gruppi, ne modifica i ruoli, abilita o disabilita funzionalità e accede alle impostazioni generali della piattaforma, comprese le configurazioni delle @api degli LLM e gli eventuali limiti di utilizzo.],
+    [Servizio email (secondario)], [Servizio esterno (`{{SERVIZIO_EMAIL}}`) che invia il collegamento per reimpostare la password e, se l'amministratore di gestione lo sceglie, le credenziali degli utenti.],
+    [Fornitore del modello linguistico (secondario)], [Servizio @llm esterno che riceve le richieste rivolte all'assistente AI e permette di verificare la validità della chiave @api.],
   ),
   caption: [Descrizione attori]
 ) <Attori>
@@ -381,6 +394,11 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
   ),
 ))
 
+== Riepilogo dei casi d'uso di errore
+I casi d'uso di errore descrivono che cosa accade quando un caso d'uso non può raggiungere le proprie postcondizioni di successo. Sono numerati come sottocasi del caso d'uso a cui appartengono, ad esempio UC\_01.1 per UC\_01, e sono richiamati nei suoi scenari di errore. La tabella seguente li raccoglie, con la condizione che li provoca e i casi d'uso che li richiamano.
+
+#riepilogo-errori()
+
 #pagebreak(weak: true)
 = Requisiti
 Vengono ora descritti i requisiti individuati dal gruppo ByteClub.\ I requisiti vengono classificati in:
@@ -419,6 +437,9 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
 == Requisiti di vincolo
 === Requisiti di vincolo obbligatori
 #tabelle-requisiti("V", "OB")
+
+=== Requisiti di vincolo desiderabili
+#tabelle-requisiti("V", "DE")
 
 == Tracciamento
 === Casi d'uso - requisiti
