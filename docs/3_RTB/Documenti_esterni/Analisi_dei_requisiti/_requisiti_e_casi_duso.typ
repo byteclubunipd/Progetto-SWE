@@ -33,11 +33,11 @@
 #let linkOpenUp = "https://people.computing.clemson.edu/~johnmc/courses/Publish/openup/guidances/guidelines/uc_model_4C64E97D.html"
 #let fonteCapitolato = link(linkCapitolato)[C7]
 #let c7(sezione) = link(linkCapitolato)[C7 §#sezione]
-#let ve0411(sezione) = link(linkVerbaleErgon04)[VE 04/11/2026, §#sezione]
-#let ve1311(decisione) = link(linkVerbaleEsterno)[VE 13/11/2026, #decisione]
-#let ve2711(punto) = link(linkVerbaleErgon2711)[VE 27/11/2026, #punto]
-#let ve1412(decisione) = link(linkVerbaleErgon1412)[VE 14/12/2026, #decisione]
-#let vi1412(decisione) = link(linkVerbaleInterno1412)[VI 14/12/2026, #decisione]
+#let ve0411(sezione) = link(linkVerbaleErgon04)[VE 2026-11-04, §#sezione]
+#let ve1311(decisione) = link(linkVerbaleEsterno)[VE 2026-11-13, #decisione]
+#let ve2711(punto) = link(linkVerbaleErgon2711)[VE 2026-11-27, #punto]
+#let ve1412(decisione) = link(linkVerbaleErgon1412)[VE 2026-12-14, #decisione]
+#let vi1412(decisione) = link(linkVerbaleInterno1412)[VI 2026-12-14, #decisione]
 #let fonteNist = link(linkNist)[NIST SP 800-63B-4]
 #let fonteOwasp = link(linkOwasp)[OWASP WSTG v4.2]
 #let fonteOpenUp = link(linkOpenUp)[OpenUP, Guideline: Use-Case Model]
@@ -803,19 +803,19 @@
   (
     codice: "RQOB1", tipo: "Q", priorita: "OB",
     descrizione: [L’interfaccia web deve adattare la disposizione dei contenuti alle dimensioni dello schermo, mantenendo consultabili dashboard e tabelle su desktop e tablet.],
-    fonti: (link(linkCapitolato)[C7 §2.1], link(linkVerbaleEsterno)[VE 13/11/2026, D18.3]),
+    fonti: (link(linkCapitolato)[C7 §2.1], link(linkVerbaleEsterno)[VE 2026-11-13, D18.3]),
     uc: (),
   ),
   (
     codice: "RQOB2", tipo: "Q", priorita: "OB",
     descrizione: [Le risposte generate dall’assistente AI devono essere coerenti con i dati e i metadati pertinenti alla richiesta dell’utente.],
-    fonti: (link(linkCapitolato)[C7 §3], link(linkVerbaleErgon04)[VE 04/11/2026, §3.3]),
+    fonti: (link(linkCapitolato)[C7 §3], link(linkVerbaleErgon04)[VE 2026-11-04, §3.3]),
     uc: (),
   ),
   (
     codice: "RQOB3", tipo: "Q", priorita: "OB",
     descrizione: [Il sistema deve impedire a un utente autenticato di consultare o modificare una dashboard per la quale non dispone dei permessi, anche in caso di richiesta diretta tramite API. La revoca di un permesso ha effetto dalla richiesta successiva dell'utente.],
-    fonti: (link(linkCapitolato)[C7 §2.1], link(linkVerbaleErgon04)[VE 04/11/2026, §3.4], [Analisi interna del gruppo]),
+    fonti: (link(linkCapitolato)[C7 §2.1], link(linkVerbaleErgon04)[VE 2026-11-04, §3.4], [Analisi interna del gruppo]),
     uc: ("04", "06", "07", "22"),
   ),
   (
@@ -833,7 +833,7 @@
   (
     codice: "RQOB6", tipo: "Q", priorita: "OB",
     descrizione: [Il gruppo deve verificare le risposte dell’assistente AI mediante una suite di test empirici che associ a ciascuna richiesta di prova una risposta attesa con cui confrontare il risultato ottenuto.],
-    fonti: (link(linkVerbaleErgon04)[VE 04/11/2026, §3.3],),
+    fonti: (link(linkVerbaleErgon04)[VE 2026-11-04, §3.3],),
     uc: (),
   ),
   (
@@ -883,7 +883,7 @@
   (
     codice: "RQDE2", tipo: "Q", priorita: "DE",
     descrizione: [Per la selezione esportata, le intestazioni, i valori e le aggregazioni presenti nel file devono corrispondere a quelli della visualizzazione di origine al momento dell’esportazione, senza omissioni. Fa eccezione l'espansione dei livelli delle tabelle pivot esportate in Excel, prevista da RFOB6.2.],
-    fonti: (fonteIssue104, link(linkVerbaleEsterno)[VE 13/11/2026, D18.4]),
+    fonti: (fonteIssue104, link(linkVerbaleEsterno)[VE 2026-11-13, D18.4]),
     uc: ("37", "38", "48"),
   ),
   (
@@ -1289,7 +1289,7 @@
   ),
   (
     id: "06.1.1",
-    titolo: [Visualizzazione dell'errore di configurazione incompleta],
+    titolo: [Visualizzazione errore di configurazione incompleta],
     errore-di: ("06.1", "06.2"),
     attori-primari: [Amministratore],
     precondizioni: [L'amministratore sta configurando un widget.],
@@ -2510,12 +2510,9 @@
 
 // --- Link -----------------------------------------------------------------
 
-// Etichette: intestazione di un caso d'uso, riga di un requisito nella sua
-// tabella e riga dello stesso requisito nella matrice di tracciamento.
+// Etichette: intestazione di un caso d'uso e riga di un requisito nella sua tabella.
 #let _etichetta-uc(id) = label("uc-" + id)
 #let _etichetta-req(codice) = label("req-" + codice)
-
-#let _etichetta-traccia(codice) = label("traccia-" + codice)
 
 #let link-uc(id) = bulhref(_etichetta-uc(id), "UC_" + id)
 #let link-req(codice) = bulhref(_etichetta-req(codice), codice)
@@ -2551,7 +2548,7 @@
   (auto, 1fr, 0.42fr, auto),
   ([Codice], [Descrizione], [Fonti], [UC]),
   elenco.map(r => (
-    table.cell(breakable: false)[#metadata(r.codice)#_etichetta-req(r.codice)#bulhref(_etichetta-traccia(r.codice), r.codice)],
+    table.cell(breakable: false)[#metadata(r.codice)#_etichetta-req(r.codice)#r.codice],
     table.cell(breakable: false, r.descrizione),
     table.cell(breakable: false, {
       set par(justify: false)
@@ -2689,7 +2686,7 @@
   (1fr, 2fr),
   ([Requisito], [Casi d'uso associati]),
   requisiti.map(r => (
-    [#metadata(r.codice)#_etichetta-traccia(r.codice)#link-req(r.codice)],
+    [#metadata(r.codice)#link-req(r.codice)],
     _o-trattino(r.uc.map(link-uc), [, ]),
   )),
   [Tracciamento dai requisiti ai casi d'uso],
