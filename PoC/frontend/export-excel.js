@@ -8,14 +8,34 @@
  * Mantiene i tipi numerici e converte i valori
  * nulli o non definiti in celle vuote.
  */
+/**
+ * Normalizza i valori prima dell'esportazione.
+ * Gestisce valori nulli e date in formato ISO.
+ */
 function normalizeExcelValue(value) {
     if (value === null || value === undefined) {
         return null;
     }
 
+    if (
+        typeof value === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ) {
+        const [year, month, day] = value.split("-").map(Number);
+
+        const date = new Date(year, month - 1, day);
+
+        if (
+            date.getFullYear() === year &&
+            date.getMonth() === month - 1 &&
+            date.getDate() === day
+        ) {
+            return date;
+        }
+    }
+
     return value;
 }
-
 /**
  * Calcola la larghezza delle colonne
  * in funzione del contenuto delle celle.
@@ -60,7 +80,8 @@ export function exportToExcel(
     ];
 
     const worksheet = window.XLSX.utils.aoa_to_sheet(data, {
-        cellDates: true
+    cellDates: true,
+    dateNF: "dd/mm/yyyy"
     });
 
     worksheet["!cols"] = calculateColumnWidths(data);
@@ -106,5 +127,51 @@ export function exportTabulatorExcel(table) {
         rows,
         "tabella-pivot.xlsx",
         "Pivot"
+    );
+}
+
+/**
+ * Esporta in formato XLSX i dati di Simple Table.
+ * L'esportazione comprende l'intero risultato filtrato,
+ * indipendentemente dalla pagina corrente.
+ */
+export function exportSimpleTableExcel(table) {
+    if (!table || typeof table.getAPI !== "function") {
+        throw new Error("Simple Table non disponibile.");
+    }
+
+    const api = table.getAPI();
+
+    const columns = api.getHeaders().filter(column =>
+        column.accessor &&
+        column.hidden !== true &&
+        column.visible !== false
+    );
+
+    if (columns.length === 0) {
+        throw new Error("Nessuna colonna disponibile.");
+    }
+
+    const headers = columns.map(column =>
+        column.label ?? column.accessor
+    );
+
+    const filteredRows = api.getAllRows();
+
+    if (filteredRows.length === 0) {
+        throw new Error("Nessun dato da esportare.");
+    }
+
+    const rows = filteredRows.map(item =>
+        columns.map(column =>
+            item.row[column.accessor]
+        )
+    );
+
+    exportToExcel(
+        headers,
+        rows,
+        "tabella-semplice.xlsx",
+        "Dati"
     );
 }

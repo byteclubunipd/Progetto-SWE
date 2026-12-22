@@ -1,5 +1,7 @@
-import { exportTabulatorExcel } from "./export-excel.js";
-const STORAGE_KEY = "smartdashboard.backend-url";
+import {
+    exportTabulatorExcel,
+    exportSimpleTableExcel
+} from "./export-excel.js";const STORAGE_KEY = "smartdashboard.backend-url";
 const backendInput = document.querySelector("#backend-url");
 const form = document.querySelector("#connection-form");
 const yearSelect = document.querySelector("#year");
@@ -377,6 +379,8 @@ async function renderPivotTables(result) {
                 },
             });
             simpleTableInstance.mount(); // Quick Start (vanilla): dopo il costruttore serve sempre mount()
+            document.querySelector("#export-simple-excel").disabled =
+    result.rows.length === 0;
         } catch (error) {
             console.error("SimpleTable initialization failed:", error);
             setStatus(pivotStatus, `Pivot caricata, Simple Table non disponibile: ${error.message}`, "error");
@@ -553,4 +557,23 @@ if (new URLSearchParams(window.location.search)
                 error
             );
         });
+
+        // Esportazione Excel di Simple Table - Issue #120
+
+const exportSimpleButton =
+    document.querySelector("#export-simple-excel");
+
+exportSimpleButton.addEventListener("click", () => {
+    try {
+        exportSimpleTableExcel(simpleTableInstance);
+    } catch (error) {
+        console.error("Errore esportazione Excel:", error);
+
+        setStatus(
+            pivotStatus,
+            error.message,
+            "error"
+        );
+    }
+});
 }

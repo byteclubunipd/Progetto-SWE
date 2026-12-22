@@ -140,13 +140,39 @@
         </div>
         <div class="grid-stack-item" gs-id="simple-table" id="widget-simple-table">
           <article class="grid-stack-item-content panel flex min-w-0 h-full flex-col overflow-visible p-4 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div>
-                <h2 class="text-lg font-bold">Simple Table</h2>
-                <p class="text-slate-400 text-sm">Visualizzazione dati semplice.</p>
-              </div>
-              <button class="widget-handle flex-none px-3 py-1.5 border border-slate-700 rounded-lg bg-slate-900 text-slate-400 text-sm cursor-move" type="button" aria-label="Trascina la card simple table">Sposta</button>
-            </div>
+<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+    <div>
+        <h2 class="text-lg font-bold">Simple Table</h2>
+        <p class="text-slate-400 text-sm">
+            Visualizzazione dati semplice.
+        </p>
+    </div>
+
+    <div class="flex items-center gap-2 ml-auto">
+        <button
+            id="export-simple-excel"
+            type="button"
+            class="flex-none px-3 py-1.5 rounded-lg
+                   bg-emerald-700 hover:bg-emerald-800
+                   text-white text-sm font-semibold
+                   transition-colors disabled:opacity-50
+                   disabled:cursor-not-allowed"
+            aria-label="Esporta tabella semplice in formato Excel"
+            disabled>
+            Esporta Excel
+        </button>
+
+        <button
+            class="widget-handle flex-none px-3 py-1.5
+                   border border-slate-700 rounded-lg
+                   bg-slate-900 text-slate-400 text-sm
+                   cursor-move"
+            type="button"
+            aria-label="Trascina la card simple table">
+            Sposta
+        </button>
+    </div>
+</div>
             <div id="simple-table" class="min-h-0 flex-auto w-full overflow-auto" aria-label="Tabella semplice"></div>
           </article>
         </div>
