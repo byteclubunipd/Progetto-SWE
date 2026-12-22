@@ -565,7 +565,7 @@ const exportSimpleButton =
 
 exportSimpleButton.addEventListener("click", () => {
     try {
-        exportSimpleTableExcel(simpleTableInstance);
+    exportSimpleTableExcel(simpleTableInstance);
     } catch (error) {
         console.error("Errore esportazione Excel:", error);
 

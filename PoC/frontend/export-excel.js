@@ -135,18 +135,15 @@ export function exportTabulatorExcel(table) {
  * L'esportazione comprende l'intero risultato filtrato,
  * indipendentemente dalla pagina corrente.
  */
-export function exportSimpleTableExcel(table) {
-    if (!table || typeof table.getAPI !== "function") {
+export function exportSimpleTableExcel(table) {    if (!table || typeof table.getAPI !== "function") {
         throw new Error("Simple Table non disponibile.");
     }
 
     const api = table.getAPI();
 
     const columns = api.getHeaders().filter(column =>
-        column.accessor &&
-        column.hidden !== true &&
-        column.visible !== false
-    );
+    column.accessor && column.hide !== true
+);
 
     if (columns.length === 0) {
         throw new Error("Nessuna colonna disponibile.");
