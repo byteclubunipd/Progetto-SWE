@@ -6,7 +6,7 @@
 
 // Requisiti e casi d'uso (dati e funzioni che li impaginano) stanno nel file importato qui sotto.
 // Per aggiungere o modificare un requisito o un caso d'uso si interviene solo lì.
-#import "_requisiti_e_casi_duso.typ": casi-uso, linkCapitolato, linkVerbaleEsterno, linkVerbaleErgon04, linkVerbaleErgon2711, linkVerbaleErgon1412, linkVerbaleInterno1412, linkNist, linkOwasp, lista-casi-uso, tabelle-requisiti, matrice-uc-requisiti, matrice-requisiti-uc, riepilogo-requisiti, riepilogo-errori
+#import "_requisiti_e_casi_duso.typ": casi-uso, linkCapitolato, linkVerbaleEsterno, linkVerbaleErgon04, linkVerbaleErgon2711, linkVerbaleErgon1412, linkVerbaleInterno1412, linkNist, linkOwasp, linkOpenUp, lista-casi-uso, tabelle-requisiti, matrice-uc-requisiti, matrice-requisiti-uc, riepilogo-requisiti, riepilogo-errori
 
 #let gruppo = "ByteClub"
 #let linkLezioneAnalisi = "https://www.math.unipd.it/~tullio/IS-1/2026/Dispense/T05.pdf"
@@ -15,7 +15,7 @@
 #show outline: set text(size: 8.7pt)
 #show: documento.with(
   titolo: "Analisi dei Requisiti",
-  versione: "0.6.2",
+  versione: "0.6.3",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -27,6 +27,7 @@
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
+    ("0.6.3", "2026-12-22", "Separata la definizione dei dati dal tipo di visualizzazione dei widget (RFOB4.1-4.9, RFOB4.18, UC_06.2) e unite le interazioni di UC_25-UC_28 nei casi d'uso padre.", RP, BG),
     ("0.6.2", "2026-12-21", "Aggiunti i casi d'uso da UC_17 a UC_49 e i relativi requisiti, con le aree 8 e 9. Rivisti i casi d'uso esistenti, gli attori e le fonti dei requisiti.", MMO, BG),
     ("0.6.1", "2026-12-18", "Aggiornati i diagrammi dei casi d'uso con UC_12-UC_16 e divisa la gestione degli utenti da quella della piattaforma. Aggiunti i diagrammi di attività di UC_01 e UC_16.", RP, BG),
     ("0.6.0", "2026-12-17", "Aggiunti i casi d'uso da UC_12 a UC_16 e aggiornati di conseguenza UC_01, UC_04 e UC_07.", MMO, BG),
@@ -175,6 +176,7 @@ SmartDashboard è un'applicazione web, composta da un @frontend eseguito nel bro
 - #link(linkVerbaleInterno1412)[#underline[Verbale interno del 2026-12-14]]. Ultima consultazione: 2026-12-19.
 - #link(linkNist)[#underline[NIST SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management]]. Ultima consultazione: 2026-12-19.
 - #link(linkOwasp)[#underline[OWASP Web Security Testing Guide v4.2, Testing for Weak Lock Out Mechanism]]. Ultima consultazione: 2026-12-19.
+- #link(linkOpenUp)[#underline[OpenUP, Guideline: Use-Case Model]]. Ultima consultazione: 2026-12-22.
 - #link(linkLezioneAnalisi)[#underline[Lezione del prof. Tullio sull'@analisi-dei-requisiti]]. Ultima consultazione: 2026-11-15.
 - #underline[@glossario:cap]. Ultima consultazione: 2026-11-13.
 = Casi d'uso
