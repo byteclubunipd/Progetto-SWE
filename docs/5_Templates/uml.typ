@@ -148,18 +148,34 @@
 }
 
 // Ellisse di larghezza fissa: il titolo va a capo da solo.
+// `larghezza` è la larghezza del testo. Il nodo ha le dimensioni dell'ellisse intera
+// (testo, margine e ingrandimento per gli angoli): così il riquadro di sistema che la
+// racchiude e le linee che la raggiungono partono dal suo bordo vero.
+#let _forma-ellisse-esatta = (node, extrude) => {
+  let (a, b) = node.size.map(d => d / 2)
+  fletcher.cetz.draw.circle((0, 0), radius: (a + extrude, b + extrude))
+}
 #let _ellisse-uc(pos, nome, codice, titolo, larghezza) = node(
   pos,
   name: nome,
-  shape: _forma-ellisse-uc(10pt),
+  shape: _forma-ellisse-esatta,
   fill: uml-riempimento,
   stroke: uml-tratto-uc,
-  inset: 10pt,
-  box(width: larghezza, {
-    set text(size: uml-dimensione-testo)
-    set par(justify: false, leading: 0.5em)
-    align(center)[*#codice* \ #titolo]
-  }),
+  inset: 0pt,
+  context {
+    let margine = 10pt
+    let scarto = 4pt
+    let corpo = box(width: larghezza, {
+      set text(size: uml-dimensione-testo)
+      set par(justify: false, leading: 0.5em)
+      align(center)[*#codice* \ #titolo]
+    })
+    let m = measure(corpo)
+    let (a, b) = ((m.width + 2 * margine) / 2, (m.height + 2 * margine) / 2)
+    let (x, y) = (a - margine + scarto, b - margine + scarto)
+    let s = calc.max(1, calc.sqrt(calc.pow(x / a, 2) + calc.pow(y / b, 2)))
+    box(width: 2 * a * s, height: 2 * b * s, align(center + horizon, corpo))
+  },
 )
 
 // Caso d'uso con codice e titolo letti dai dati, così il diagramma resta allineato
@@ -574,6 +590,9 @@
 //             (id: "01.1")                       se UC_01.1 è un errore: associato
 //                                                agli attori, senza «extend»
 //   cornice testo della linguetta; `auto` usa il padre o, con più padri, il sottocaso
+//   larghezza-titolo  larghezza del testo nelle ellissi dei diagrammi con «extend»
+//   larghezza-errore  larghezza del testo nelle ellissi dei casi d'uso di errore; il
+//           riquadro azzurro resta largo almeno quanto la linguetta con il titolo
 //
 // La condizione di un'estensione è il trigger del sottocaso, lo stesso testo del
 // riepilogo dei casi d'uso di errore. Ogni freccia «extend» parte dal sottocaso in
@@ -591,6 +610,7 @@
   cornice: auto,
   spazio: (7mm, 2.5mm),
   larghezza-titolo: 36mm,
+  larghezza-errore: 40mm,
   larghezza-nota: 38mm,
   scala-minima: uml-scala-minima,
 ) = {
@@ -623,8 +643,7 @@
     let centro = (ids.len() - 1) / 2
     let elementi = ()
     for (i, id) in ids.enumerate() {
-      // Ellissi più larghe e quindi più basse: la colonna resta compatta.
-      elementi.push(_ellisse-uc((1, i), id-uc(id), "UC_" + id, dati-di(id).titolo, 50mm))
+      elementi.push(_ellisse-uc((1, i), id-uc(id), "UC_" + id, dati-di(id).titolo, larghezza-errore))
     }
     for (k, a) in attori.enumerate() {
       let id = label("uml-det-attore-" + str(k))
@@ -645,7 +664,8 @@
       nome-sistema,
       cornice: testo-cornice,
       titolo-pos: (1, -1),
-      riserva-larghezza: false,
+      // Il riquadro è largo almeno quanto la linguetta con il titolo.
+      riserva-larghezza: true,
       racchiudi: ids.map(id-uc),
       spazio: (40mm, 7mm),
       scala-minima: scala-minima,

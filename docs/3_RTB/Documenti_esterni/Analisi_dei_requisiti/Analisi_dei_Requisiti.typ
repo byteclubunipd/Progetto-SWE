@@ -16,7 +16,7 @@
 #show outline: set text(size: 8.7pt)
 #show: documento.with(
   titolo: "Analisi dei requisiti",
-  versione: "0.9.0",
+  versione: "0.8.2",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -28,6 +28,7 @@
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
+    ("0.8.2", "2026-12-23", "Aggiunta la sezione Dati persistiti, miglioria dei Grafici.", RP, BG),
     ("0.8.1", "2026-12-23", "Applicate le decisioni sui punti rimasti aperti dopo i verbali del 2026-12-23: intervallo temporale, visibilità delle dashboard tra amministratori, conflitto di modifica, indicatori KPI, valori di dettaglio e tempo di risposta dell'assistente AI, senza più un caso d'uso per il tempo massimo. Aggiunti RFDE2.1, UC_06.6 e UC_47. ", MMO, BG),
     ("0.8.0", "2026-12-23", "Aggiornati requisiti e casi d'uso con le decisioni del verbale esterno e del verbale interno del 2026-12-23: fonti, valori dei segnaposto, priorità e nuovi requisiti RFOB7.11, RFDE5.1, RFOP4.2, RFOP8.1 e RQOP1. Eliminati il salvataggio delle combinazioni di filtri, la durata della sessione scelta dall'utente e la stampa delle credenziali, con i relativi casi d'uso.", RP, BG),
     ("0.7.2", "2026-12-22", "Aggiunti i diagrammi dei casi d'uso da UC_17 a UC_49, i diagrammi di dettaglio dei sottocasi e i diagrammi di attività di UC_06, UC_39 e UC_45.", RP, BG),
@@ -167,6 +168,27 @@ SmartDashboard è un'applicazione web, composta da un @frontend eseguito nel bro
   ),
   caption: [Piattaforma di esecuzione],
 ) <PiattaformaEsecuzione>
+
+== Dati persistiti
+Il sistema conserva due famiglie di dati: i dati analitici, ricavati dal gestionale aziendale e usati dai @widget in sola lettura, e i dati applicativi, che il sistema crea e modifica durante l'uso. La tabella riporta i dati da conservare, i casi d'uso che li scrivono o li consultano e i requisiti da cui derivano. In fondo alla tabella sono indicati anche i dati che il sistema non conserva.
+#figure(
+  table(
+    columns: (0.4fr, 1fr, 0.55fr, 0.55fr),
+    fill: riempimentoTabella,
+    table.header([#strong[Dato]], [#strong[Contenuto]], [#strong[Casi d'uso]], [#strong[Requisiti]]),
+    [Account utente], [Username univoco, email del dominio aziendale, nome e cognome, foto del profilo, ruolo, stato (attivo o disabilitato), password in forma di hash, tema scelto. Con l'eliminazione dell'account, username, email e password vengono anonimizzati.], [@uc-02, @uc-03, @uc-08, @uc-09, @uc-14, @uc-15, @uc-19, @uc-20, @uc-47], [RFOB2.11, RFOB2.13, RFOB2.16, RQOB10, RFDE2.1, RFDE8.1, RFDE8.2, RFOP8.1],
+    [Gruppi di utenti], [Nome univoco e membri del gruppo. Un utente può appartenere a più gruppi, un gruppo non può essere vuoto.], [@uc-08, @uc-16], [RFOB2.18],
+    [@dashboard], [Titolo, proprietario, @widget con i dati che mostrano, il tipo di visualizzazione, la posizione e la dimensione, filtri predefiniti, gruppi di widget con i loro filtri locali, data dell'ultima modifica, usata anche per rilevare i conflitti di salvataggio.], [@uc-05, @uc-06, @uc-40, @uc-41, @uc-46], [RFOB2.3, RFOB3.5, RFOB3.6, RFOB3.11, RFOB3.16, RFDE5.1],
+    [Permessi di visibilità], [Associazioni tra una dashboard e gli utenti o i gruppi che possono visualizzarla.], [@uc-07], [RFOB2.19],
+    [Impostazioni generali], [Chiavi API dei fornitori dei modelli linguistici (mai mostrate in chiaro dopo il salvataggio), fornitore e modello predefiniti, limiti di utilizzo dell'assistente AI, durata di inattività della sessione.], [@uc-10], [RFOB9.1, RFOB9.3, RFOB9.4, RFDE9.1],
+    [Stato delle funzionalità], [Abilitazione dell'esportazione per singolo utente.], [@uc-11], [RFOP6.1],
+    [Dati di accesso], [Sessioni attive, tentativi di accesso falliti con il relativo blocco temporaneo, collegamenti per reimpostare la password (validi 15 minuti, utilizzabili una sola volta).], [@uc-01, @uc-03, @uc-12, @uc-13], [RFOB2.4, RFOB2.8, RFOB2.9],
+    [Registro delle operazioni], [Operazioni svolte dagli utenti, registrate sul server e consultabili dall'amministratore di gestione. Dopo l'eliminazione di un account il registro resta, in forma anonima.], [@uc-44, @uc-47], [RFOB2.20, RFDE2.1],
+    [Dati analitici], [Dati grezzi acquisiti dal gestionale (Raw Data Store) e dati consolidati nel @data-warehouse secondo un modello dimensionale. Il sistema li interroga in sola lettura.], [Tutti i casi d'uso che visualizzano dati, come @uc-21 e @uc-36], [RFOB1.2, RFOB1.4, RFOB1.5],
+    [Dati non conservati], [La conversazione con l'assistente AI, che resta solo durante la sessione, e i filtri applicati a una dashboard, che alla riapertura tornano a quelli predefiniti.], [@uc-36, @uc-29], [RFOB7.7, RFOB5.8],
+  ),
+  caption: [Dati persistiti e operazioni di persistenza],
+) <DatiPersistiti>
 
 == Riferimenti
 === Riferimenti normativi
@@ -742,7 +764,7 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
 ))
 
 == Riepilogo dei casi d'uso di errore
-I casi d'uso di errore descrivono che cosa accade quando un caso d'uso non può raggiungere le proprie postcondizioni di successo. Sono casi d'uso a sé, con precondizioni, trigger e postcondizioni propri, e nei diagrammi sono associati direttamente all'attore, senza una relazione «extend» verso il caso d'uso da cui hanno origine. L'estensione aggiunge comportamento a un caso d'uso che resta responsabile delle proprie postcondizioni; chi modella un'estensione deve fare attenzione a non modificare lo scenario principale o le postcondizioni del caso esteso (#link(linkLezioneUseCase)[#underline[R. Cardin, Diagrammi dei casi d'uso]], diapositive 22-23). Un errore invece termina senza raggiungerle: collegato con «extend», renderebbe false le postcondizioni del caso d'uso esteso.
+I casi d'uso di errore descrivono che cosa accade quando un caso d'uso non può raggiungere le proprie postcondizioni di successo. Sono casi d'uso a sé, con precondizioni, trigger e postcondizioni propri.
 
 Per la tracciabilità i casi d'uso di errore sono numerati come sottocasi del caso d'uso in cui si verificano, ad esempio UC\_01.1 per UC\_01, e sono richiamati nei suoi scenari di errore. La tabella seguente li raccoglie, con la condizione che li provoca e i casi d'uso che li richiamano.
 
