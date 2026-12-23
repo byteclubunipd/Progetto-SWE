@@ -1,4 +1,4 @@
-// Esportazione del PoC con jsPDF già caricati da index.html.
+// Esportazione del PoC con jsPDF già caricato da index.html.
 export function readTable(dash, simple) {
     if (simple) {
         const api = dash.simpleTable.getAPI();
@@ -39,7 +39,9 @@ export function printReport(doc, items, year, date) {
         label("Esportato il "+date,197,17,9,muted,false,true);
         fill(13,23,184,.35,"#cfdae5");
         label(title,13,36,21,ink,true,false,143);
-        label("Anno  "+year,197,35.5,12,teal,true,true);
+        if (items.some(i => !i.table)) {
+            label("KPI e grafici: " + year,197,35.5,10,teal,true,true,42);
+        }
         y=44;
     }
     const kpis=items.filter(i=>i.value!==undefined);
@@ -61,7 +63,7 @@ export function printReport(doc, items, year, date) {
     }
     for(const {title,table} of tables) {
         const {head,body}=table;
-        const numeric=head.map((h,i)=>body.some(r=>typeof r[i]==="number") || /^([0-9]{4}|totale)$/i.test(h));
+        const numeric=head.map(h => /^(\d{4}|totale|fatturato netto)$/i.test(h));
         const weights=numeric.map(n=>n?1:1.85);
         const total=weights.reduce((a,b)=>a+b,0);
         function row(values,heading,odd) {
@@ -239,7 +241,8 @@ export function installPdfExport(dash) {
                 justifyContent: "flex-start", alignItems: "flex-start", gap: "8px"
             });
             Object.assign(b.style, { flex: "none", height: "34px", padding: "0 12px" });
-            handle.before(b);
+            if (handle) handle.before(b);
+            else info.after(b);
         }
     }
 }
