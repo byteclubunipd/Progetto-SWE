@@ -5,11 +5,6 @@
 
 /**
  * Normalizza i valori prima dell'esportazione.
- * Mantiene i tipi numerici e converte i valori
- * nulli o non definiti in celle vuote.
- */
-/**
- * Normalizza i valori prima dell'esportazione.
  * Gestisce valori nulli e date in formato ISO.
  */
 function normalizeExcelValue(value) {
@@ -80,8 +75,8 @@ export function exportToExcel(
     ];
 
     const worksheet = window.XLSX.utils.aoa_to_sheet(data, {
-    cellDates: true,
-    dateNF: "dd/mm/yyyy"
+        cellDates: true,
+        dateNF: "dd/mm/yyyy"
     });
 
     worksheet["!cols"] = calculateColumnWidths(data);
@@ -116,6 +111,7 @@ export function exportTabulatorExcel(table) {
 
     const activeRows = table.getRows("active");
 
+    if (!activeRows.length) throw new Error("Nessun dato da esportare.");
     const rows = activeRows.map(row =>
         columns.map(column =>
             row.getCell(column.getField()).getValue()
@@ -135,15 +131,16 @@ export function exportTabulatorExcel(table) {
  * L'esportazione comprende l'intero risultato filtrato,
  * indipendentemente dalla pagina corrente.
  */
-export function exportSimpleTableExcel(table) {    if (!table || typeof table.getAPI !== "function") {
+export function exportSimpleTableExcel(table) {
+    if (!table || typeof table.getAPI !== "function") {
         throw new Error("Simple Table non disponibile.");
     }
 
     const api = table.getAPI();
 
     const columns = api.getHeaders().filter(column =>
-    column.accessor && column.hide !== true
-);
+        column.accessor && column.hide !== true
+    );
 
     if (columns.length === 0) {
         throw new Error("Nessuna colonna disponibile.");
@@ -161,7 +158,7 @@ export function exportSimpleTableExcel(table) {    if (!table || typeof table.ge
 
     const rows = filteredRows.map(item =>
         columns.map(column =>
-            item.row[column.accessor]
+            (item.row ?? item)[column.accessor]
         )
     );
 

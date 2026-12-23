@@ -1,7 +1,6 @@
-import {
-    exportTabulatorExcel,
-    exportSimpleTableExcel
-} from "./export-excel.js";const STORAGE_KEY = "smartdashboard.backend-url";
+import { exportTabulatorExcel, exportSimpleTableExcel } from "./export-excel.js";
+
+const STORAGE_KEY = "smartdashboard.backend-url";
 const backendInput = document.querySelector("#backend-url");
 const form = document.querySelector("#connection-form");
 const yearSelect = document.querySelector("#year");
@@ -333,13 +332,6 @@ async function loadPivot(baseUrl) {
         throw new Error(typeof reason === "string" ? reason : JSON.stringify(reason));
     }
     const result = await response.json();
-    await renderPivotTables(result);
-    }
-
-/**
- * Popola i widget tabellari a partire dai dati ricevuti.
- */
-async function renderPivotTables(result) {
     await pivotTable.setColumns(result.columns);
     await pivotTable.setData(result.rows);
 
@@ -367,9 +359,7 @@ async function renderPivotTables(result) {
                 height: `${height}px`,
                 theme: pal().st,
                 enablePagination: true,
-                onFilterChange: () => {
-                requestAnimationFrame(updateSimpleExportButton);
-        },
+                onFilterChange: () => requestAnimationFrame(updateSimpleExportButton),
                 rowsPerPage: 10,
                 columnResizing: true,
                 columnReordering: true,
@@ -381,8 +371,8 @@ async function renderPivotTables(result) {
                     console.info("SimpleTable edit (solo locale):", { accessor, newValue, row });
                 },
             });
-            simpleTableInstance.mount(); // Quick Start (vanilla): dopo il costruttore serve sempre mount()
             requestAnimationFrame(updateSimpleExportButton);
+            simpleTableInstance.mount(); // Quick Start (vanilla): dopo il costruttore serve sempre mount()
         } catch (error) {
             console.error("SimpleTable initialization failed:", error);
             setStatus(pivotStatus, `Pivot caricata, Simple Table non disponibile: ${error.message}`, "error");
@@ -460,6 +450,112 @@ async function connectBackend() {
     }
 }
 
+// Esportazione Excel della tabella pivot
+
+const exportPivotButton =
+    document.querySelector("#export-pivot-excel");
+
+function updatePivotExportButton() {
+    exportPivotButton.disabled =
+        pivotTable.getRows("active").length === 0;
+}
+
+pivotTable.on("dataProcessed", updatePivotExportButton);
+
+pivotTable.on("dataFiltered", (filters, rows) => {
+    exportPivotButton.disabled = rows.length === 0;
+});
+
+exportPivotButton.addEventListener("click", () => {
+    try {
+        exportTabulatorExcel(pivotTable);
+    } catch (error) {
+        console.error("Errore esportazione Excel:", error);
+
+        setStatus(
+            simpleExportStatus,
+            "Impossibile esportare la tabella in Excel.",
+            "error"
+        );
+    }
+});
+
+// Esportazione Excel di Simple Table - Issue #120
+
+const exportSimpleButton =
+    document.querySelector("#export-simple-excel");
+
+const simpleExportStatus =
+    document.querySelector("#simple-export-status");
+
+function updateSimpleExportButton() {
+    const api = simpleTableInstance?.getAPI?.();
+    const hasData = (api?.getAllRows().length ?? 0) > 0;
+
+    exportSimpleButton.disabled = !hasData;
+
+    simpleExportStatus.textContent = hasData
+        ? ""
+        : "Nessun dato disponibile per l'esportazione.";
+}
+
+exportSimpleButton.addEventListener("click", () => {
+    try {
+        updateSimpleExportButton();
+
+        if (exportSimpleButton.disabled) {
+            return;
+        }
+
+        exportSimpleTableExcel(simpleTableInstance);
+
+    } catch (error) {
+        console.error("Errore esportazione Excel:", error);
+
+        setStatus(
+            simpleExportStatus,
+            error.message,
+            "error"
+        );
+    }
+});
+// Blocca i download durante il caricamento e in caso di risposta vuota.
+function refreshExcelButtons() {
+    const loading = dataStatus.dataset.state !== "ok" || pivotStatus.dataset.state !== "ok";
+    if (loading) {
+        exportPivotButton.disabled = exportSimpleButton.disabled = true;
+        return;
+    }
+    updatePivotExportButton();
+    updateSimpleExportButton();
+}
+
+const excelObserver = new MutationObserver(refreshExcelButtons);
+for (const element of [dataStatus, pivotStatus]) {
+    excelObserver.observe(element, { attributes: true, attributeFilter: ["data-state"] });
+}
+
+if (new URLSearchParams(location.search).get("testExcel") === "true") {
+    import("./excel-test-data.js").then(async ({excelTestData}) => {
+        const {columns, rows} = excelTestData;
+        await pivotTable.setColumns(columns);
+        await pivotTable.setData(rows);
+        simpleTableInstance = new window.SimpleTableVanilla(simpleTableElement, {
+            columns: columns.map(({title,field}) => ({
+                label: title, accessor: field, width: 140, sortable: true, filterable: true,
+                type: typeof rows[0][field] === "number" ? "number" : "string"
+            })),
+            rows, height: "100%", theme: pal().st, enablePagination: true, rowsPerPage: 10,
+            columnReordering: true, enableColumnEditor: true,
+            onFilterChange: () => requestAnimationFrame(updateSimpleExportButton)
+        });
+        simpleTableInstance.mount();
+        setStatus(pivotStatus, "Test Excel · 25 righe simulate", "ok");
+        setStatus(dataStatus, "Dati simulati per il test Excel", "ok");
+        requestAnimationFrame(refreshExcelButtons);
+    }).catch(error => setStatus(pivotStatus, error.message, "error"));
+}
+
 form.addEventListener("submit", (event) => {
     event.preventDefault();
     void connectBackend();
@@ -511,92 +607,3 @@ window.__dash = {
     get themeMode() { return themeMode; },
     pivotTable, plotlyElement, yearSelect, chartTypeSelect, flattenCols, applyTheme, backendBaseUrl,
 };
-
-// Esportazione Excel della tabella pivot 
-
-const exportPivotButton =
-    document.querySelector("#export-pivot-excel");
-
-function updatePivotExportButton() {
-    exportPivotButton.disabled =
-        pivotTable.getRows("active").length === 0;
-}
-
-pivotTable.on("dataProcessed", updatePivotExportButton);
-
-pivotTable.on("dataFiltered", (filters, rows) => {
-    exportPivotButton.disabled = rows.length === 0;
-});
-
-exportPivotButton.addEventListener("click", () => {
-    try {
-        exportTabulatorExcel(pivotTable);
-    } catch (error) {
-        console.error("Errore esportazione Excel:", error);
-
-        setStatus(
-            pivotStatus,
-            "Impossibile esportare la tabella in Excel.",
-            "error"
-        );
-    }
-});
-
-// Esportazione Excel di Simple Table - Issue #120
-
-const exportSimpleButton =
-    document.querySelector("#export-simple-excel");
-
-const simpleExportStatus =
-    document.querySelector("#simple-export-status");
-
-function updateSimpleExportButton() {
-    const api = simpleTableInstance?.getAPI?.();
-    const hasData = (api?.getAllRows().length ?? 0) > 0;
-
-    exportSimpleButton.disabled = !hasData;
-
-    simpleExportStatus.textContent = hasData
-        ? ""
-        : "Nessun dato disponibile per l'esportazione.";
-}
-
-exportSimpleButton.addEventListener("click", () => {
-    try {
-        updateSimpleExportButton();
-
-        if (exportSimpleButton.disabled) {
-            return;
-        }
-
-        exportSimpleTableExcel(simpleTableInstance);
-
-    } catch (error) {
-        console.error("Errore esportazione Excel:", error);
-
-        setStatus(
-            simpleExportStatus,
-            error.message,
-            "error"
-        );
-    }
-});
-
-/**
- * Modalità di test per l'esportazione Excel.
- * Attivabile tramite parametro URL ?testExcel=true
- */
-if (new URLSearchParams(window.location.search)
-    .get("testExcel") === "true") {
-
-    import("./excel-test-data.js")
-        .then(({ excelTestData }) =>
-            renderPivotTables(excelTestData)
-        )
-        .catch(error => {
-            console.error(
-                "Errore caricamento dati di test:",
-                error
-            );
-        });
-}
