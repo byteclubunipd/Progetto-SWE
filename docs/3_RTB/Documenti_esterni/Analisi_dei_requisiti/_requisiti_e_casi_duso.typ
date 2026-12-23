@@ -28,8 +28,11 @@
 #let linkVerbaleErgon2711 = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Verbali/Esterni/VE_2026-11-27.pdf"
 #let linkVerbaleErgon1412 = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Verbali/Esterni/VE_2026-12-14.pdf"
 #let linkVerbaleInterno1412 = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Verbali/Interni/VI_2026-12-14.pdf"
+#let linkVerbaleErgon2312 = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Verbali/Esterni/VE_2026-12-23.pdf"
+#let linkVerbaleInterno2312 = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Verbali/Interni/VI_2026-12-23.pdf"
 #let linkNist = "https://pages.nist.gov/800-63-4/sp800-63b.html"
 #let linkOwasp = "https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/04-Authentication_Testing/03-Testing_for_Weak_Lock_Out_Mechanism"
+#let linkWcag = "https://www.w3.org/TR/WCAG22/"
 #let linkOpenUp = "https://people.computing.clemson.edu/~johnmc/courses/Publish/openup/guidances/guidelines/uc_model_4C64E97D.html"
 #let fonteCapitolato = link(linkCapitolato)[C7]
 #let c7(sezione) = link(linkCapitolato)[C7 §#sezione]
@@ -38,8 +41,11 @@
 #let ve2711(punto) = link(linkVerbaleErgon2711)[VE 2026-11-27, #punto]
 #let ve1412(decisione) = link(linkVerbaleErgon1412)[VE 2026-12-14, #decisione]
 #let vi1412(decisione) = link(linkVerbaleInterno1412)[VI 2026-12-14, #decisione]
+#let ve2312(decisione) = link(linkVerbaleErgon2312)[VE 2026-12-23, #decisione]
+#let vi2312(decisione) = link(linkVerbaleInterno2312)[VI 2026-12-23, #decisione]
 #let fonteNist = link(linkNist)[NIST SP 800-63B-4]
 #let fonteOwasp = link(linkOwasp)[OWASP WSTG v4.2]
+#let fonteWcag = link(linkWcag)[WCAG 2.2]
 #let fonteOpenUp = link(linkOpenUp)[OpenUP, Guideline: Use-Case Model]
 #let fonteEmailErgon = [Email della proponente]
 #let fonteIssue104 = link("https://github.com/ByteClubUnipd/Progetto-SWE/issues/104")[Issue 104]
@@ -120,7 +126,7 @@
     codice: "RFOB2.2", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire agli utenti autenticati di accedere alle proprie dashboard.],
     fonti: (fonteCapitolato,),
-    uc: ("04", "22"),
+    uc: ("04", "21"),
   ),
   (
     codice: "RFOB2.3", tipo: "F", priorita: "OB",
@@ -130,8 +136,8 @@
   ),
   (
     codice: "RFOB2.4", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire il recupero della password tramite un collegamento inviato all'email dell'utente, valido `{{DURATA_LINK_MIN}}` minuti e utilizzabile una sola volta.],
-    fonti: (ve1412("D43"),),
+    descrizione: [Il sistema deve consentire il recupero della password tramite un collegamento inviato all'email dell'utente, valido 15 minuti e utilizzabile una sola volta.],
+    fonti: (ve1412("D43"), ve2312("D59")),
     uc: ("03", "03.1", "03.3"),
   ),
   (
@@ -143,25 +149,25 @@
   (
     codice: "RFOB2.6", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve accettare solo password di almeno 15 caratteri.],
-    fonti: (fonteNist,),
+    fonti: (fonteNist, ve2312("D60")),
     uc: ("02.3", "03.2", "08", "14"),
   ),
   (
     codice: "RFOB2.7", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire all'utente autenticato di effettuare il logout.],
-    fonti: (),
+    fonti: (vi2312("D84"),),
     uc: ("12",),
   ),
   (
     codice: "RFOB2.8", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve terminare la sessione dopo 25 minuti di inattività.],
-    fonti: (ve1412("D45"),),
+    descrizione: [Il sistema deve terminare la sessione dopo 25 minuti di inattività, oppure dopo la durata impostata dall'amministratore di gestione (RFDE9.1). La sessione di un utente che sta usando la piattaforma non deve essere interrotta.],
+    fonti: (ve1412("D45"), ve2312("D61")),
     uc: ("13",),
   ),
   (
     codice: "RFOB2.9", tipo: "F", priorita: "OB",
     descrizione: [Dopo 5 tentativi di accesso falliti consecutivi su uno stesso account, il sistema deve bloccare l'accesso a quell'account per 15 minuti.],
-    fonti: (fonteOwasp,),
+    fonti: (fonteOwasp, ve2312("D62")),
     uc: ("01.3",),
   ),
   (
@@ -173,13 +179,13 @@
   (
     codice: "RFOB2.11", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire all'amministratore di gestione di creare nuovi utenti. Username ed email sono obbligatori, lo username è univoco e l'email deve appartenere al dominio aziendale `{{DOMINIO_AZIENDALE}}`.],
-    fonti: (ve0411("3.4"),),
+    fonti: (ve0411("3.4"), ve2312("D63")),
     uc: ("08", "08.1", "08.2"),
   ),
   (
     codice: "RFOB2.12", tipo: "F", priorita: "OB",
     descrizione: [Alla creazione di un account il sistema deve generare una password conforme al requisito RFOB2.6.],
-    fonti: (),
+    fonti: (fonteNist, vi2312("D84")),
     uc: ("08",),
   ),
   (
@@ -191,8 +197,8 @@
   (
     codice: "RFOB2.14", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve mostrare all'amministratore di gestione l'elenco degli utenti.],
-    fonti: (),
-    uc: ("46",),
+    fonti: (vi2312("D84"),),
+    uc: ("43",),
   ),
   (
     codice: "RFOB2.15", tipo: "F", priorita: "OB",
@@ -209,8 +215,8 @@
   (
     codice: "RFOB2.17", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve garantire che esista sempre almeno un amministratore di gestione attivo.],
-    fonti: (),
-    uc: ("09.3", "15.1"),
+    fonti: (vi2312("D84"),),
+    uc: ("09.3", "15.1", "47.1"),
   ),
   (
     codice: "RFOB2.18", tipo: "F", priorita: "OB",
@@ -228,32 +234,33 @@
     codice: "RFOB2.20", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve registrare sul server le operazioni svolte dagli utenti e permettere all'amministratore di gestione di consultarle.],
     fonti: (ve1412("D50"),),
-    uc: ("47",),
+    uc: ("44",),
   ),
   (
     codice: "RFOB2.21", tipo: "F", priorita: "OB",
-    descrizione: [Al primo avvio, in assenza di account, il sistema deve consentire la creazione dell'amministratore di gestione iniziale.],
-    fonti: (),
+    descrizione: [Al primo avvio, in assenza di account, il sistema deve guidare la creazione dell'amministratore di gestione iniziale, proponendo dati predefiniti che possono essere confermati o modificati e mostrando a schermo la password generata.],
+    fonti: (vi2312("D85"),),
     uc: (),
   ),
   (
     codice: "RFOB2.22", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire all'amministratore di gestione di comunicare le credenziali generate, per un nuovo utente o dopo una reimpostazione, inviandole all'email dell'utente, stampandole o visualizzandole a schermo.],
-    fonti: (),
-    uc: ("17", "17.1", "17.2", "17.3"),
+    descrizione: [Il sistema deve consentire all'amministratore di gestione di comunicare le credenziali generate, per un nuovo utente o dopo una reimpostazione, inviandole all'email dell'utente o visualizzandole a schermo. La stampa delle credenziali non è prevista.],
+    fonti: (ve2312("D64"),),
+    uc: ("17", "17.1", "17.2"),
   ),
   (
     codice: "RFOB2.23", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve impedire di disabilitare o retrocedere a utente base un amministratore che possiede dashboard, finché queste non sono state trasferite a un altro amministratore.],
-    fonti: (),
-    uc: ("09.4", "15.2"),
+    descrizione: [Il sistema deve impedire di disabilitare, eliminare o retrocedere a utente base un amministratore che possiede dashboard, finché queste non sono state trasferite a un altro amministratore o eliminate.],
+    fonti: (vi2312("D86"), ve2312("D65")),
+    uc: ("09.4", "15.2", "47.2"),
   ),
   (
     codice: "RFOB2.24", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve rifiutare gli indirizzi email esterni al dominio aziendale. Durante il recupero della password, per gli indirizzi del dominio non deve rivelare se sono associati a un account.],
-    fonti: (),
+    fonti: (ve2312("D63"),),
     uc: ("03", "03.4", "08.3", "09.5"),
   ),
+
 
   (
     codice: "RFOB3.1", tipo: "F", priorita: "OB",
@@ -277,7 +284,7 @@
     codice: "RFOB3.4", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire la modifica delle dashboard esistenti.],
     fonti: (c7("2.1"),),
-    uc: ("06", "06.2", "06.4", "06.6"),
+    uc: ("06", "06.2", "06.4", "06.7"),
   ),
   (
     codice: "RFOB3.5", tipo: "F", priorita: "OB",
@@ -289,18 +296,18 @@
     codice: "RFOB3.6", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire il recupero delle dashboard precedentemente salvate.],
     fonti: (c7("2.1"),),
-    uc: ("04", "22"),
+    uc: ("04", "21"),
   ),
   (
     codice: "RFOB3.7", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve mostrare all'utente l'elenco delle dashboard accessibili, con titolo e data dell'ultima modifica, ordinabile per data di creazione o per titolo, in ordine crescente o decrescente.],
-    fonti: (),
+    descrizione: [Il sistema deve mostrare all'utente l'elenco delle dashboard accessibili, con titolo e data dell'ultima modifica, ordinabile per data dell'ultima modifica o per titolo, in ordine crescente o decrescente.],
+    fonti: (vi2312("D87"),),
     uc: ("04", "04.1"),
   ),
   (
     codice: "RFOB3.8", tipo: "F", priorita: "OB",
-    descrizione: [Una dashboard deve appartenere all'amministratore che l'ha creata ed essere visibile solo a lui e all'amministratore di gestione finché non vengono assegnati permessi di visualizzazione.],
-    fonti: (ve1412("D44, D51"),),
+    descrizione: [Una dashboard deve appartenere all'amministratore che l'ha creata. Tutti gli amministratori possono visualizzarla, mentre gli utenti base la visualizzano solo dopo l'assegnazione dei permessi di visualizzazione.],
+    fonti: (ve1412("D44"), ve2312("D65")),
     uc: ("05", "07"),
   ),
   (
@@ -311,94 +318,94 @@
   ),
   (
     codice: "RFOB3.10", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire l'eliminazione di una dashboard al suo proprietario e, per tutte le dashboard, all'amministratore di gestione.],
-    fonti: (),
-    uc: ("43",),
+    descrizione: [Il sistema deve consentire l'eliminazione definitiva di una dashboard al suo proprietario e, per tutte le dashboard, all'amministratore di gestione.],
+    fonti: (ve2312("D65"),),
+    uc: ("40",),
   ),
   (
     codice: "RFOB3.11", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire all'amministratore di gestione di trasferire la proprietà di una dashboard a un altro amministratore.],
-    fonti: (),
-    uc: ("44",),
+    fonti: (ve2312("D65"),),
+    uc: ("41",),
   ),
   (
     codice: "RFOB3.12", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve chiedere conferma prima di uscire dall'editor di una dashboard con modifiche non salvate.],
-    fonti: (),
+    fonti: (vi2312("D84"),),
     uc: ("06",),
   ),
   (
     codice: "RFOB3.13", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire all'amministratore di impostare i filtri predefiniti di una dashboard.],
-    fonti: (),
+    fonti: (ve2312("D66"),),
     uc: ("06.5",),
   ),
   (
     codice: "RFOB3.14", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve imporre a ogni tipo di widget una dimensione minima (`{{DIM_MIN_<TIPO>}}`), senza limitare il numero di widget di una dashboard.],
-    fonti: (),
+    descrizione: [Il sistema deve imporre a ogni widget una dimensione minima di 3 × 2 celle della griglia, al di sotto della quale non può essere ridotto, senza limitare il numero di widget di una dashboard.],
+    fonti: (ve2312("D67"),),
     uc: ("06.3",),
   ),
   (
     codice: "RFOB3.15", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire a ogni utente di aggiornare su richiesta, tramite un pulsante, i dati di una dashboard rieseguendo le interrogazioni dei widget, senza aggiornamenti automatici.],
     fonti: (ve1412("D48"),),
-    uc: ("23",),
+    uc: ("22",),
   ),
   (
     codice: "RFOB3.16", tipo: "F", priorita: "OB",
-    descrizione: [Al salvataggio di una dashboard il sistema deve rilevare se un altro utente l'ha salvata nel frattempo. In quel caso non deve sovrascriverla, ma permettere di ricaricare la versione aggiornata o di salvare le proprie modifiche come nuova dashboard.],
-    fonti: (),
-    uc: ("06.7",),
+    descrizione: [Al salvataggio di una dashboard il sistema deve rilevare se un altro utente l'ha salvata nel frattempo. In quel caso deve avvisare l'utente e permettergli di sovrascrivere la versione salvata con le proprie modifiche oppure di scartarle, ricaricando la versione aggiornata.],
+    fonti: (vi2312("D88"),),
+    uc: ("06.8",),
   ),
 
   (
     codice: "RFOB4.1", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come grafico a barre.],
     fonti: (c7("2.1"),),
-    uc: ("05", "06", "06.1", "25"),
+    uc: ("05", "06", "06.1", "24"),
   ),
   (
     codice: "RFOB4.2", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come grafico a linee.],
     fonti: (c7("2.1"),),
-    uc: ("05", "06", "06.1", "25"),
+    uc: ("05", "06", "06.1", "24"),
   ),
   (
     codice: "RFOB4.3", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come grafico a torta.],
     fonti: (c7("2.1"),),
-    uc: ("05", "06", "06.1", "25"),
+    uc: ("05", "06", "06.1", "24"),
   ),
   (
     codice: "RFOB4.4", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come scheda KPI.],
     fonti: (c7("2.1"),),
-    uc: ("05", "06", "06.1", "24"),
+    uc: ("05", "06", "06.1", "23"),
   ),
   (
     codice: "RFOB4.5", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come indicatore a quadrante (gauge).],
     fonti: (c7("2.1"),),
-    uc: ("05", "06", "06.1", "25"),
+    uc: ("05", "06", "06.1", "24"),
   ),
   (
     codice: "RFOB4.6", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come tabella.],
     fonti: (c7("2.1"),),
-    uc: ("05", "06", "06.1", "26"),
+    uc: ("05", "06", "06.1", "25"),
   ),
   (
     codice: "RFOB4.7", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come tabella pivot.],
     fonti: (c7("2.1"),),
-    uc: ("05", "06", "06.1", "27"),
+    uc: ("05", "06", "06.1", "26"),
   ),
   (
     codice: "RFOB4.8", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come mappa geografica, con marker posizionati per latitudine e longitudine e associati a un valore. Il livello di dettaglio dei dati varia con lo zoom.],
-    fonti: (c7("2.1"), ve1412("D40")),
-    uc: ("05", "06", "06.1", "28"),
+    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come mappa geografica, con marker posizionati per latitudine e longitudine e associati a un valore. Il livello di dettaglio dei dati varia con lo zoom. I dati privi di coordinate non vengono rappresentati sulla mappa.],
+    fonti: (c7("2.1"), ve1412("D40"), ve2312("D79")),
+    uc: ("05", "06", "06.1", "27"),
   ),
   (
     codice: "RFOB4.9", tipo: "F", priorita: "OB",
@@ -416,43 +423,43 @@
     codice: "RFOB4.11", tipo: "F", priorita: "OB",
     descrizione: [Ogni widget deve basarsi sui dati restituiti dalla propria interrogazione.],
     fonti: (ve1412("D38"),),
-    uc: ("22",),
+    uc: ("21",),
   ),
   (
     codice: "RFOB4.12", tipo: "F", priorita: "OB",
-    descrizione: [Le tabelle e le tabelle pivot devono mostrare inizialmente le prime 50-100 righe e caricarne altre con lo scorrimento, senza ricaricare la pagina.],
-    fonti: (ve1412("D38"),),
-    uc: ("26", "27"),
+    descrizione: [Le tabelle e le tabelle pivot devono mostrare inizialmente le prime 50 righe e caricarne altre con lo scorrimento, senza ricaricare la pagina.],
+    fonti: (ve1412("D38"), vi2312("D94")),
+    uc: ("25", "26"),
   ),
   (
     codice: "RFOB4.13", tipo: "F", priorita: "OB",
-    descrizione: [Le schede KPI devono poter mostrare la variazione rispetto all'anno precedente.],
-    fonti: (c7("2.3"), fonteEmailErgon),
-    uc: ("06.1", "24"),
+    descrizione: [Le schede KPI devono poter mostrare la variazione rispetto a un valore di confronto presente nei dati: il valore dell'anno precedente oppure l'obiettivo (budget) del periodo.],
+    fonti: (c7("2.3"), fonteEmailErgon, ve2312("D78")),
+    uc: ("06.1", "23"),
   ),
   (
     codice: "RFOB4.14", tipo: "F", priorita: "OB",
     descrizione: [Un widget senza dati da mostrare deve presentare uno stato vuoto, distinto da un errore.],
-    fonti: (),
-    uc: ("22",),
+    fonti: (vi2312("D84"),),
+    uc: ("21",),
   ),
   (
     codice: "RFOB4.15", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire lo zoom e lo spostamento della mappa geografica.],
-    fonti: (),
-    uc: ("28",),
+    fonti: (vi2312("D84"),),
+    uc: ("27",),
   ),
   (
     codice: "RFOB4.16", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve rendere disponibili, per le schede KPI, almeno gli indicatori Fatturato, Margine, Numero Clienti e Numero Articoli.],
-    fonti: (fonteEmailErgon,),
-    uc: ("06.1", "24"),
+    descrizione: [Il sistema deve rendere disponibili, per le schede KPI, almeno gli indicatori Fatturato (netto), Margine, Numero clienti (intestatari distinti) e Numero articoli (articoli distinti).],
+    fonti: (fonteEmailErgon, ve2312("D78"), vi2312("D93")),
+    uc: ("06.1", "23"),
   ),
   (
     codice: "RFOB4.17", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve calcolare la variazione percentuale di una scheda KPI come (AC − AP) / |AP| × 100, dove AC è il valore dell'anno corrente e AP quello dell'anno precedente, così che il segno resti corretto anche quando AP è negativo.],
-    fonti: (fonteEmailErgon,),
-    uc: ("24",),
+    descrizione: [Il sistema deve calcolare la variazione percentuale di una scheda KPI come (AC − AP) / |AP| × 100, dove AC è il valore corrente e AP il valore di confronto, ad esempio quello dell'anno precedente, così che il segno resti corretto anche quando AP è negativo.],
+    fonti: (fonteEmailErgon, ve2312("D78")),
+    uc: ("23",),
   ),
   (
     codice: "RFOB4.18", tipo: "F", priorita: "OB",
@@ -465,153 +472,159 @@
     codice: "RFOB5.1", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire l'applicazione di filtri trasversali all'intera dashboard. I widget senza relazione con il filtro non cambiano.],
     fonti: (c7("2.1"),),
-    uc: ("30",),
+    uc: ("29",),
   ),
   (
     codice: "RFOB5.2", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire il filtraggio dei dati per periodo temporale, indicando la data di inizio, la data di fine o entrambe.],
     fonti: (c7("2.1"),),
-    uc: ("30.1",),
+    uc: ("29.1",),
   ),
   (
     codice: "RFOB5.3", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire il filtraggio dei dati per area geografica.],
     fonti: (c7("2.1"),),
-    uc: ("30.2",),
+    uc: ("29.2",),
   ),
   (
     codice: "RFOB5.4", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire il filtraggio dei dati per linea di prodotto.],
     fonti: (c7("2.1"),),
-    uc: ("30.3",),
+    uc: ("29.3",),
   ),
   (
     codice: "RFOB5.5", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire il filtraggio dei dati per agente.],
     fonti: (c7("2.1"),),
-    uc: ("30.4",),
+    uc: ("29.4",),
   ),
   (
     codice: "RFOB5.6", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire l'esplorazione dei dati a diversi livelli di dettaglio, lungo gerarchie predefinite, selezionando un elemento del widget. L'effetto è limitato al widget stesso.],
-    fonti: (c7("2.1"),),
-    uc: ("35",),
+    fonti: (c7("2.1"), ve2312("D68")),
+    uc: ("32",),
   ),
   (
     codice: "RFOB5.7", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve combinare in OR i valori di uno stesso filtro e in AND i filtri diversi.],
-    fonti: (),
-    uc: ("30",),
+    descrizione: [Il sistema deve combinare in OR i valori selezionati in uno stesso filtro e in AND i filtri diversi, compresi un filtro globale e un filtro locale che agiscono sulla stessa dimensione: nessun filtro prevale su un altro.],
+    fonti: (vi2312("D89"), ve2312("D82")),
+    uc: ("29",),
   ),
   (
     codice: "RFOB5.8", tipo: "F", priorita: "OB",
     descrizione: [Alla riapertura di una dashboard il sistema deve riportare i filtri a quelli predefiniti, o lasciarli vuoti se non ce ne sono.],
-    fonti: (),
-    uc: ("22",),
+    fonti: (ve2312("D66"),),
+    uc: ("21",),
   ),
   (
     codice: "RFOB5.9", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve rifiutare un intervallo temporale in cui sono indicate entrambe le date e la data di inizio è successiva alla data di fine.],
-    fonti: (),
-    uc: ("30.1.1",),
+    descrizione: [Il sistema deve impedire la selezione di un intervallo temporale in cui la data di inizio è successiva alla data di fine. Un intervallo di questo tipo che arriva comunque al back end deve essere rifiutato senza applicare il filtro.],
+    fonti: (vi2312("D92"),),
+    uc: ("29.1",),
   ),
   (
     codice: "RFOB5.10", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire di rimuovere un singolo filtro e di azzerare tutti i filtri.],
-    fonti: (),
-    uc: ("31", "32"),
+    fonti: (vi2312("D84"),),
+    uc: ("30", "31"),
   ),
   (
     codice: "RFOB5.11", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire la risalita di livello dopo un'esplorazione di dettaglio.],
-    fonti: (),
-    uc: ("36",),
+    fonti: (vi2312("D84"),),
+    uc: ("33",),
   ),
 
   (
     codice: "RFOB6.1", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire a tutti gli utenti autenticati di esportare l'intera dashboard in formato PDF, a partire dalla sua vista di stampa. Il PDF riporta i filtri attivi e la data e l'ora dell'esportazione.],
-    fonti: (c7("2.1"), ve1412("D49")),
-    uc: ("37",),
+    descrizione: [Il sistema deve consentire a tutti gli utenti autenticati di esportare l'intera dashboard in formato PDF, con un'impaginazione dedicata alla stampa che può occupare più pagine e non riproduce necessariamente la disposizione dei widget sullo schermo. Il PDF riporta i filtri attivi e la data e l'ora dell'esportazione.],
+    fonti: (c7("2.1"), ve1412("D49"), ve2312("D81")),
+    uc: ("34",),
   ),
   (
     codice: "RFOB6.2", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire di esportare una tabella o una tabella pivot in formato Excel, con un foglio per tabella e una rappresentazione visiva dei dati, senza formule. Le tabelle pivot sono esportate con tutti i livelli espansi.],
-    fonti: (c7("2.1"), ve1311("D18.4"), vi1412("D54")),
-    uc: ("38",),
+    descrizione: [Il sistema deve consentire di esportare una tabella o una tabella pivot in formato Excel, con un foglio per tabella e una rappresentazione visiva dei dati, senza formule. Il file contiene tutte le righe che soddisfano i filtri attivi, comprese quelle non ancora caricate nella visualizzazione. Le tabelle pivot sono esportate con tutti i livelli espansi.],
+    fonti: (c7("2.1"), ve1311("D18.4"), vi1412("D54"), ve2312("D80")),
+    uc: ("35",),
   ),
   (
     codice: "RFOB6.3", tipo: "F", priorita: "OB",
     descrizione: [In caso di errore di esportazione il sistema deve segnalarlo all'utente senza alterare la dashboard.],
-    fonti: (),
-    uc: ("37.1", "38.1", "48.1"),
+    fonti: (vi2312("D84"),),
+    uc: ("34.1", "35.1", "45.1"),
   ),
   (
     codice: "RFOB6.4", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire di esportare un singolo widget in formato PDF, con i filtri attivi e la data e l'ora dell'esportazione.],
     fonti: (vi1412("D54"),),
-    uc: ("48",),
+    uc: ("45",),
   ),
 
   (
     codice: "RFOB7.1", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve mettere a disposizione un assistente AI integrato nell'interfaccia della web application.],
     fonti: (c7("3"),),
-    uc: ("39", "42"),
+    uc: ("36", "39"),
   ),
   (
     codice: "RFOB7.2", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire agli utenti di formulare richieste relative ai dati utilizzando il linguaggio naturale.],
     fonti: (c7("3"), ve0411("3.4")),
-    uc: ("39",),
+    uc: ("36",),
   ),
   (
     codice: "RFOB7.3", tipo: "F", priorita: "OB",
     descrizione: [L'assistente AI deve interpretare le richieste dell'utente utilizzando il modello dei dati disponibile.],
     fonti: (c7("3"),),
-    uc: ("39",),
+    uc: ("36",),
   ),
   (
     codice: "RFOB7.4", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire la generazione automatica di visualizzazioni a partire dalle richieste in linguaggio naturale.],
     fonti: (c7("3"), ve0411("3.4")),
-    uc: ("39", "45"),
+    uc: ("36", "42"),
   ),
   (
     codice: "RFOB7.5", tipo: "F", priorita: "OB",
     descrizione: [L'assistente AI deve poter rispondere anche in forma testuale, oltre che con grafici e tabelle.],
     fonti: (c7("3"),),
-    uc: ("39",),
+    uc: ("36",),
   ),
   (
     codice: "RFOB7.6", tipo: "F", priorita: "OB",
     descrizione: [Le risposte dell'assistente AI devono restare nel pannello della chat, senza essere salvate nella dashboard.],
-    fonti: (),
-    uc: ("39",),
+    fonti: (vi2312("D84"),),
+    uc: ("36",),
   ),
   (
     codice: "RFOB7.7", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve mantenere il contesto della conversazione con l'assistente AI durante la sessione, senza conservarlo al termine.],
     fonti: (ve1412("D41"),),
-    uc: ("39",),
+    uc: ("36",),
   ),
   (
     codice: "RFOB7.8", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve segnalare all'utente il raggiungimento del limite di utilizzo dell'assistente AI.],
     fonti: (ve0411("3.4"),),
-    uc: ("39.1",),
+    uc: ("36.1",),
   ),
   (
     codice: "RFOB7.9", tipo: "F", priorita: "OB",
     descrizione: [L'assistente AI deve spiegare i dati mostrati da un widget, su richiesta dell'utente dal pannello del widget o dalla chat.],
     fonti: (c7("3"), ve1412("D47")),
-    uc: ("42",),
+    uc: ("39",),
   ),
   (
     codice: "RFOB7.10", tipo: "F", priorita: "OB",
     descrizione: [L'assistente AI deve segnalare quando una domanda è fuori ambito o quando non ci sono dati per rispondere, così che l'utente possa riformularla.],
-    fonti: (),
-    uc: ("39.2", "39.3"),
+    fonti: (ve0411("3.3"), vi2312("D84")),
+    uc: ("36.2", "36.3"),
+  ),
+  (
+    codice: "RFOB7.11", tipo: "F", priorita: "OB",
+    descrizione: [Il sistema deve consentire all'utente di interrompere in qualsiasi momento l'elaborazione di una richiesta rivolta all'assistente AI.],
+    fonti: (ve2312("D76"),),
+    uc: ("36", "38", "39", "42"),
   ),
 
   (
@@ -623,7 +636,7 @@
   (
     codice: "RFOB9.2", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve verificare la validità di una chiave API con una chiamata al fornitore.],
-    fonti: (),
+    fonti: (vi2312("D84"),),
     uc: ("10", "10.1"),
   ),
   (
@@ -634,35 +647,48 @@
   ),
   (
     codice: "RFOB9.4", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire all'amministratore di gestione di impostare limiti di utilizzo dell'assistente AI (`{{LIMITE_USO_AI}}`).],
-    fonti: (ve0411("3.4"),),
+    descrizione: [Il sistema deve consentire all'amministratore di gestione di impostare i limiti di utilizzo dell'assistente AI: a livello aziendale, come numero massimo di richieste mensili o credito massimo consumato, e per singolo utente, come numero massimo di richieste mensili o credito massimo consumato nel mese.],
+    fonti: (ve0411("3.4"), ve2312("D69"), vi2312("D94")),
     uc: ("10", "10.2"),
+  ),
+
+  (
+    codice: "RFDE2.1", tipo: "F", priorita: "DE",
+    descrizione: [Il sistema dovrebbe consentire all'amministratore di gestione di eliminare un account. L'eliminazione anonimizza username, email e password e termina le sessioni attive dell'account, mentre il resto della storia dell'utente, come il registro delle operazioni, resta conservato.],
+    fonti: (ve2312("D65"),),
+    uc: ("47", "47.1", "47.2"),
   ),
 
   (
     codice: "RFDE3.1", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe mostrare la data dell'ultimo aggiornamento dei dati di una dashboard.],
-    fonti: (),
-    uc: ("22", "23"),
+    fonti: (vi2312("D90"),),
+    uc: ("21", "22"),
+  ),
+  (
+    codice: "RFDE3.2", tipo: "F", priorita: "DE",
+    descrizione: [Il sistema dovrebbe consentire di duplicare una dashboard, aprendone la copia nell'editor per il salvataggio.],
+    fonti: (ve2312("D72"),),
+    uc: ("46", "05.1"),
   ),
 
   (
     codice: "RFDE4.1", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe mostrare, tramite tooltip, il valore esatto degli elementi dei grafici e dei marker della mappa.],
-    fonti: (),
-    uc: ("25", "28"),
+    fonti: (vi2312("D90"),),
+    uc: ("24", "27"),
   ),
   (
     codice: "RFDE4.2", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire di ordinare le righe di una tabella per colonna.],
-    fonti: (),
-    uc: ("26",),
+    fonti: (vi2312("D90"),),
+    uc: ("25",),
   ),
   (
     codice: "RFDE4.3", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire di espandere e comprimere i livelli di una tabella pivot.],
-    fonti: (),
-    uc: ("27",),
+    fonti: (vi2312("D90"),),
+    uc: ("26",),
   ),
   (
     codice: "RFDE4.4", tipo: "F", priorita: "DE",
@@ -673,8 +699,14 @@
   (
     codice: "RFDE4.5", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire di nascondere e mostrare una serie o una fetta di un grafico dalla sua legenda.],
-    fonti: (),
-    uc: ("25",),
+    fonti: (vi2312("D90"),),
+    uc: ("24",),
+  ),
+  (
+    codice: "RFDE5.1", tipo: "F", priorita: "DE",
+    descrizione: [Il sistema dovrebbe consentire di applicare filtri locali a un gruppo di widget della dashboard. I filtri locali agiscono solo sui widget del gruppo, in aggiunta ai filtri globali.],
+    fonti: (ve2312("D82"),),
+    uc: ("06.6", "29"),
   ),
 
   // --- RFDE7 Assistente AI, desiderabili -----------------------------------
@@ -682,115 +714,103 @@
     codice: "RFDE7.1", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire all'assistente AI di individuare e proporre widget pertinenti alle richieste dell'utente.],
     fonti: (c7("3"), ve1412("D47")),
-    uc: ("45",),
+    uc: ("42",),
   ),
   (
     codice: "RFDE7.2", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire all'assistente AI di suggerire modifiche e integrazioni alla dashboard corrente.],
     fonti: (c7("3"), ve0411("3.4")),
-    uc: ("45",),
+    uc: ("42",),
   ),
   (
     codice: "RFDE7.3", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire l'individuazione automatica di anomalie nei dati visualizzati.],
     fonti: (c7("3"), ve1412("D47")),
-    uc: ("41",),
+    uc: ("38",),
   ),
   (
     codice: "RFDE7.4", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire l'individuazione di tendenze, stagionalità e scostamenti significativi.],
     fonti: (c7("3"),),
-    uc: ("41",),
+    uc: ("38",),
   ),
   (
     codice: "RFDE7.5", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe presentare, su richiesta dell'utente, gli insight individuati mediante brevi descrizioni testuali.],
     fonti: (c7("3"), ve0411("3.4")),
-    uc: ("41",),
+    uc: ("38",),
   ),
   (
     codice: "RFDE7.6", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe mostrare, in un riquadro espandibile, le tabelle consultate e i passaggi seguiti dall'assistente AI per elaborare una risposta.],
     fonti: (ve0411("3.3"),),
-    uc: ("40",),
+    uc: ("37",),
   ),
   (
     codice: "RFDE7.7", tipo: "F", priorita: "DE",
     descrizione: [L'assistente AI dovrebbe poter modificare la configurazione e i dati dei widget, ma non il loro aspetto grafico.],
     fonti: (ve1412("D39"),),
-    uc: ("45",),
+    uc: ("42",),
   ),
   (
     codice: "RFDE7.8", tipo: "F", priorita: "DE",
-    descrizione: [L'assistente AI dovrebbe poter proporre la rimozione di widget dalla dashboard, applicata solo dopo l'accettazione dell'amministratore.],
-    fonti: (),
-    uc: ("45",),
+    descrizione: [L'assistente AI dovrebbe poter proporre la rimozione di widget dalla dashboard, applicata solo dopo la conferma esplicita dell'amministratore.],
+    fonti: (ve2312("D70, D83"),),
+    uc: ("42",),
   ),
 
   (
     codice: "RFDE8.1", tipo: "F", priorita: "DE",
-    descrizione: [Il sistema dovrebbe consentire all'utente di visualizzare il proprio profilo e di modificarne nome, cognome e foto.],
-    fonti: (),
+    descrizione: [Il sistema dovrebbe consentire all'utente di visualizzare il proprio profilo e di modificarne nome e cognome.],
+    fonti: (ve2312("D71"),),
     uc: ("18", "19", "19.1"),
   ),
   (
     codice: "RFDE8.2", tipo: "F", priorita: "DE",
-    descrizione: [Il sistema dovrebbe accettare come foto del profilo solo immagini in formato JPEG, PNG o WebP, di dimensioni non superiori a 3000 × 3000 pixel.],
-    fonti: (),
-    uc: ("19.2",),
-  ),
-  (
-    codice: "RFDE8.3", tipo: "F", priorita: "DE",
-    descrizione: [Il sistema dovrebbe consentire all'utente di impostare la durata di inattività della propria sessione, da `{{DURATA_SESSIONE_MIN}}` minuti fino al massimo stabilito dall'amministratore di gestione, in alternativa ai 25 minuti previsti da RFOB2.8.],
-    fonti: (),
-    uc: ("20", "20.1"),
-  ),
-  (
-    codice: "RFDE8.4", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire il passaggio tra tema chiaro e tema scuro, con il tema scuro come predefinito.],
     fonti: (c7("2.1"), ve2711("§3.6")),
-    uc: ("21",),
+    uc: ("20",),
   ),
 
   (
     codice: "RFDE9.1", tipo: "F", priorita: "DE",
-    descrizione: [Il sistema dovrebbe consentire all'amministratore di gestione di impostare la durata massima di inattività selezionabile dagli utenti, pari a 45 minuti se non modificata.],
-    fonti: (),
+    descrizione: [Il sistema dovrebbe consentire all'amministratore di gestione di modificare la durata di inattività dopo la quale scade la sessione, unica per tutti gli utenti.],
+    fonti: (ve2312("D61"),),
     uc: ("10", "10.2"),
   ),
 
   (
     codice: "RFOP3.1", tipo: "F", priorita: "OP",
     descrizione: [Il sistema dovrebbe consentire di visualizzare un widget a schermo intero.],
-    fonti: (),
-    uc: ("29",),
-  ),
-  (
-    codice: "RFOP3.2", tipo: "F", priorita: "OP",
-    descrizione: [Il sistema dovrebbe consentire di duplicare una dashboard, aprendone la copia nell'editor per il salvataggio.],
-    fonti: (),
-    uc: ("49", "05.1"),
+    fonti: (vi2312("D90"),),
+    uc: ("28",),
   ),
 
   (
     codice: "RFOP4.1", tipo: "F", priorita: "OP",
     descrizione: [Il sistema dovrebbe consentire lo zoom su un intervallo dell'asse nei grafici a barre e a linee.],
-    fonti: (),
-    uc: ("25",),
+    fonti: (vi2312("D90"),),
+    uc: ("24",),
+  ),
+  (
+    codice: "RFOP4.2", tipo: "F", priorita: "OP",
+    descrizione: [Le schede KPI dovrebbero consentire il confronto con periodi diversi dall'anno precedente, ad esempio il mese precedente o più anni.],
+    fonti: (ve2312("D78"),),
+    uc: ("23",),
   ),
 
-  (
-    codice: "RFOP5.1", tipo: "F", priorita: "OP",
-    descrizione: [Il sistema dovrebbe consentire di salvare e riapplicare combinazioni di filtri.],
-    fonti: (),
-    uc: ("33", "33.1", "34"),
-  ),
 
   (
     codice: "RFOP6.1", tipo: "F", priorita: "OP",
     descrizione: [Il sistema dovrebbe consentire all'amministratore di gestione di abilitare e disabilitare l'esportazione per singoli utenti. La funzionalità disabilitata viene nascosta all'utente interessato.],
     fonti: (ve0411("3.4"), ve1412("D49")),
     uc: ("11",),
+  ),
+  (
+    codice: "RFOP8.1", tipo: "F", priorita: "OP",
+    descrizione: [Il sistema dovrebbe consentire all'utente di impostare una foto del profilo, in formato JPEG, PNG o WebP e di dimensioni non superiori a 3000 × 3000 pixel.],
+    fonti: (ve2312("D71"),),
+    uc: ("18", "19", "19.2"),
   ),
 
   // --- Qualità, obbligatori ------------------------------------------------
@@ -810,7 +830,7 @@
     codice: "RQOB3", tipo: "Q", priorita: "OB",
     descrizione: [Il sistema deve impedire a un utente autenticato di consultare o modificare una dashboard per la quale non dispone dei permessi, anche in caso di richiesta diretta tramite API. La revoca di un permesso ha effetto dalla richiesta successiva dell'utente.],
     fonti: (link(linkCapitolato)[C7 §2.1], link(linkVerbaleErgon04)[VE 2026-11-04, §3.4], [Analisi interna del gruppo]),
-    uc: ("04", "06", "07", "22"),
+    uc: ("04", "06", "07", "21"),
   ),
   (
     codice: "RQOB4", tipo: "Q", priorita: "OB",
@@ -839,32 +859,32 @@
   (
     codice: "RQOB8", tipo: "Q", priorita: "OB",
     descrizione: [In caso di errore tecnico, ad esempio un salvataggio fallito o una base di dati irraggiungibile, il sistema deve informare l'utente che l'operazione non è stata registrata, senza perdere i dati inseriti.],
-    fonti: (),
+    fonti: (vi2312("D84"),),
     uc: (),
   ),
   (
     codice: "RQOB9", tipo: "Q", priorita: "OB",
     descrizione: [L'errore di un widget non deve impedire la consultazione degli altri widget della dashboard.],
-    fonti: (),
-    uc: ("22.1",),
+    fonti: (vi2312("D84"),),
+    uc: ("21.1",),
   ),
   (
     codice: "RQOB10", tipo: "Q", priorita: "OB",
     descrizione: [Il sistema deve memorizzare le password come hash, usare HTTPS per le comunicazioni e gestire le sessioni tramite token.],
-    fonti: (),
+    fonti: (fonteNist, vi2312("D84")),
     uc: (),
   ),
   (
     codice: "RQOB11", tipo: "Q", priorita: "OB",
     descrizione: [L'interfaccia e l'assistente AI devono essere in lingua italiana.],
-    fonti: (),
+    fonti: (ve2312("D74"),),
     uc: (),
   ),
   (
     codice: "RQOB12", tipo: "Q", priorita: "OB",
-    descrizione: [Se il fornitore del modello linguistico è irraggiungibile, la chiave API non è valida, la risposta supera il tempo massimo o l'interrogazione generata non è valida, il sistema deve informare l'utente senza bloccare il resto della piattaforma.],
-    fonti: (),
-    uc: ("39", "39.4", "39.5", "39.6", "39.7", "40", "41", "42", "45"),
+    descrizione: [Se il fornitore del modello linguistico è irraggiungibile, la chiave API non è valida o l'interrogazione generata non è valida, il sistema deve informare l'utente senza bloccare il resto della piattaforma.],
+    fonti: (vi2312("D84"),),
+    uc: ("36", "36.4", "36.5", "36.6", "37", "38", "39", "42"),
   ),
 
   // --- Qualità, desiderabili -----------------------------------------------
@@ -878,24 +898,32 @@
     codice: "RQDE2", tipo: "Q", priorita: "DE",
     descrizione: [Per la selezione esportata, le intestazioni, i valori e le aggregazioni presenti nel file devono corrispondere a quelli della visualizzazione di origine al momento dell’esportazione, senza omissioni. Fa eccezione l'espansione dei livelli delle tabelle pivot esportate in Excel, prevista da RFOB6.2.],
     fonti: (fonteIssue104, link(linkVerbaleEsterno)[VE 2026-11-13, D18.4]),
-    uc: ("37", "38", "48"),
+    uc: ("34", "35", "45"),
   ),
   (
     codice: "RQDE3", tipo: "Q", priorita: "DE",
     descrizione: [Al passaggio tra tema chiaro e tema scuro, tutti i widget devono adottare il tema selezionato senza richiedere il ricaricamento della pagina. Testi, etichette e valori devono rimanere leggibili in entrambi i temi.],
     fonti: (fonteIssue104, link(linkCapitolato)[C7 §2.1]),
-    uc: ("21",),
+    uc: ("20",),
   ),
   (
     codice: "RQDE4", tipo: "Q", priorita: "DE",
     descrizione: [Su dispositivi mobili tutti i widget dovrebbero restare consultabili, in sola lettura.],
     fonti: (c7("2.1"), ve1311("D18.3")),
-    uc: ("22",),
+    uc: ("21",),
   ),
   (
     codice: "RQDE5", tipo: "Q", priorita: "DE",
-    descrizione: [L'interfaccia dovrebbe garantire un contrasto adeguato e la possibilità di utilizzo da tastiera.],
-    fonti: (),
+    descrizione: [L'interfaccia dovrebbe garantire un contrasto adeguato e la possibilità di utilizzo da tastiera, secondo le linee guida WCAG 2.2 di livello AA.],
+    fonti: (fonteWcag, vi2312("D91")),
+    uc: (),
+  ),
+
+  // --- Qualità, opzionali -------------------------------------------------
+  (
+    codice: "RQOP1", tipo: "Q", priorita: "OP",
+    descrizione: [L'interfaccia e l'assistente AI dovrebbero essere disponibili anche in lingua inglese.],
+    fonti: (ve2312("D74"),),
     uc: (),
   ),
 
@@ -904,13 +932,13 @@
     codice: "RPOB1", tipo: "P", priorita: "OB",
     descrizione: [L'apertura di una dashboard deve completarsi in al massimo 30 secondi quando la tabella più grande interrogata contiene 10.000.000 di righe.],
     fonti: (link(linkCapitolato)[C7 §2.1],),
-    uc: ("22",),
+    uc: ("21",),
   ),
   (
     codice: "RPOB2", tipo: "P", priorita: "OB",
-    descrizione: [L'assistente AI deve rispondere entro `{{TEMPO_MAX_RISPOSTA_AI}}` secondi.],
-    fonti: (),
-    uc: ("39",),
+    descrizione: [L'assistente AI deve rispondere di norma entro 20 secondi. Il valore è un obiettivo e non un tempo massimo: se viene superato la richiesta non viene interrotta dal sistema e l'utente può interromperla (RFOB7.11).],
+    fonti: (ve2312("D75, D76"),),
+    uc: ("36",),
   ),
 
   // --- Prestazionali, desiderabili -----------------------------------------
@@ -918,7 +946,7 @@
     codice: "RPDE1", tipo: "P", priorita: "DE",
     descrizione: [Per dataset fino a 100.000 righe, il tempo trascorso tra la richiesta di elaborazione di una tabella pivot e la disponibilità del risultato deve essere inferiore a 2 secondi. Il volume di riferimento del risultato di una singola pivot è di 10.000 righe aggregate. Per dataset più grandi, il tempo accettabile è da concordare con la proponente.],
     fonti: (fonteIssue104, ve1412("D38")),
-    uc: ("27",),
+    uc: ("26",),
   ),
   (
     codice: "RPDE2", tipo: "P", priorita: "DE",
@@ -948,26 +976,26 @@
   ),
   (
     codice: "RVOB4", tipo: "V", priorita: "OB",
-    descrizione: [Le interrogazioni generate dall'assistente AI devono essere in sola lettura e terminare entro `{{TIMEOUT_QUERY_AI}}` secondi, senza limite sul numero di righe.],
-    fonti: (ve0411("3.3"),),
-    uc: ("39",),
+    descrizione: [Le interrogazioni generate dall'assistente AI devono essere in sola lettura, senza limite sul numero di righe e senza un tempo massimo prefissato: l'utente può interromperle (RFOB7.11).],
+    fonti: (ve0411("3.3"), ve2312("D76")),
+    uc: ("36",),
   ),
   (
     codice: "RVOB5", tipo: "V", priorita: "OB",
     descrizione: [L'assistente AI deve accedere solo ai dati delle dashboard accessibili all'utente che lo interroga.],
-    fonti: (),
-    uc: ("39",),
+    fonti: (ve0411("3.3"), vi2312("D84")),
+    uc: ("36",),
   ),
   (
     codice: "RVOB6", tipo: "V", priorita: "OB",
     descrizione: [I widget devono interrogare esclusivamente il Data Warehouse.],
     fonti: (c7("2.2"),),
-    uc: ("22",),
+    uc: ("21",),
   ),
   (
     codice: "RVOB7", tipo: "V", priorita: "OB",
-    descrizione: [La piattaforma deve funzionare sulle versioni di Chrome, Edge, Firefox (compresa la versione ESR supportata) e Safari che ricevono ancora aggiornamenti di sicurezza dal produttore.],
-    fonti: (),
+    descrizione: [La piattaforma deve funzionare sull'ultima versione stabile di Chrome, Edge e Firefox.],
+    fonti: (ve2312("D77"),),
     uc: (),
   ),
 
@@ -985,6 +1013,8 @@
 // Le chiavi ammesse sono i parametri di `scheda-uc` (sezione 2): un campo non
 // rilevante si omette, una chiave scritta male fa fallire la compilazione.
 // L'id è gerarchico: "01" è UC_01, "01.2" è UC_01.2, figlio di UC_01.
+// Un caso d'uso di errore indica in `errore-di` i casi d'uso in cui si verifica:
+// nei diagrammi è associato all'attore, senza «extend».
 // Per citare un caso d'uso nel testo: @uc-01.2
 // I requisiti associati NON si scrivono qui: sono ricavati dal campo `uc`
 // dei requisiti.
@@ -1116,7 +1146,7 @@
     scenario: (
       [L'utente richiede il recupero della password e inserisce il proprio indirizzo email.],
       [Il sistema comunica che, se l'indirizzo è registrato, verrà inviata un'email con le istruzioni.],
-      [Il sistema invia all'utente, tramite il servizio email, un collegamento per reimpostare la password, valido `{{DURATA_LINK_MIN}}` minuti e utilizzabile una sola volta.],
+      [Il sistema invia all'utente, tramite il servizio email, un collegamento per reimpostare la password, valido 15 minuti e utilizzabile una sola volta.],
       [L'utente apre il collegamento e inserisce una nuova password.],
       [L'utente reinserisce la nuova password per conferma.],
       [Il sistema registra la nuova password in sostituzione di quella dimenticata.],
@@ -1190,10 +1220,10 @@
     trigger: [L'utente richiede di visualizzare le dashboard disponibili.],
     scenario: (
       [L'utente accede alla sezione dedicata alle dashboard.],
-      [Il sistema recupera le dashboard che l'utente può visualizzare perché ne è il proprietario, perché gli sono state assegnate direttamente o tramite un gruppo di cui fa parte, oppure perché è l'amministratore di gestione.],
+      [Il sistema recupera le dashboard che l'utente può visualizzare perché ne è il proprietario, perché gli sono state assegnate direttamente o tramite un gruppo di cui fa parte, oppure perché è un amministratore: gli amministratori possono visualizzare tutte le dashboard.],
       [Il sistema mostra l'elenco delle dashboard accessibili, ciascuna con titolo e data dell'ultima modifica.],
     ),
-    postcondizioni: [L'utente visualizza l'elenco delle dashboard accessibili. Può ordinarlo (@uc-04.1) e selezionare una dashboard da consultare (@uc-22).],
+    postcondizioni: [L'utente visualizza l'elenco delle dashboard accessibili. Può ordinarlo (@uc-04.1) e selezionare una dashboard da consultare (@uc-21).],
     alternativi: (
       [*Nessuna dashboard accessibile.* Il sistema mostra un messaggio informativo al posto dell'elenco.],
     ),
@@ -1205,7 +1235,7 @@
     precondizioni: [L'utente sta visualizzando l'elenco delle dashboard.],
     trigger: [L'utente richiede di ordinare l'elenco.],
     scenario: (
-      [L'utente sceglie se ordinare per data di creazione o per titolo, in ordine crescente o decrescente.],
+      [L'utente sceglie se ordinare per data dell'ultima modifica o per titolo, in ordine crescente o decrescente.],
       [Il sistema mostra l'elenco nell'ordine scelto.],
     ),
     postcondizioni: [L'elenco delle dashboard è ordinato secondo il criterio scelto.],
@@ -1223,7 +1253,7 @@
       [L'amministratore conferma il salvataggio.],
       [Il sistema registra la dashboard e la relativa configurazione nella persistenza.],
     ),
-    postcondizioni: [La nuova dashboard è stata salvata e appartiene all'amministratore che l'ha creata. È visibile solo a lui e all'amministratore di gestione finché non vengono assegnati i permessi di visualizzazione (si veda @uc-07).],
+    postcondizioni: [La nuova dashboard è stata salvata e appartiene all'amministratore che l'ha creata. È visibile a tutti gli amministratori; gli utenti base la visualizzano solo dopo l'assegnazione dei permessi di visualizzazione (si veda @uc-07).],
     errori: (
       [*Dati non validi.* La dashboard non viene creata finché i dati non sono corretti (si veda @uc-05.1).],
     ),
@@ -1231,7 +1261,7 @@
   (
     id: "05.1",
     titolo: [Visualizzazione dell'errore di dati della nuova dashboard non validi],
-    errore-di: ("05", "49"),
+    errore-di: ("05", "46"),
     attori-primari: [Amministratore],
     precondizioni: [L'amministratore sta creando o duplicando una dashboard.],
     trigger: [Il sistema rileva che i dati inseriti non sono validi, ad esempio perché manca il titolo.],
@@ -1250,7 +1280,7 @@
     scenario: (
       [L'amministratore seleziona la dashboard da modificare.],
       [Il sistema recupera la configurazione salvata e apre l'editor.],
-      [L'amministratore modifica il titolo della dashboard, i widget (@uc-06.1, @uc-06.2, @uc-06.3, @uc-06.4) o i filtri predefiniti (@uc-06.5).],
+      [L'amministratore modifica il titolo della dashboard, i widget (@uc-06.1, @uc-06.2, @uc-06.3, @uc-06.4), i filtri predefiniti (@uc-06.5) o i gruppi di widget (@uc-06.6).],
       [L'amministratore conferma le modifiche.],
       [Il sistema aggiorna la configurazione della dashboard nella persistenza.],
     ),
@@ -1259,8 +1289,8 @@
       [*Uscita con modifiche non salvate.* Il sistema chiede di confermare l'uscita o di annullarla. Se l'amministratore annulla, resta nell'editor e può salvare; se conferma, le modifiche vanno perse e la dashboard resta com'era. Non è previsto il salvataggio automatico.],
     ),
     errori: (
-      [*Dati non validi.* Le modifiche non vengono registrate (si veda @uc-06.6).],
-      [*Conflitto di modifica concorrente.* Le modifiche non vengono registrate sulla dashboard originale (si veda @uc-06.7).],
+      [*Dati non validi.* Le modifiche non vengono registrate (si veda @uc-06.7).],
+      [*Conflitto di modifica concorrente.* Le modifiche vengono registrate solo se l'amministratore sceglie di sovrascrivere la versione salvata dall'altro utente (si veda @uc-06.8).],
     ),
   ),
   (
@@ -1319,7 +1349,7 @@
     trigger: [L'amministratore trascina un widget o uno dei suoi bordi.],
     scenario: (
       [L'amministratore sposta il widget sulla griglia o ne cambia le dimensioni.],
-      [Il sistema applica la nuova disposizione, senza scendere sotto la dimensione minima prevista per quel tipo di widget (`{{DIM_MIN_<TIPO>}}`).],
+      [Il sistema applica la nuova disposizione, senza scendere sotto la dimensione minima di 3 × 2 celle della griglia.],
     ),
     postcondizioni: [Il widget ha la nuova posizione o le nuove dimensioni. La modifica diventa definitiva con il salvataggio della dashboard.],
   ),
@@ -1349,6 +1379,22 @@
   ),
   (
     id: "06.6",
+    titolo: [Raggruppamento di widget con filtri locali],
+    attori-primari: [Amministratore],
+    precondizioni: [L'amministratore sta modificando una dashboard che contiene almeno un widget.],
+    trigger: [L'amministratore richiede di raggruppare alcuni widget.],
+    scenario: (
+      [L'amministratore seleziona i widget da raggruppare e li inserisce in un gruppo.],
+      [L'amministratore sceglie, se servono, i filtri locali del gruppo e i loro valori.],
+      [Il sistema mostra il gruppo nella dashboard e applica i filtri locali solo ai widget che contiene, in aggiunta ai filtri globali.],
+    ),
+    postcondizioni: [I widget fanno parte del gruppo e i suoi filtri locali agiscono solo su di essi. La modifica diventa definitiva con il salvataggio della dashboard.],
+    alternativi: (
+      [*Separazione di un gruppo.* L'amministratore toglie un widget dal gruppo o scioglie il gruppo: i widget restano nella dashboard e non sono più soggetti ai filtri locali.],
+    ),
+  ),
+  (
+    id: "06.7",
     titolo: [Visualizzazione dell'errore di dati della dashboard modificata non validi],
     errore-di: ("06",),
     attori-primari: [Amministratore],
@@ -1361,19 +1407,19 @@
     postcondizioni: [Le modifiche non vengono registrate e restano disponibili nell'editor.],
   ),
   (
-    id: "06.7",
+    id: "06.8",
     titolo: [Gestione di un conflitto di modifica concorrente],
     errore-di: ("06",),
     attori-primari: [Amministratore],
     precondizioni: [L'amministratore ha richiesto il salvataggio di una dashboard modificata.],
     trigger: [Il sistema rileva che un altro utente ha salvato la stessa dashboard dopo l'inizio della modifica.],
     scenario: (
-      [Il sistema non salva le modifiche e informa l'amministratore del conflitto.],
-      [Il sistema propone di ricaricare la versione aggiornata, perdendo le proprie modifiche, oppure di salvarle come nuova dashboard.],
+      [Il sistema non salva le modifiche e informa l'amministratore che la dashboard è stata salvata da un altro utente.],
+      [Il sistema propone di sovrascrivere la versione salvata con le proprie modifiche oppure di scartarle e ricaricare la versione aggiornata.],
       [L'amministratore sceglie una delle due possibilità.],
       [Il sistema esegue la scelta.],
     ),
-    postcondizioni: [La dashboard originale conserva le modifiche salvate dall'altro utente. Se l'amministratore ha salvato le proprie modifiche come nuova dashboard, ne è il proprietario.],
+    postcondizioni: [Se l'amministratore sovrascrive, la dashboard contiene le sue modifiche e quelle salvate dall'altro utente vanno perse. Se scarta, la dashboard conserva le modifiche dell'altro utente, che l'editor mostra al posto delle sue.],
   ),
   (
     id: "07",
@@ -1520,7 +1566,7 @@
     trigger: [Il sistema rileva che l'amministratore possiede almeno una dashboard.],
     scenario: (
       [Il sistema blocca l'operazione.],
-      [Il sistema informa che le dashboard devono prima essere trasferite a un altro amministratore (si veda @uc-44).],
+      [Il sistema informa che le dashboard devono prima essere trasferite a un altro amministratore (si veda @uc-41).],
     ),
     postcondizioni: [Il ruolo dell'account non viene modificato.],
   ),
@@ -1547,7 +1593,7 @@
     scenario: (
       [L'amministratore di gestione accede alla sezione delle impostazioni generali.],
       [Il sistema mostra le impostazioni attualmente salvate, senza visualizzare in chiaro le chiavi API.],
-      [L'amministratore di gestione modifica una o più impostazioni: chiavi API, fornitore e modello linguistico, limiti di utilizzo dell'assistente AI (`{{LIMITE_USO_AI}}`), durata massima della sessione.],
+      [L'amministratore di gestione modifica una o più impostazioni: chiavi API, fornitore e modello linguistico, limiti di utilizzo dell'assistente AI a livello aziendale e per singolo utente, durata di inattività dopo la quale scade la sessione.],
       [L'amministratore di gestione conferma le modifiche.],
       [Il sistema verifica la validità delle impostazioni. Se è stata inserita una chiave API, la verifica avviene con una chiamata al fornitore del modello linguistico.],
       [Il sistema registra le nuove impostazioni nella persistenza.],
@@ -1619,7 +1665,7 @@
     titolo: [Scadenza della sessione per inattività],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha una sessione autenticata attiva.],
-    trigger: [La sessione resta inattiva oltre il tempo massimo previsto, pari a 25 minuti oppure, se l'utente l'ha impostata, alla durata da lui scelta (si veda @uc-20).],
+    trigger: [La sessione resta inattiva oltre il tempo massimo previsto, pari a 25 minuti oppure alla durata impostata dall'amministratore di gestione (si veda @uc-10).],
     scenario: (
       [Il sistema rileva che la sessione è rimasta inattiva oltre il tempo massimo previsto.],
       [Il sistema termina la sessione dell'utente.],
@@ -1682,7 +1728,7 @@
     trigger: [Il sistema rileva che l'amministratore possiede almeno una dashboard.],
     scenario: (
       [Il sistema blocca l'operazione.],
-      [Il sistema informa che le dashboard devono prima essere trasferite a un altro amministratore (si veda @uc-44).],
+      [Il sistema informa che le dashboard devono prima essere trasferite a un altro amministratore (si veda @uc-41).],
     ),
     postcondizioni: [L'account resta attivo.],
   ),
@@ -1752,8 +1798,7 @@
     ),
     generalizzazioni: (
       [@uc-17.1: invio delle credenziali via email.],
-      [@uc-17.2: stampa delle credenziali.],
-      [@uc-17.3: visualizzazione delle credenziali a schermo.],
+      [@uc-17.2: visualizzazione delle credenziali a schermo.],
     ),
   ),
   (
@@ -1772,18 +1817,6 @@
   ),
   (
     id: "17.2",
-    titolo: [Stampa delle credenziali],
-    attori-primari: [Amministratore di gestione],
-    precondizioni: [Il sistema ha appena generato la password dell'utente.],
-    trigger: [L'amministratore di gestione sceglie la stampa.],
-    scenario: (
-      [Il sistema prepara una pagina stampabile con le credenziali.],
-      [L'amministratore di gestione stampa la pagina.],
-    ),
-    postcondizioni: [L'amministratore di gestione dispone delle credenziali stampate da consegnare all'utente.],
-  ),
-  (
-    id: "17.3",
     titolo: [Visualizzazione delle credenziali a schermo],
     attori-primari: [Amministratore di gestione],
     precondizioni: [Il sistema ha appena generato la password dell'utente.],
@@ -1802,7 +1835,7 @@
     trigger: [L'utente richiede di visualizzare il proprio profilo.],
     scenario: (
       [L'utente apre il proprio profilo.],
-      [Il sistema mostra nome, cognome, foto, username, email e ruolo.],
+      [Il sistema mostra nome, cognome, username, email, ruolo e, se impostata, la foto.],
     ),
     postcondizioni: [L'utente visualizza i dati del proprio profilo.],
   ),
@@ -1851,35 +1884,6 @@
   ),
   (
     id: "20",
-    titolo: [Impostazione della durata della sessione],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente ha una sessione autenticata attiva.],
-    trigger: [L'utente richiede di modificare la durata della propria sessione.],
-    scenario: (
-      [L'utente imposta i minuti di inattività dopo i quali la sessione scade, da `{{DURATA_SESSIONE_MIN}}` fino al massimo stabilito dall'amministratore di gestione.],
-      [L'utente conferma la scelta.],
-      [Il sistema salva la preferenza nel profilo dell'utente.],
-    ),
-    postcondizioni: [La sessione dell'utente scade dopo il nuovo periodo di inattività (si veda @uc-13).],
-    errori: (
-      [*Valore fuori dall'intervallo ammesso.* La preferenza non viene salvata (si veda @uc-20.1).],
-    ),
-  ),
-  (
-    id: "20.1",
-    titolo: [Visualizzazione dell'errore di durata non ammessa],
-    errore-di: ("20",),
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente ha confermato una nuova durata della sessione.],
-    trigger: [Il sistema rileva che il valore è fuori dall'intervallo ammesso.],
-    scenario: (
-      [Il sistema segnala che il valore non è ammesso e mostra l'intervallo previsto.],
-      [L'utente visualizza il messaggio e può inserire un altro valore.],
-    ),
-    postcondizioni: [La durata della sessione non viene modificata.],
-  ),
-  (
-    id: "21",
     titolo: [Selezione del tema chiaro o scuro],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha una sessione autenticata attiva. Se non ha mai scelto un tema, è attivo quello scuro.],
@@ -1892,7 +1896,7 @@
     postcondizioni: [L'interfaccia usa il tema scelto, anche negli accessi successivi.],
   ),
   (
-    id: "22",
+    id: "21",
     titolo: [Consultazione di una dashboard],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone del permesso di visualizzare la dashboard.],
@@ -1910,13 +1914,13 @@
       [*Widget senza dati.* Il widget mostra uno stato vuoto e gli altri restano consultabili.],
     ),
     errori: (
-      [*Errore di caricamento di un widget.* Il messaggio compare solo nel widget interessato (si veda @uc-22.1).],
+      [*Errore di caricamento di un widget.* Il messaggio compare solo nel widget interessato (si veda @uc-21.1).],
     ),
   ),
   (
-    id: "22.1",
+    id: "21.1",
     titolo: [Visualizzazione dell'errore di caricamento di un widget],
-    errore-di: ("22", "23"),
+    errore-di: ("21", "22"),
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard.],
     trigger: [L'interrogazione di un widget non va a buon fine.],
@@ -1927,7 +1931,7 @@
     postcondizioni: [Il widget interessato non mostra dati. Il resto della dashboard resta consultabile.],
   ),
   (
-    id: "23",
+    id: "22",
     titolo: [Aggiornamento manuale dei dati della dashboard],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard.],
@@ -1938,23 +1942,23 @@
     ),
     postcondizioni: [La dashboard mostra i dati presenti nel Data Warehouse al momento della richiesta. L'operazione non avvia un nuovo caricamento dal gestionale.],
     errori: (
-      [*Errore di caricamento di un widget.* Il messaggio compare solo nel widget interessato (si veda @uc-22.1).],
+      [*Errore di caricamento di un widget.* Il messaggio compare solo nel widget interessato (si veda @uc-21.1).],
     ),
   ),
   (
-    id: "24",
+    id: "23",
     titolo: [Consultazione di una scheda KPI],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una scheda KPI.],
     trigger: [L'utente richiede di consultare la scheda per conoscere il valore di un indicatore.],
     scenario: (
       [Il sistema mostra il nome e il valore dell'indicatore.],
-      [Se il confronto è stato configurato, il sistema mostra la variazione percentuale rispetto all'anno precedente.],
+      [Se il confronto è stato configurato, il sistema mostra la variazione percentuale rispetto al valore di confronto: il valore dell'anno precedente oppure l'obiettivo del periodo.],
     ),
-    postcondizioni: [L'utente conosce il valore dell'indicatore e il suo andamento rispetto all'anno precedente, se previsto.],
+    postcondizioni: [L'utente conosce il valore dell'indicatore e, se previsto, il suo andamento rispetto al valore di confronto.],
   ),
   (
-    id: "25",
+    id: "24",
     titolo: [Consultazione di un grafico],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene un grafico a barre, a linee, a torta o un indicatore a quadrante.],
@@ -1969,7 +1973,7 @@
     postcondizioni: [L'utente ha consultato i dati rappresentati dal grafico. Il grafico mostra solo gli elementi attivi nella legenda e l'intervallo selezionato. La configurazione salvata non cambia.],
   ),
   (
-    id: "26",
+    id: "25",
     titolo: [Consultazione di una tabella],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una tabella.],
@@ -1983,7 +1987,7 @@
     postcondizioni: [L'utente ha consultato i dati della tabella, nell'ordine scelto. La configurazione salvata non cambia.],
   ),
   (
-    id: "27",
+    id: "26",
     titolo: [Consultazione di una tabella pivot],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una tabella pivot.],
@@ -1997,7 +2001,7 @@
     postcondizioni: [L'utente ha consultato i dati aggregati, ai livelli scelti. La configurazione salvata non cambia.],
   ),
   (
-    id: "28",
+    id: "27",
     titolo: [Consultazione di una mappa geografica],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una mappa geografica.],
@@ -2009,9 +2013,12 @@
       [L'utente può cambiare il livello di zoom o trascinare la mappa. Il sistema mostra la nuova area e adegua il dettaglio dei dati allo zoom: più aggregati con uno zoom minore, più dettagliati con uno zoom maggiore.],
     ),
     postcondizioni: [L'utente ha consultato i dati geografici nell'area e al livello di dettaglio scelti. La configurazione salvata non cambia.],
+    alternativi: (
+      [*Dati senza coordinate.* I dati privi di latitudine e longitudine non vengono rappresentati sulla mappa.],
+    ),
   ),
   (
-    id: "29",
+    id: "28",
     titolo: [Visualizzazione di un widget a schermo intero],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard.],
@@ -2024,35 +2031,36 @@
     postcondizioni: [L'utente è tornato alla dashboard. La configurazione salvata non cambia.],
   ),
   (
-    id: "30",
+    id: "29",
     titolo: [Applicazione di un filtro alla dashboard],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard.],
     trigger: [L'utente richiede di filtrare i dati.],
     scenario: (
       [L'utente sceglie un filtro e uno o più valori.],
-      [Il sistema combina in OR i valori dello stesso filtro e in AND i filtri diversi.],
+      [Il sistema combina in OR i valori dello stesso filtro e in AND i filtri diversi, senza che un filtro prevalga su un altro.],
       [Il sistema aggiorna tutti i widget che hanno una relazione con il filtro. Gli altri non cambiano.],
     ),
     postcondizioni: [La dashboard mostra i dati che soddisfano i filtri attivi. Alla riapertura della dashboard i filtri tornano a quelli predefiniti.],
     alternativi: (
       [*Nessun dato soddisfa i filtri.* I widget interessati mostrano uno stato vuoto.],
+      [*Filtro locale.* Se l'utente applica il filtro a un gruppo di widget, il sistema aggiorna solo i widget del gruppo, combinando il filtro in AND con i filtri globali. Se i due filtri sono incompatibili, ad esempio una regione e una città di un'altra regione, i widget del gruppo mostrano uno stato vuoto.],
     ),
     generalizzazioni: (
-      [@uc-30.1: filtro per periodo.],
-      [@uc-30.2: filtro per area geografica.],
-      [@uc-30.3: filtro per linea di prodotto.],
-      [@uc-30.4: filtro per agente.],
+      [@uc-29.1: filtro per periodo.],
+      [@uc-29.2: filtro per area geografica.],
+      [@uc-29.3: filtro per linea di prodotto.],
+      [@uc-29.4: filtro per agente.],
     ),
   ),
   (
-    id: "30.1",
+    id: "29.1",
     titolo: [Applicazione di un filtro per periodo],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard.],
     trigger: [L'utente richiede di filtrare i dati per periodo.],
     scenario: (
-      [L'utente indica la data di inizio, la data di fine o entrambe.],
+      [L'utente indica la data di inizio, la data di fine o entrambe. Dopo la scelta di una data, il sistema non consente di selezionare una data di fine precedente alla data di inizio, né una data di inizio successiva alla data di fine.],
       [Il sistema aggiorna i widget che hanno una relazione con il periodo.],
     ),
     postcondizioni: [I widget interessati mostrano solo i dati del periodo scelto.],
@@ -2060,25 +2068,12 @@
       [*Una sola data indicata.* Se manca la data di fine, il periodo comprende tutti i dati dalla data di inizio in poi. Se manca la data di inizio, comprende tutti i dati fino alla data di fine. In entrambi i casi non viene eseguito alcun controllo sull'ordine delle date.],
       [*Nessuna data indicata.* Il filtro per periodo non viene applicato.],
     ),
-    errori: (
-      [*Intervallo temporale non valido.* Il filtro non viene applicato (si veda @uc-30.1.1).],
+    note: (
+      ([Controllo sul server], [se il back end riceve comunque un intervallo con la data di inizio successiva alla data di fine, lo rifiuta e il filtro non viene applicato.]),
     ),
   ),
   (
-    id: "30.1.1",
-    titolo: [Visualizzazione dell'errore di intervallo temporale non valido],
-    errore-di: ("30.1",),
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente ha indicato un periodo per il filtro.],
-    trigger: [Il sistema rileva che sono indicate entrambe le date e che la data di inizio è successiva alla data di fine.],
-    scenario: (
-      [Il sistema segnala che l'intervallo non è valido.],
-      [L'utente visualizza il messaggio e può correggere le date.],
-    ),
-    postcondizioni: [Il filtro non viene applicato e i widget non cambiano.],
-  ),
-  (
-    id: "30.2",
+    id: "29.2",
     titolo: [Applicazione di un filtro per area geografica],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard.],
@@ -2090,7 +2085,7 @@
     postcondizioni: [I widget interessati mostrano solo i dati delle aree scelte.],
   ),
   (
-    id: "30.3",
+    id: "29.3",
     titolo: [Applicazione di un filtro per linea di prodotto],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard.],
@@ -2102,7 +2097,7 @@
     postcondizioni: [I widget interessati mostrano solo i dati delle linee di prodotto scelte.],
   ),
   (
-    id: "30.4",
+    id: "29.4",
     titolo: [Applicazione di un filtro per agente],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard.],
@@ -2114,7 +2109,7 @@
     postcondizioni: [I widget interessati mostrano solo i dati degli agenti scelti.],
   ),
   (
-    id: "31",
+    id: "30",
     titolo: [Rimozione di un filtro],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard con almeno un filtro attivo.],
@@ -2126,7 +2121,7 @@
     postcondizioni: [Il filtro non è più attivo. Gli altri filtri restano applicati.],
   ),
   (
-    id: "32",
+    id: "31",
     titolo: [Azzeramento di tutti i filtri],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard con almeno un filtro attivo.],
@@ -2138,49 +2133,7 @@
     postcondizioni: [Nessun filtro è attivo sulla dashboard.],
   ),
   (
-    id: "33",
-    titolo: [Salvataggio di una combinazione di filtri],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando una dashboard con almeno un filtro attivo.],
-    trigger: [L'utente richiede di salvare i filtri attivi.],
-    scenario: (
-      [L'utente indica un nome per la combinazione di filtri.],
-      [L'utente conferma il salvataggio.],
-      [Il sistema salva la combinazione di filtri.],
-    ),
-    postcondizioni: [La combinazione di filtri è disponibile per essere riapplicata (si veda @uc-34).],
-    errori: (
-      [*Nome già in uso.* La combinazione non viene salvata (si veda @uc-33.1).],
-    ),
-  ),
-  (
-    id: "33.1",
-    titolo: [Visualizzazione dell'errore di nome della combinazione già in uso],
-    errore-di: ("33",),
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente ha confermato il salvataggio di una combinazione di filtri.],
-    trigger: [Il sistema rileva che l'utente ha già una combinazione con lo stesso nome.],
-    scenario: (
-      [Il sistema segnala che il nome è già in uso.],
-      [L'utente visualizza il messaggio e può scegliere un altro nome.],
-    ),
-    postcondizioni: [La combinazione di filtri non viene salvata.],
-  ),
-  (
-    id: "34",
-    titolo: [Applicazione di una combinazione di filtri salvata],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando una dashboard per la quale ha salvato almeno una combinazione di filtri.],
-    trigger: [L'utente richiede di applicare una combinazione salvata.],
-    scenario: (
-      [L'utente sceglie una delle combinazioni salvate.],
-      [Il sistema sostituisce i filtri attivi con quelli della combinazione.],
-      [Il sistema aggiorna i widget interessati.],
-    ),
-    postcondizioni: [La dashboard mostra i dati che soddisfano i filtri della combinazione scelta.],
-  ),
-  (
-    id: "35",
+    id: "32",
     titolo: [Esplorazione di dettaglio di un widget (drill-down)],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando un widget i cui dati appartengono a una gerarchia e non sono già al livello più basso.],
@@ -2191,14 +2144,14 @@
     ),
     postcondizioni: [Il widget mostra un livello di maggiore dettaglio. Gli altri widget e i filtri della dashboard non cambiano.],
     note: (
-      ([Gerarchie], [Anno, Trimestre, Mese; Area, Regione, Provincia; Linea, Articolo; altre da definire: `{{GERARCHIE_AGGIUNTIVE}}`.]),
+      ([Gerarchie], [Linea → Settore → Famiglia → Sottofamiglia → Articolo; Tipo articolo → Articolo; Gruppo acquisto → Insegna → Intestatario → Punto consegna; Paese → Regione → Provincia → Punto consegna; Anno → Trimestre → Mese, con il trimestre ricavato dal mese. Nei dati del gestionale la gerarchia dei clienti ha spesso valorizzati solo l'intestatario e il punto di consegna.]),
     ),
   ),
   (
-    id: "36",
+    id: "33",
     titolo: [Risalita di livello in un widget (drill-up)],
     attori-primari: [Utente autenticato],
-    precondizioni: [L'utente ha effettuato almeno un'esplorazione di dettaglio sul widget (@uc-35).],
+    precondizioni: [L'utente ha effettuato almeno un'esplorazione di dettaglio sul widget (@uc-32).],
     trigger: [L'utente richiede di tornare al livello superiore.],
     scenario: (
       [Il widget mostra i dati al livello superiore della gerarchia.],
@@ -2206,25 +2159,25 @@
     postcondizioni: [Il widget mostra un livello di minore dettaglio. Gli altri widget e i filtri della dashboard non cambiano.],
   ),
   (
-    id: "37",
+    id: "34",
     titolo: [Esportazione della dashboard in PDF],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard e l'esportazione è abilitata per il suo account.],
     trigger: [L'utente richiede di esportare la dashboard.],
     scenario: (
-      [Il sistema prepara la vista di stampa della dashboard, con i filtri attivi e la data e l'ora dell'esportazione.],
+      [Il sistema prepara la vista di stampa della dashboard, con i widget disposti uno dopo l'altro su una o più pagine, i filtri attivi e la data e l'ora dell'esportazione.],
       [Il sistema genera il file PDF.],
       [L'utente ottiene il file.],
     ),
     postcondizioni: [L'utente dispone del PDF della dashboard. La dashboard non cambia.],
     errori: (
-      [*Errore di esportazione.* Il file non viene prodotto (si veda @uc-37.1).],
+      [*Errore di esportazione.* Il file non viene prodotto (si veda @uc-34.1).],
     ),
   ),
   (
-    id: "37.1",
+    id: "34.1",
     titolo: [Visualizzazione dell'errore di esportazione della dashboard],
-    errore-di: ("37",),
+    errore-di: ("34",),
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha richiesto l'esportazione della dashboard in PDF.],
     trigger: [La generazione del file non va a buon fine.],
@@ -2235,24 +2188,24 @@
     postcondizioni: [Il file non viene prodotto. La dashboard non cambia.],
   ),
   (
-    id: "38",
+    id: "35",
     titolo: [Esportazione di una tabella in Excel],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una tabella o una tabella pivot e l'esportazione è abilitata per il suo account.],
     trigger: [L'utente richiede di esportare la tabella in Excel.],
     scenario: (
-      [Il sistema genera un file Excel con un foglio per tabella, che riporta i dati senza formule. Le tabelle pivot hanno tutti i livelli espansi.],
+      [Il sistema genera un file Excel con un foglio per tabella, che riporta senza formule tutte le righe che soddisfano i filtri attivi, comprese quelle non ancora caricate nella visualizzazione. Le tabelle pivot hanno tutti i livelli espansi.],
       [L'utente ottiene il file.],
     ),
     postcondizioni: [L'utente dispone del file Excel. La dashboard non cambia.],
     errori: (
-      [*Errore di esportazione.* Il file non viene prodotto (si veda @uc-38.1).],
+      [*Errore di esportazione.* Il file non viene prodotto (si veda @uc-35.1).],
     ),
   ),
   (
-    id: "38.1",
+    id: "35.1",
     titolo: [Visualizzazione dell'errore di esportazione della tabella],
-    errore-di: ("38",),
+    errore-di: ("35",),
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha richiesto l'esportazione di una tabella in Excel.],
     trigger: [La generazione del file non va a buon fine.],
@@ -2263,7 +2216,7 @@
     postcondizioni: [Il file non viene prodotto. La dashboard non cambia.],
   ),
   (
-    id: "39",
+    id: "36",
     titolo: [Interrogazione dei dati in linguaggio naturale],
     attori-primari: [Utente autenticato],
     attori-secondari: [Fornitore del modello linguistico],
@@ -2276,20 +2229,22 @@
       [Il sistema mostra la risposta nel pannello della chat, come testo, grafico o tabella.],
     ),
     postcondizioni: [L'utente visualizza la risposta, che resta solo nel pannello della chat. La conversazione non viene conservata al termine della sessione.],
+    note: (
+      ([Interruzione], [l'utente può interrompere in qualsiasi momento l'elaborazione della richiesta. In quel caso la richiesta non riceve risposta e l'utente può formularne una nuova.]),
+    ),
     errori: (
-      [*Limite di utilizzo raggiunto.* La domanda non riceve risposta (si veda @uc-39.1).],
-      [*Domanda fuori ambito.* L'utente può riformulare la domanda (si veda @uc-39.2).],
-      [*Nessun dato per la domanda.* L'utente può riformulare la domanda (si veda @uc-39.3).],
-      [*Fornitore del modello linguistico non raggiungibile.* La domanda non riceve risposta (si veda @uc-39.4).],
-      [*Chiave API non valida o scaduta.* La domanda non riceve risposta (si veda @uc-39.5).],
-      [*Tempo massimo di risposta superato.* La domanda non riceve risposta (si veda @uc-39.6).],
-      [*Interrogazione non valida.* L'utente può riformulare la domanda (si veda @uc-39.7).],
+      [*Limite di utilizzo raggiunto.* La domanda non riceve risposta (si veda @uc-36.1).],
+      [*Domanda fuori ambito.* L'utente può riformulare la domanda (si veda @uc-36.2).],
+      [*Nessun dato per la domanda.* L'utente può riformulare la domanda (si veda @uc-36.3).],
+      [*Fornitore del modello linguistico non raggiungibile.* La domanda non riceve risposta (si veda @uc-36.4).],
+      [*Chiave API non valida o scaduta.* La domanda non riceve risposta (si veda @uc-36.5).],
+      [*Interrogazione non valida.* L'utente può riformulare la domanda (si veda @uc-36.6).],
     ),
   ),
   (
-    id: "39.1",
+    id: "36.1",
     titolo: [Visualizzazione dell'avviso di limite di utilizzo raggiunto],
-    errore-di: ("39", "41", "42", "45"),
+    errore-di: ("36", "38", "39", "42"),
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha inviato una domanda all'assistente AI.],
     trigger: [Il sistema rileva che il limite di utilizzo dell'assistente AI è stato raggiunto.],
@@ -2300,9 +2255,9 @@
     postcondizioni: [La domanda non riceve risposta. Il resto della piattaforma resta utilizzabile.],
   ),
   (
-    id: "39.2",
+    id: "36.2",
     titolo: [Visualizzazione dell'avviso di domanda fuori ambito],
-    errore-di: ("39",),
+    errore-di: ("36",),
     attori-primari: [Utente autenticato],
     attori-secondari: [Fornitore del modello linguistico],
     precondizioni: [L'utente ha inviato una domanda all'assistente AI.],
@@ -2314,9 +2269,9 @@
     postcondizioni: [La domanda non riceve una risposta sui dati.],
   ),
   (
-    id: "39.3",
+    id: "36.3",
     titolo: [Visualizzazione dell'avviso di assenza di dati],
-    errore-di: ("39",),
+    errore-di: ("36",),
     attori-primari: [Utente autenticato],
     attori-secondari: [Fornitore del modello linguistico],
     precondizioni: [L'utente ha inviato una domanda all'assistente AI.],
@@ -2328,9 +2283,9 @@
     postcondizioni: [La domanda non riceve una risposta sui dati.],
   ),
   (
-    id: "39.4",
+    id: "36.4",
     titolo: [Visualizzazione dell'errore di fornitore del modello linguistico non raggiungibile],
-    errore-di: ("39", "41", "42", "45"),
+    errore-di: ("36", "38", "39", "42"),
     attori-primari: [Utente autenticato],
     attori-secondari: [Fornitore del modello linguistico],
     precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
@@ -2342,9 +2297,9 @@
     postcondizioni: [La richiesta non riceve risposta. Il resto della piattaforma resta utilizzabile.],
   ),
   (
-    id: "39.5",
+    id: "36.5",
     titolo: [Visualizzazione dell'errore di chiave API non valida o scaduta],
-    errore-di: ("39", "41", "42", "45"),
+    errore-di: ("36", "38", "39", "42"),
     attori-primari: [Utente autenticato],
     attori-secondari: [Fornitore del modello linguistico],
     precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
@@ -2356,27 +2311,13 @@
     postcondizioni: [La richiesta non riceve risposta. Il resto della piattaforma resta utilizzabile. L'amministratore di gestione può aggiornare la chiave (si veda @uc-10).],
   ),
   (
-    id: "39.6",
-    titolo: [Visualizzazione dell'errore di tempo massimo di risposta superato],
-    errore-di: ("39", "41", "42", "45"),
-    attori-primari: [Utente autenticato],
-    attori-secondari: [Fornitore del modello linguistico],
-    precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
-    trigger: [Il sistema rileva che la risposta non è arrivata entro il tempo massimo previsto.],
-    scenario: (
-      [Il sistema interrompe l'elaborazione e informa l'utente che la risposta non è arrivata in tempo.],
-      [L'utente visualizza il messaggio nel pannello della chat e può riprovare.],
-    ),
-    postcondizioni: [La richiesta non riceve risposta. Il resto della piattaforma resta utilizzabile.],
-  ),
-  (
-    id: "39.7",
+    id: "36.6",
     titolo: [Visualizzazione dell'errore di interrogazione non valida],
-    errore-di: ("39", "45"),
+    errore-di: ("36", "42"),
     attori-primari: [Utente autenticato],
     attori-secondari: [Fornitore del modello linguistico],
     precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
-    trigger: [Il sistema rileva che l'interrogazione generata dall'assistente AI non è valida o non termina entro il tempo massimo previsto.],
+    trigger: [Il sistema rileva che l'interrogazione generata dall'assistente AI non è valida.],
     scenario: (
       [Il sistema interrompe l'interrogazione e informa l'utente che non è stato possibile ottenere i dati richiesti.],
       [L'utente visualizza il messaggio e può riformulare la richiesta.],
@@ -2384,7 +2325,7 @@
     postcondizioni: [La richiesta non riceve risposta sui dati. Il resto della piattaforma resta utilizzabile.],
   ),
   (
-    id: "40",
+    id: "37",
     titolo: [Visualizzazione del dettaglio di una risposta],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha ricevuto una risposta dall'assistente AI.],
@@ -2396,7 +2337,7 @@
     postcondizioni: [L'utente visualizza le tabelle consultate e i passaggi seguiti per elaborare la risposta.],
   ),
   (
-    id: "41",
+    id: "38",
     titolo: [Richiesta di insight sulla dashboard],
     attori-primari: [Utente autenticato],
     attori-secondari: [Fornitore del modello linguistico],
@@ -2408,15 +2349,17 @@
       [Il sistema mostra gli insight come brevi descrizioni testuali.],
     ),
     postcondizioni: [L'utente visualizza gli insight sulla dashboard.],
+    note: (
+      ([Interruzione], [l'utente può interrompere in qualsiasi momento l'elaborazione della richiesta. In quel caso la richiesta non riceve risposta e l'utente può formularne una nuova.]),
+    ),
     errori: (
-      [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-39.1).],
-      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-39.4).],
-      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-39.5).],
-      [*Tempo massimo di risposta superato.* La richiesta non riceve risposta (si veda @uc-39.6).],
+      [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-36.1).],
+      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-36.4).],
+      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-36.5).],
     ),
   ),
   (
-    id: "42",
+    id: "39",
     titolo: [Richiesta di spiegazione su un widget],
     attori-primari: [Utente autenticato],
     attori-secondari: [Fornitore del modello linguistico],
@@ -2428,15 +2371,17 @@
       [Il sistema mostra la spiegazione all'utente.],
     ),
     postcondizioni: [L'utente visualizza la spiegazione dei dati mostrati dal widget.],
+    note: (
+      ([Interruzione], [l'utente può interrompere in qualsiasi momento l'elaborazione della richiesta. In quel caso la richiesta non riceve risposta e l'utente può formularne una nuova.]),
+    ),
     errori: (
-      [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-39.1).],
-      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-39.4).],
-      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-39.5).],
-      [*Tempo massimo di risposta superato.* La richiesta non riceve risposta (si veda @uc-39.6).],
+      [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-36.1).],
+      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-36.4).],
+      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-36.5).],
     ),
   ),
   (
-    id: "43",
+    id: "40",
     titolo: [Eliminazione di una dashboard],
     attori-primari: [Amministratore],
     precondizioni: [L'utente ha effettuato l'accesso al sistema ed è il proprietario della dashboard, oppure è l'amministratore di gestione.],
@@ -2453,7 +2398,7 @@
     ),
   ),
   (
-    id: "44",
+    id: "41",
     titolo: [Trasferimento della proprietà di una dashboard],
     attori-primari: [Amministratore di gestione],
     precondizioni: [L'utente ha effettuato l'accesso al sistema. Esiste almeno un altro amministratore a cui trasferire la dashboard.],
@@ -2467,7 +2412,7 @@
     postcondizioni: [La dashboard appartiene al nuovo proprietario, che può modificarla e gestirne i permessi di visualizzazione.],
   ),
   (
-    id: "45",
+    id: "42",
     titolo: [Creazione e modifica di una dashboard tramite assistente AI],
     attori-primari: [Amministratore],
     attori-secondari: [Fornitore del modello linguistico],
@@ -2477,23 +2422,25 @@
       [L'amministratore descrive in linguaggio naturale ciò che desidera.],
       [Il sistema invia la richiesta al fornitore del modello linguistico, insieme alla configurazione della dashboard.],
       [L'assistente AI propone i widget da aggiungere o da rimuovere, oppure le modifiche alla configurazione e ai dati dei widget esistenti, senza cambiarne l'aspetto grafico.],
-      [L'amministratore accetta le modifiche proposte.],
+      [L'amministratore accetta esplicitamente le modifiche proposte. Una rimozione di widget non viene mai applicata senza questa conferma.],
       [Il sistema le applica alla dashboard nell'editor.],
     ),
     postcondizioni: [La dashboard nell'editor contiene le modifiche accettate, che diventano definitive con il salvataggio (si vedano @uc-05 e @uc-06).],
+    note: (
+      ([Interruzione], [l'utente può interrompere in qualsiasi momento l'elaborazione della richiesta. In quel caso la richiesta non riceve risposta e l'utente può formularne una nuova.]),
+    ),
     alternativi: (
       [*Proposta non accettata.* La dashboard non cambia e l'amministratore può riformulare la richiesta.],
     ),
     errori: (
-      [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-39.1).],
-      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-39.4).],
-      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-39.5).],
-      [*Tempo massimo di risposta superato.* La richiesta non riceve risposta (si veda @uc-39.6).],
-      [*Interrogazione non valida.* L'amministratore può riformulare la richiesta (si veda @uc-39.7).],
+      [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-36.1).],
+      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-36.4).],
+      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-36.5).],
+      [*Interrogazione non valida.* L'amministratore può riformulare la richiesta (si veda @uc-36.6).],
     ),
   ),
   (
-    id: "46",
+    id: "43",
     titolo: [Visualizzazione dell'elenco degli utenti],
     attori-primari: [Amministratore di gestione],
     precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire gli account.],
@@ -2505,7 +2452,7 @@
     postcondizioni: [L'amministratore di gestione visualizza gli utenti e può selezionarne uno da gestire.],
   ),
   (
-    id: "47",
+    id: "44",
     titolo: [Consultazione del registro delle operazioni],
     attori-primari: [Amministratore di gestione],
     precondizioni: [L'utente ha effettuato l'accesso al sistema ed è un amministratore di gestione.],
@@ -2517,7 +2464,7 @@
     postcondizioni: [L'amministratore di gestione visualizza le operazioni svolte dagli utenti. Il registro non viene modificato.],
   ),
   (
-    id: "48",
+    id: "45",
     titolo: [Esportazione di un widget in PDF],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard e l'esportazione è abilitata per il suo account.],
@@ -2528,13 +2475,13 @@
     ),
     postcondizioni: [L'utente dispone del PDF del widget. La dashboard non cambia.],
     errori: (
-      [*Errore di esportazione.* Il file non viene prodotto (si veda @uc-48.1).],
+      [*Errore di esportazione.* Il file non viene prodotto (si veda @uc-45.1).],
     ),
   ),
   (
-    id: "48.1",
+    id: "45.1",
     titolo: [Visualizzazione dell'errore di esportazione del widget],
-    errore-di: ("48",),
+    errore-di: ("45",),
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha richiesto l'esportazione di un widget in PDF.],
     trigger: [La generazione del file non va a buon fine.],
@@ -2545,7 +2492,7 @@
     postcondizioni: [Il file non viene prodotto. La dashboard non cambia.],
   ),
   (
-    id: "49",
+    id: "46",
     titolo: [Duplicazione di una dashboard],
     attori-primari: [Amministratore],
     precondizioni: [L'utente ha effettuato l'accesso al sistema ed è il proprietario della dashboard, oppure è l'amministratore di gestione.],
@@ -2568,6 +2515,53 @@
       ([Titolo], [I titoli delle dashboard non devono essere univoci: la copia può avere lo stesso titolo dell'originale.]),
       ([Conflitto di salvataggio], [La copia è una nuova dashboard: il suo salvataggio non può sovrascrivere le modifiche di un altro utente.]),
     ),
+  ),
+  (
+    id: "47",
+    titolo: [Eliminazione di un account],
+    attori-primari: [Amministratore di gestione],
+    precondizioni: [L'utente ha effettuato l'accesso al sistema e dispone dei permessi necessari per gestire gli account. L'account da eliminare è registrato nella piattaforma.],
+    trigger: [L'amministratore di gestione richiede di eliminare un account.],
+    scenario: (
+      [L'amministratore di gestione seleziona l'account da eliminare e ne richiede l'eliminazione.],
+      [Il sistema avverte che l'operazione non è reversibile e chiede conferma.],
+      [L'amministratore di gestione conferma.],
+      [Il sistema anonimizza username, email e password dell'account e ne termina le sessioni attive.],
+    ),
+    postcondizioni: [L'account non consente più l'accesso e non è più riconducibile all'utente. Il resto della sua storia, come il registro delle operazioni, resta conservato in forma anonima.],
+    alternativi: (
+      [*Annullamento.* Se l'amministratore di gestione non conferma, l'account non viene modificato.],
+    ),
+    errori: (
+      [*Eliminazione dell'ultimo amministratore di gestione.* L'operazione è bloccata (si veda @uc-47.1).],
+      [*Eliminazione di un amministratore che possiede dashboard.* L'operazione è bloccata (si veda @uc-47.2).],
+    ),
+  ),
+  (
+    id: "47.1",
+    titolo: [Blocco dell'eliminazione dell'ultimo amministratore di gestione],
+    errore-di: ("47",),
+    attori-primari: [Amministratore di gestione],
+    precondizioni: [L'amministratore di gestione ha confermato l'eliminazione di un amministratore di gestione.],
+    trigger: [Il sistema rileva che si tratta dell'unico amministratore di gestione attivo.],
+    scenario: (
+      [Il sistema blocca l'operazione.],
+      [Il sistema informa che il ruolo di amministratore di gestione deve prima essere assegnato a un altro amministratore.],
+    ),
+    postcondizioni: [L'account non viene modificato.],
+  ),
+  (
+    id: "47.2",
+    titolo: [Blocco dell'eliminazione di un amministratore che possiede dashboard],
+    errore-di: ("47",),
+    attori-primari: [Amministratore di gestione],
+    precondizioni: [L'amministratore di gestione ha confermato l'eliminazione di un amministratore.],
+    trigger: [Il sistema rileva che l'amministratore possiede almeno una dashboard.],
+    scenario: (
+      [Il sistema blocca l'operazione.],
+      [Il sistema informa che le dashboard devono prima essere trasferite a un altro amministratore (si veda @uc-41) o eliminate (si veda @uc-40).],
+    ),
+    postcondizioni: [L'account non viene modificato.],
   ),
 )
 

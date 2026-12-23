@@ -550,11 +550,17 @@
 // Diagramma di dettaglio di un caso d'uso
 // ---------------------------------------------------------------------------
 //
-// Mostra i sottocasi di un caso d'uso (errori, varianti, funzioni opzionali), con
+// Mostra i sottocasi di un caso d'uso (varianti, funzioni opzionali, errori), con
 // posizioni, titoli e condizioni ricavati automaticamente: il padre a sinistra, i
 // sottocasi in colonna a destra, gli attori del padre più a sinistra.
 //
-//   casi    i dati dei casi d'uso (servono `id`, `titolo` e `trigger`)
+// I casi d'uso di errore (quelli con `errore-di` nei dati) non usano «extend»: un
+// errore non raggiunge le postcondizioni del caso d'uso da cui parte, mentre
+// un'estensione le lascia valide. Sono casi d'uso a sé, associati direttamente agli
+// attori e disposti in colonna sotto i padri. Vanno in una figura senza estensioni
+// né specializzazioni.
+//
+//   casi    i dati dei casi d'uso (servono `id`, `titolo`, `trigger` ed `errore-di`)
 //   padri   id del caso d'uso padre, oppure una lista di id se le stesse estensioni
 //           valgono per più casi d'uso (ad esempio un errore comune a due casi)
 //   attori  attori associati ai padri: (nome: [..]) oppure (nome: [..], sistema: true)
@@ -565,6 +571,8 @@
 //             (id: "17.1", specializza: true)    generalizzazione verso i padri
 //             (id: "17.1", ..., attori: (..))    attori associati al solo sottocaso,
 //                                                disegnati a destra
+//             (id: "01.1")                       se UC_01.1 è un errore: associato
+//                                                agli attori, senza «extend»
 //   cornice testo della linguetta; `auto` usa il padre o, con più padri, il sottocaso
 //
 // La condizione di un'estensione è il trigger del sottocaso, lo stesso testo del
@@ -605,6 +613,46 @@
 
   let n = figli.len()
   let m = padri.len()
+
+  // Casi d'uso di errore: padri ed errori in un'unica colonna, ognuno associato
+  // agli attori. Nessuna freccia li collega ai padri.
+  let errori = figli.filter(f => dati-di(f.id).at("errore-di", default: ()).len() > 0)
+  if errori.len() > 0 {
+    assert(errori.len() == n, message: "diagramma di dettaglio: i casi d'uso di errore vanno in una figura senza estensioni né specializzazioni")
+    let ids = padri + figli.map(f => f.id)
+    let centro = (ids.len() - 1) / 2
+    let elementi = ()
+    for (i, id) in ids.enumerate() {
+      // Ellissi più larghe e quindi più basse: la colonna resta compatta.
+      elementi.push(_ellisse-uc((1, i), id-uc(id), "UC_" + id, dati-di(id).titolo, 50mm))
+    }
+    for (k, a) in attori.enumerate() {
+      let id = label("uml-det-attore-" + str(k))
+      elementi.push(disegna-attore((0, centro + (2 * k - (attori.len() - 1)) * 1.5), a, id))
+      // Ogni linea si aggancia al lato sinistro della sua ellisse: verso il centro
+      // attraverserebbe le ellissi vicine.
+      for (i, u) in ids.enumerate() { elementi.push(associazione(id, id-uc(u), mira: (0.75, i))) }
+    }
+    for (i, f) in figli.enumerate() {
+      for (k, a) in f.at("attori", default: ()).enumerate() {
+        let id = label("uml-det-attore-" + str(i) + "-" + str(k))
+        elementi.push(disegna-attore((2, m + i + k), a, id))
+        elementi.push(associazione(id-uc(f.id), id))
+      }
+    }
+    let testo-cornice = if cornice != auto { cornice } else if m == 1 [UC\_#padri.first() - #dati-di(padri.first()).titolo]
+    return diagramma-uc(
+      nome-sistema,
+      cornice: testo-cornice,
+      titolo-pos: (1, -1),
+      riserva-larghezza: false,
+      racchiudi: ids.map(id-uc),
+      spazio: (40mm, 7mm),
+      scala-minima: scala-minima,
+      ..elementi,
+    )
+  }
+
   let y-figli = range(n).map(i => 2 * i + 1)
   let centro = n
   // Un solo padre sta a metà dei sottocasi; più padri sono distanziati di due righe

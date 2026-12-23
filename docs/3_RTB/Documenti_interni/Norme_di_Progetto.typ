@@ -8,7 +8,7 @@
 #show: documento.with(
   titolo: "Norme di progetto",
   mostraRegistro: true,
-  versione: "0.5.2",
+  versione: "0.5.4",
   stato: "In redazione",
   redazione: (EH,RP),
   verifica: (LS,BG),
@@ -17,6 +17,8 @@
   destinatari: "Tutti i componenti del gruppo ByteClub",
   proprietario: "ByteClub",
   registroModifiche: (
+    ("0.5.4", "2026-12-23", "Definiti i casi d'uso di errore, associati all'attore senza «extend», e la rinumerazione dei casi d'uso eliminati prima dell'approvazione. Aggiornati di conseguenza i diagrammi di dettaglio.", RP, BG),
+    ("0.5.3", "2026-12-23", "Aggiunte le regole sulle fonti dei requisiti e sul codice di un requisito che cambia priorità.", RP, BG),
     ("0.5.2", "2026-12-22", "Aggiunti nella sezione Diagrammi i diagrammi di dettaglio dei sottocasi e il caso d'uso con il titolo letto dai dati.", RP, BG),
     ("0.5.1", "2026-12-18", "Aggiunte nella sezione Diagrammi le regole sui diagrammi per area e sui percorsi dei diagrammi di attività, e il loro inserimento nell'Analisi dei Requisiti.", RP, BG),
     ("0.5.0", "2026-12-16", "Definita la nomenclatura di requisiti e casi d'uso e la loro gestione nel sorgente. Aggiornata la sezione Diagrammi.", RP, BG),
@@ -145,6 +147,19 @@ Il Numero dipende dal tipo di requisito:
 
 Dopo l'approvazione dell'@analisi-dei-requisiti un codice non viene riassegnato: se un requisito è eliminato, il suo numero resta inutilizzato.
 
+Poiché la priorità fa parte del codice, un requisito che cambia priorità riceve un nuovo codice, con il primo progressivo libero della nuova combinazione di area e priorità. Il vecchio codice segue la regola dei requisiti eliminati.
+
+==== Fonti dei requisiti
+
+Ogni requisito indica almeno una fonte, che ne giustifica l'esistenza e gli eventuali valori numerici. Sono fonti ammesse:
+
+- il @capitolato, indicandone la sezione;
+- un verbale esterno o una comunicazione scritta del @proponente;
+- uno standard o una guida di riferimento riconosciuta, come NIST, OWASP o WCAG;
+- il verbale interno in cui il gruppo ha confermato il requisito, per le scelte del gruppo: conseguenze tecniche di decisioni già prese, buone pratiche di qualità, sicurezza e usabilità.
+
+I verbali si citano con la data e il codice della decisione, ad esempio «VE 2026-12-14, D43». Un requisito senza fonte non è ancora concordato: va confermato dal gruppo in una riunione interna o, se introduce un comportamento o un valore visibile agli utenti, dal @proponente.
+
 ==== Nomenclatura dei casi d'uso
 
 I casi d'uso sono identificati da un ID gerarchico nel formato:
@@ -154,6 +169,10 @@ I casi d'uso sono identificati da un ID gerarchico nel formato:
 `NN` è il progressivo a due cifre del caso d'uso principale. Ogni ulteriore livello, separato da un punto, è il progressivo di un sottocaso d'uso all'interno del padre. Ad esempio `UC_01.2` è il secondo sottocaso di `UC_01` e `UC_01.2.1` è il primo sottocaso di `UC_01.2`.
 
 Sono sottocasi i casi d'uso che dettagliano, estendono o specializzano un caso d'uso padre e non hanno significato senza di esso (ad esempio la visualizzazione di un errore di autenticazione). Un obiettivo che l'@attore può perseguire in modo autonomo è un caso d'uso principale.
+
+I casi d'uso di errore descrivono un esito in cui il caso d'uso di partenza non raggiunge le proprie postcondizioni di successo. Sono casi d'uso a sé, con precondizioni, trigger e postcondizioni propri, e nei diagrammi sono associati direttamente all'@attore: non si collegano al caso d'uso di partenza con «extend». Un'estensione aggiunge comportamento a un caso d'uso che resta responsabile delle proprie postcondizioni, e chi la modella deve fare attenzione a non modificarne lo scenario principale o le postcondizioni (#link("https://www.math.unipd.it/~rcardin/swea/2022/Diagrammi%20Use%20Case.pdf")[R. Cardin, Diagrammi dei casi d'uso], diapositive 22-23); un errore invece termina senza raggiungerle. Per la tracciabilità un caso d'uso di errore è numerato come sottocaso del caso d'uso in cui si verifica, viene richiamato nei suoi scenari di errore e, nel sorgente, indica quel caso d'uso nel campo `errore-di`.
+
+Quando un caso d'uso viene eliminato prima dell'approvazione dell'@analisi-dei-requisiti, i casi d'uso successivi si rinumerano, insieme ai riferimenti, perché non restino numeri liberi.
 
 ==== Gestione di requisiti e casi d'uso nel sorgente
 
@@ -344,7 +363,7 @@ Le coordinate sono celle di una griglia (x verso destra, y verso il basso). Esem
 
 *Diagrammi per area.* Nell'@analisi-dei-requisiti ogni caso d'uso compare in un diagramma: i casi d'uso principali nel diagramma della loro area, i sottocasi nel diagramma di dettaglio del caso d'uso padre. I casi d'uso principali sono raggruppati per area funzionale (ad esempio autenticazione e sessione, @dashboard, gestione degli utenti e dei gruppi) e il diagramma di ciascuna area è posto sotto il primo caso d'uso dell'area. Nei diagrammi d'area i casi d'uso si inseriscono con `caso-uso-da(casi, pos, id)`, che legge codice e titolo dai dati: il titolo resta così allineato alla scheda e non va riscritto nel diagramma. Quando si aggiunge un caso d'uso principale, lo si inserisce nel diagramma della sua area. Se l'area diventa troppo grande per una figura leggibile, la si divide in due aree, ognuna con il proprio diagramma. Quando un caso d'uso viene eliminato, va tolto anche dal diagramma.
 
-*Diagrammi di dettaglio.* I sottocasi di un caso d'uso (errori, varianti, funzioni opzionali) compaiono in un diagramma di dettaglio, posto sotto il caso d'uso padre e composto con `diagramma-dettaglio-uc`. Si indicano il padre, i suoi attori e, per ogni sottocaso, il tipo di relazione: «extend» oppure generalizzazione (`specializza: true`). Posizioni, titoli, linguetta e condizioni sono ricavati automaticamente. La condizione di ogni estensione è il trigger del sottocaso, lo stesso testo riportato nel riepilogo dei casi d'uso di errore, e compare in una nota posta sopra il tratto orizzontale della sua freccia; se serve un testo diverso lo si indica con `condizione`. Un sottocaso che estende più casi d'uso, come un errore comune a due di essi, si rappresenta passando tutti i padri: il diagramma è posto sotto il primo. Se i sottocasi sono troppi per una pagina, li si divide in più figure con un criterio esplicito, ad esempio funzioni ed errori. Nell'@analisi-dei-requisiti la funzione `dettaglio(padri, ..)` crea la figura con la didascalia, che si può sostituire con `didascalia`.
+*Diagrammi di dettaglio.* I sottocasi di un caso d'uso (varianti, funzioni opzionali, errori) compaiono in un diagramma di dettaglio, posto sotto il caso d'uso padre e composto con `diagramma-dettaglio-uc`. Si indicano il padre, i suoi attori e, per ogni sottocaso che non è un errore, il tipo di relazione: «extend» oppure generalizzazione (`specializza: true`). Posizioni, titoli, linguetta e condizioni sono ricavati automaticamente. La condizione di ogni estensione è il trigger del sottocaso e compare in una nota posta sopra il tratto orizzontale della sua freccia; se serve un testo diverso lo si indica con `condizione`. I casi d'uso di errore, riconosciuti dal campo `errore-di`, sono disposti in colonna sotto il caso d'uso padre e associati direttamente ai suoi attori, senza «extend»; stanno in una figura separata da quella delle estensioni e delle specializzazioni. Un errore comune a più casi d'uso si rappresenta passando tutti i padri: il diagramma è posto sotto il primo. Se i sottocasi sono troppi per una pagina, li si divide in più figure con un criterio esplicito, ad esempio funzioni ed errori. Nell'@analisi-dei-requisiti la funzione `dettaglio(padri, ..)` crea la figura con la didascalia, che si può sostituire con `didascalia`.
 
 *Diagramma generale.* Si compone con `diagramma-generale-uc`, elencando i casi d'uso per area: posizioni e titoli sono ricavati automaticamente. Per aggiungere un caso d'uso si inserisce una riga nella sua area; le aree si distribuiscono su più figure, in modo che nessun diagramma generale occupi un'intera pagina.
 
