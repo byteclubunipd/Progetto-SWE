@@ -234,7 +234,7 @@
   let id-nota = label(str(a) + "-" + str(b) + "-condizione")
   (
     edge(id-nota, (a, 50%, b), "-", stroke: uml-tratto-pallini),
-    node(nota, name: id-nota, stroke: none, inset: 0pt, _foglietto(condizione)),
+    node(nota, name: id-nota, shape: fletcher.shapes.rect, stroke: none, inset: 0pt, _foglietto(condizione)),
     edge(
       a, b, marks: (none, uml-punta),
       stroke: uml-tratto-tratteggiato,
@@ -661,7 +661,7 @@
       assert(condizione != none, message: "diagramma: UC_" + f.id + " non ha trigger, serve `condizione`")
       let id-nota = label("uml-det-nota-" + str(i))
       note.push(id-nota)
-      elementi.push(node((3, y - 1), name: id-nota, stroke: none, inset: 0pt,
+      elementi.push(node((3, y - 1), name: id-nota, shape: fletcher.shapes.rect, stroke: none, inset: 0pt,
         _foglietto(condizione, larghezza: larghezza-nota)))
       elementi.push(edge(id-nota, (3, y), "-", stroke: uml-tratto-pallini))
     }

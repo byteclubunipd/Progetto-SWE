@@ -65,7 +65,11 @@ Chi redige o modifica un documento deve verificare che i termini utilizzati sian
 
 === Normativi
 
-I riferimenti normativi comprendono le norme, gli standard e i vincoli contrattuali applicabili al progetto. L'elenco puntuale deve essere mantenuto coerente con i riferimenti indicati negli altri documenti di progetto e con le indicazioni del @proponente.
+I riferimenti normativi comprendono le norme, gli standard e i vincoli contrattuali applicabili al progetto. L'elenco puntuale deve essere mantenuto coerente con i riferimenti indicati negli altri documenti di progetto e con le indicazioni del @proponente. I riferimenti attualmente adottati sono:
+
+- Regolamento del @progetto didattico di Ingegneria del Software, anno accademico 2026/2027 (#link("https://www.math.unipd.it/~tullio/IS-1/2026/Dispense/PD1.pdf")[testo del regolamento]);
+- @capitolato C7 - SmartDashboard e documentazione tecnica di Ergon Informatica S.r.l. (#link("https://www.math.unipd.it/~tullio/IS-1/2026/Progetto/C7-SD.pdf")[testo del capitolato]);
+- standard ISO/IEC/@ieee 12207, usato come riferimento per i @processo:pl del ciclo di vita del software.
 
 === Informativi
 
@@ -91,7 +95,7 @@ Il @processo di @sviluppo comprende le attività necessarie alla realizzazione d
 
 Le attività devono essere pianificate e assegnate in modo da rendere identificabili l'obiettivo, il responsabile, il risultato atteso e le eventuali dipendenze. La project board @github costituisce il riferimento operativo per il monitoraggio delle attività.
 
-=== Analisi-dei-requisiti
+=== Analisi dei requisiti
 
 L'@analisi-dei-requisiti ha lo scopo di individuare e descrivere le esigenze e i vincoli del prodotto.
 
@@ -500,7 +504,7 @@ Il gruppo utilizza strumenti condivisi per la gestione del codice, della documen
 
 @discord viene utilizzato per la comunicazione e per lo svolgimento delle riunioni a distanza. Le comunicazioni relative alle attività devono essere chiare e consentire a tutti i componenti di comprendere decisioni, assegnazioni e modifiche alla @pianificazione.
 
-Le chiavi @api fornite dal @proponente per i servizi OpenAI e Anthropic sono informazioni riservate e possono essere utilizzate per le attività di @sviluppo del @poc:cap e del prodotto finale. Ogni componente deve configurare localmente le credenziali tramite un file `.env`, che non deve essere inserito nel @repository, condiviso o reso pubblico.
+Il prodotto non è legato a un solo fornitore di modelli linguistici: fornitore e modello sono impostazioni configurabili della piattaforma. Nella fase attuale il @proponente mette a disposizione le chiavi @api dei servizi OpenAI e Anthropic, che sono informazioni riservate e possono essere utilizzate per le attività di @sviluppo del @poc:cap e del prodotto finale. Ogni componente deve configurare localmente le credenziali tramite un file `.env`, che non deve essere inserito nel @repository, condiviso o reso pubblico.
 
 Il @repository deve contenere un file `.env.example` con i nomi delle variabili e valori segnaposto, senza credenziali effettive. Quando le chiavi sono necessarie nei workflow automatizzati, devono essere configurate tramite @github-action secrets. Tutti i componenti devono limitare l'utilizzo delle chiavi allo stretto necessario e impedirne la divulgazione.
 

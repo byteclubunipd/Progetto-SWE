@@ -154,7 +154,7 @@
   ),
   (
     codice: "RFOB2.8", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve terminare la sessione dopo un periodo di inattività, di 25 minuti se l'utente non ne ha impostato uno diverso.],
+    descrizione: [Il sistema deve terminare la sessione dopo 25 minuti di inattività.],
     fonti: (ve1412("D45"),),
     uc: ("13",),
   ),
@@ -469,7 +469,7 @@
   ),
   (
     codice: "RFOB5.2", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire il filtraggio dei dati per periodo temporale.],
+    descrizione: [Il sistema deve consentire il filtraggio dei dati per periodo temporale, indicando la data di inizio, la data di fine o entrambe.],
     fonti: (c7("2.1"),),
     uc: ("30.1",),
   ),
@@ -511,7 +511,7 @@
   ),
   (
     codice: "RFOB5.9", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve rifiutare un intervallo temporale con data di inizio successiva alla data di fine.],
+    descrizione: [Il sistema deve rifiutare un intervallo temporale in cui sono indicate entrambe le date e la data di inizio è successiva alla data di fine.],
     fonti: (),
     uc: ("30.1.1",),
   ),
@@ -638,12 +638,6 @@
     fonti: (ve0411("3.4"),),
     uc: ("10", "10.2"),
   ),
-  (
-    codice: "RFOB9.5", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire all'amministratore di gestione di abilitare e disabilitare funzionalità della piattaforma. Le funzionalità disabilitate vengono nascoste.],
-    fonti: (ve0411("3.4"),),
-    uc: ("11",),
-  ),
 
   (
     codice: "RFDE3.1", tipo: "F", priorita: "DE",
@@ -715,19 +709,19 @@
     uc: ("41",),
   ),
   (
-    codice: "RFDE7.7", tipo: "F", priorita: "DE",
+    codice: "RFDE7.6", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe mostrare, in un riquadro espandibile, le tabelle consultate e i passaggi seguiti dall'assistente AI per elaborare una risposta.],
     fonti: (ve0411("3.3"),),
     uc: ("40",),
   ),
   (
-    codice: "RFDE7.8", tipo: "F", priorita: "DE",
+    codice: "RFDE7.7", tipo: "F", priorita: "DE",
     descrizione: [L'assistente AI dovrebbe poter modificare la configurazione e i dati dei widget, ma non il loro aspetto grafico.],
     fonti: (ve1412("D39"),),
     uc: ("45",),
   ),
   (
-    codice: "RFDE7.9", tipo: "F", priorita: "DE",
+    codice: "RFDE7.8", tipo: "F", priorita: "DE",
     descrizione: [L'assistente AI dovrebbe poter proporre la rimozione di widget dalla dashboard, applicata solo dopo l'accettazione dell'amministratore.],
     fonti: (),
     uc: ("45",),
@@ -747,7 +741,7 @@
   ),
   (
     codice: "RFDE8.3", tipo: "F", priorita: "DE",
-    descrizione: [Il sistema dovrebbe consentire all'utente di impostare la durata di inattività della propria sessione, da `{{DURATA_SESSIONE_MIN}}` minuti fino al massimo stabilito dall'amministratore di gestione.],
+    descrizione: [Il sistema dovrebbe consentire all'utente di impostare la durata di inattività della propria sessione, da `{{DURATA_SESSIONE_MIN}}` minuti fino al massimo stabilito dall'amministratore di gestione, in alternativa ai 25 minuti previsti da RFOB2.8.],
     fonti: (),
     uc: ("20", "20.1"),
   ),
@@ -773,9 +767,9 @@
   ),
   (
     codice: "RFOP3.2", tipo: "F", priorita: "OP",
-    descrizione: [Il sistema dovrebbe consentire di duplicare una dashboard.],
+    descrizione: [Il sistema dovrebbe consentire di duplicare una dashboard, aprendone la copia nell'editor per il salvataggio.],
     fonti: (),
-    uc: ("49",),
+    uc: ("49", "05.1"),
   ),
 
   (
@@ -794,8 +788,8 @@
 
   (
     codice: "RFOP6.1", tipo: "F", priorita: "OP",
-    descrizione: [Il sistema dovrebbe consentire all'amministratore di gestione di disabilitare l'esportazione per singoli utenti.],
-    fonti: (ve1412("D49"),),
+    descrizione: [Il sistema dovrebbe consentire all'amministratore di gestione di abilitare e disabilitare l'esportazione per singoli utenti. La funzionalità disabilitata viene nascosta all'utente interessato.],
+    fonti: (ve0411("3.4"), ve1412("D49")),
     uc: ("11",),
   ),
 
@@ -870,7 +864,7 @@
     codice: "RQOB12", tipo: "Q", priorita: "OB",
     descrizione: [Se il fornitore del modello linguistico è irraggiungibile, la chiave API non è valida, la risposta supera il tempo massimo o l'interrogazione generata non è valida, il sistema deve informare l'utente senza bloccare il resto della piattaforma.],
     fonti: (),
-    uc: ("39", "40", "41", "42", "45"),
+    uc: ("39", "39.4", "39.5", "39.6", "39.7", "40", "41", "42", "45"),
   ),
 
   // --- Qualità, desiderabili -----------------------------------------------
@@ -1237,9 +1231,9 @@
   (
     id: "05.1",
     titolo: [Visualizzazione dell'errore di dati della nuova dashboard non validi],
-    errore-di: ("05",),
+    errore-di: ("05", "49"),
     attori-primari: [Amministratore],
-    precondizioni: [L'amministratore sta creando una dashboard.],
+    precondizioni: [L'amministratore sta creando o duplicando una dashboard.],
     trigger: [Il sistema rileva che i dati inseriti non sono validi, ad esempio perché manca il titolo.],
     scenario: (
       [Il sistema segnala i dati non validi.],
@@ -1625,7 +1619,7 @@
     titolo: [Scadenza della sessione per inattività],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha una sessione autenticata attiva.],
-    trigger: [La sessione resta inattiva oltre il tempo massimo previsto, pari a 25 minuti o alla durata impostata dall'utente (si veda @uc-20).],
+    trigger: [La sessione resta inattiva oltre il tempo massimo previsto, pari a 25 minuti oppure, se l'utente l'ha impostata, alla durata da lui scelta (si veda @uc-20).],
     scenario: (
       [Il sistema rileva che la sessione è rimasta inattiva oltre il tempo massimo previsto.],
       [Il sistema termina la sessione dell'utente.],
@@ -1952,7 +1946,7 @@
     titolo: [Consultazione di una scheda KPI],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una scheda KPI.],
-    trigger: [L'utente osserva la scheda per conoscere il valore di un indicatore.],
+    trigger: [L'utente richiede di consultare la scheda per conoscere il valore di un indicatore.],
     scenario: (
       [Il sistema mostra il nome e il valore dell'indicatore.],
       [Se il confronto è stato configurato, il sistema mostra la variazione percentuale rispetto all'anno precedente.],
@@ -1964,7 +1958,7 @@
     titolo: [Consultazione di un grafico],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene un grafico a barre, a linee, a torta o un indicatore a quadrante.],
-    trigger: [L'utente osserva il grafico per analizzare i dati.],
+    trigger: [L'utente richiede di consultare il grafico per analizzare i dati.],
     scenario: (
       [Il sistema mostra i dati nella forma grafica configurata, con la legenda e le percentuali quando previste dal tipo di grafico.],
       [L'utente legge i valori.],
@@ -1979,7 +1973,7 @@
     titolo: [Consultazione di una tabella],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una tabella.],
-    trigger: [L'utente osserva la tabella per analizzare i dati.],
+    trigger: [L'utente richiede di consultare la tabella per analizzare i dati.],
     scenario: (
       [Il sistema mostra le intestazioni e le prime 50-100 righe della tabella.],
       [L'utente legge i dati.],
@@ -1993,7 +1987,7 @@
     titolo: [Consultazione di una tabella pivot],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una tabella pivot.],
-    trigger: [L'utente osserva la tabella pivot per analizzare dati aggregati.],
+    trigger: [L'utente richiede di consultare la tabella pivot per analizzare dati aggregati.],
     scenario: (
       [Il sistema mostra le prime 50-100 righe dei dati aggregati, secondo le righe, le colonne e le misure configurate.],
       [L'utente legge i dati.],
@@ -2007,7 +2001,7 @@
     titolo: [Consultazione di una mappa geografica],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una mappa geografica.],
-    trigger: [L'utente osserva la mappa per analizzare la distribuzione dei dati sul territorio.],
+    trigger: [L'utente richiede di consultare la mappa per analizzare la distribuzione dei dati sul territorio.],
     scenario: (
       [Il sistema mostra sulla mappa i marker, posizionati per latitudine e longitudine e associati a un valore.],
       [L'utente legge i dati.],
@@ -2058,10 +2052,14 @@
     precondizioni: [L'utente sta consultando una dashboard.],
     trigger: [L'utente richiede di filtrare i dati per periodo.],
     scenario: (
-      [L'utente indica la data di inizio e la data di fine del periodo.],
+      [L'utente indica la data di inizio, la data di fine o entrambe.],
       [Il sistema aggiorna i widget che hanno una relazione con il periodo.],
     ),
     postcondizioni: [I widget interessati mostrano solo i dati del periodo scelto.],
+    alternativi: (
+      [*Una sola data indicata.* Se manca la data di fine, il periodo comprende tutti i dati dalla data di inizio in poi. Se manca la data di inizio, comprende tutti i dati fino alla data di fine. In entrambi i casi non viene eseguito alcun controllo sull'ordine delle date.],
+      [*Nessuna data indicata.* Il filtro per periodo non viene applicato.],
+    ),
     errori: (
       [*Intervallo temporale non valido.* Il filtro non viene applicato (si veda @uc-30.1.1).],
     ),
@@ -2072,7 +2070,7 @@
     errore-di: ("30.1",),
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha indicato un periodo per il filtro.],
-    trigger: [Il sistema rileva che la data di inizio è successiva alla data di fine.],
+    trigger: [Il sistema rileva che sono indicate entrambe le date e che la data di inizio è successiva alla data di fine.],
     scenario: (
       [Il sistema segnala che l'intervallo non è valido.],
       [L'utente visualizza il messaggio e può correggere le date.],
@@ -2282,6 +2280,10 @@
       [*Limite di utilizzo raggiunto.* La domanda non riceve risposta (si veda @uc-39.1).],
       [*Domanda fuori ambito.* L'utente può riformulare la domanda (si veda @uc-39.2).],
       [*Nessun dato per la domanda.* L'utente può riformulare la domanda (si veda @uc-39.3).],
+      [*Fornitore del modello linguistico non raggiungibile.* La domanda non riceve risposta (si veda @uc-39.4).],
+      [*Chiave API non valida o scaduta.* La domanda non riceve risposta (si veda @uc-39.5).],
+      [*Tempo massimo di risposta superato.* La domanda non riceve risposta (si veda @uc-39.6).],
+      [*Interrogazione non valida.* L'utente può riformulare la domanda (si veda @uc-39.7).],
     ),
   ),
   (
@@ -2326,6 +2328,62 @@
     postcondizioni: [La domanda non riceve una risposta sui dati.],
   ),
   (
+    id: "39.4",
+    titolo: [Visualizzazione dell'errore di fornitore del modello linguistico non raggiungibile],
+    errore-di: ("39", "41", "42", "45"),
+    attori-primari: [Utente autenticato],
+    attori-secondari: [Fornitore del modello linguistico],
+    precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
+    trigger: [Il sistema rileva che il fornitore del modello linguistico non è raggiungibile.],
+    scenario: (
+      [Il sistema informa l'utente che l'assistente AI non è al momento disponibile e che può riprovare più tardi.],
+      [L'utente visualizza il messaggio nel pannello della chat.],
+    ),
+    postcondizioni: [La richiesta non riceve risposta. Il resto della piattaforma resta utilizzabile.],
+  ),
+  (
+    id: "39.5",
+    titolo: [Visualizzazione dell'errore di chiave API non valida o scaduta],
+    errore-di: ("39", "41", "42", "45"),
+    attori-primari: [Utente autenticato],
+    attori-secondari: [Fornitore del modello linguistico],
+    precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
+    trigger: [Il fornitore del modello linguistico rifiuta la richiesta perché la chiave API non è valida o è scaduta.],
+    scenario: (
+      [Il sistema informa l'utente che l'assistente AI non è utilizzabile per un problema di configurazione e che deve rivolgersi all'amministratore di gestione.],
+      [L'utente visualizza il messaggio nel pannello della chat.],
+    ),
+    postcondizioni: [La richiesta non riceve risposta. Il resto della piattaforma resta utilizzabile. L'amministratore di gestione può aggiornare la chiave (si veda @uc-10).],
+  ),
+  (
+    id: "39.6",
+    titolo: [Visualizzazione dell'errore di tempo massimo di risposta superato],
+    errore-di: ("39", "41", "42", "45"),
+    attori-primari: [Utente autenticato],
+    attori-secondari: [Fornitore del modello linguistico],
+    precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
+    trigger: [Il sistema rileva che la risposta non è arrivata entro il tempo massimo previsto.],
+    scenario: (
+      [Il sistema interrompe l'elaborazione e informa l'utente che la risposta non è arrivata in tempo.],
+      [L'utente visualizza il messaggio nel pannello della chat e può riprovare.],
+    ),
+    postcondizioni: [La richiesta non riceve risposta. Il resto della piattaforma resta utilizzabile.],
+  ),
+  (
+    id: "39.7",
+    titolo: [Visualizzazione dell'errore di interrogazione non valida],
+    errore-di: ("39", "45"),
+    attori-primari: [Utente autenticato],
+    attori-secondari: [Fornitore del modello linguistico],
+    precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
+    trigger: [Il sistema rileva che l'interrogazione generata dall'assistente AI non è valida o non termina entro il tempo massimo previsto.],
+    scenario: (
+      [Il sistema interrompe l'interrogazione e informa l'utente che non è stato possibile ottenere i dati richiesti.],
+      [L'utente visualizza il messaggio e può riformulare la richiesta.],
+    ),
+    postcondizioni: [La richiesta non riceve risposta sui dati. Il resto della piattaforma resta utilizzabile.],
+  ),
+  (
     id: "40",
     titolo: [Visualizzazione del dettaglio di una risposta],
     attori-primari: [Utente autenticato],
@@ -2352,6 +2410,9 @@
     postcondizioni: [L'utente visualizza gli insight sulla dashboard.],
     errori: (
       [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-39.1).],
+      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-39.4).],
+      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-39.5).],
+      [*Tempo massimo di risposta superato.* La richiesta non riceve risposta (si veda @uc-39.6).],
     ),
   ),
   (
@@ -2369,6 +2430,9 @@
     postcondizioni: [L'utente visualizza la spiegazione dei dati mostrati dal widget.],
     errori: (
       [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-39.1).],
+      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-39.4).],
+      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-39.5).],
+      [*Tempo massimo di risposta superato.* La richiesta non riceve risposta (si veda @uc-39.6).],
     ),
   ),
   (
@@ -2422,6 +2486,10 @@
     ),
     errori: (
       [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-39.1).],
+      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-39.4).],
+      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-39.5).],
+      [*Tempo massimo di risposta superato.* La richiesta non riceve risposta (si veda @uc-39.6).],
+      [*Interrogazione non valida.* L'amministratore può riformulare la richiesta (si veda @uc-39.7).],
     ),
   ),
   (
@@ -2484,9 +2552,22 @@
     trigger: [L'amministratore richiede di duplicare una dashboard.],
     scenario: (
       [L'amministratore seleziona la dashboard da duplicare.],
-      [Il sistema crea una nuova dashboard con la stessa configurazione.],
+      [Il sistema crea una copia con la stessa configurazione, propone come titolo «Copia di» seguito dal titolo originale e apre l'editor.],
+      [L'amministratore può modificare il titolo e la composizione della copia con le funzioni dell'editor, descritte nei sottocasi di @uc-06.],
+      [L'amministratore conferma il salvataggio.],
+      [Il sistema registra la copia nella persistenza come nuova dashboard.],
     ),
-    postcondizioni: [La copia appartiene all'amministratore che l'ha creata ed è indipendente dalla dashboard originale. I permessi di visualizzazione dell'originale non vengono copiati.],
+    postcondizioni: [La copia è stata salvata, appartiene all'amministratore che l'ha creata ed è indipendente dalla dashboard originale. I permessi di visualizzazione dell'originale non vengono copiati.],
+    alternativi: (
+      [*Annullamento.* Se l'amministratore esce dall'editor senza confermare il salvataggio, la copia non viene creata e la dashboard originale non cambia.],
+    ),
+    errori: (
+      [*Dati non validi.* La copia non viene salvata finché i dati non sono corretti, ad esempio perché manca il titolo (si veda @uc-05.1).],
+    ),
+    note: (
+      ([Titolo], [I titoli delle dashboard non devono essere univoci: la copia può avere lo stesso titolo dell'originale.]),
+      ([Conflitto di salvataggio], [La copia è una nuova dashboard: il suo salvataggio non può sovrascrivere le modifiche di un altro utente.]),
+    ),
   ),
 )
 
