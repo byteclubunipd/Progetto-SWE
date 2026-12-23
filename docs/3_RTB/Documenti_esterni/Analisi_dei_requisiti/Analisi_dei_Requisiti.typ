@@ -2,11 +2,11 @@
 #import "/docs/5_Templates/documento.typ": *
 #import "/docs/5_Templates/base.typ": riempimentoTabella
 #import "/docs/3_RTB/Documenti_interni/Glossario.typ": termini
-#import "/docs/5_Templates/uml.typ": diagramma-uc, attore, caso-uso, associazione, estende, includi, generalizza, diagramma-attori, diagramma-generale-uc, diagramma-attivita, nodo-iniziale, nodo-finale, azione, decisione, flusso
+#import "/docs/5_Templates/uml.typ": diagramma-uc, diagramma-dettaglio-uc, attore, attore-sistema, caso-uso, caso-uso-da, associazione, estende, includi, generalizza, diagramma-attori, diagramma-generale-uc, diagramma-attivita, nodo-iniziale, nodo-finale, azione, decisione, flusso
 
 // Requisiti e casi d'uso (dati e funzioni che li impaginano) stanno nel file importato qui sotto.
 // Per aggiungere o modificare un requisito o un caso d'uso si interviene solo lì.
-#import "_requisiti_e_casi_duso.typ": casi-uso, linkCapitolato, linkVerbaleEsterno, linkVerbaleErgon04, linkVerbaleErgon2711, linkVerbaleErgon1412, linkVerbaleInterno1412, linkNist, linkOwasp, lista-casi-uso, tabelle-requisiti, matrice-uc-requisiti, matrice-requisiti-uc, riepilogo-requisiti, riepilogo-errori
+#import "_requisiti_e_casi_duso.typ": casi-uso, linkCapitolato, linkVerbaleEsterno, linkVerbaleErgon04, linkVerbaleErgon2711, linkVerbaleErgon1412, linkVerbaleInterno1412, linkNist, linkOwasp, linkOpenUp, lista-casi-uso, tabelle-requisiti, matrice-uc-requisiti, matrice-requisiti-uc, riepilogo-requisiti, riepilogo-errori
 
 #let gruppo = "ByteClub"
 #let linkLezioneAnalisi = "https://www.math.unipd.it/~tullio/IS-1/2026/Dispense/T05.pdf"
@@ -14,20 +14,22 @@
 // Sta prima del template perché l'indice viene generato lì: lo fa rientrare in una pagina.
 #show outline: set text(size: 8.7pt)
 #show: documento.with(
-  titolo: "Analisi dei Requisiti",
-  versione: "0.6.2",
+  titolo: "Analisi dei requisiti",
+  versione: "0.7.2",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
   redazione: (BG,EH,LS,RP,MMO),
-  verifica: (LS,MMI),
+  verifica: (LS,MMI,BG),
   approvazione: "",
   proprietario: gruppo,
   uso: "Esterno",
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
-    ("0.6.2", "2026-12-21", "Aggiunti i casi d'uso da UC_17 a UC_49 e i relativi requisiti, con le aree 8 e 9. Rivisti i casi d'uso esistenti, gli attori e le fonti dei requisiti.", MMO, BG),
+    ("0.7.2", "2026-12-22", "Aggiunti i diagrammi dei casi d'uso da UC_17 a UC_49, i diagrammi di dettaglio dei sottocasi e i diagrammi di attività di UC_06, UC_39 e UC_45.", RP, BG),
+    ("0.7.1", "2026-12-22", "Separata la definizione dei dati dal tipo di visualizzazione dei widget (RFOB4.1-4.9, RFOB4.18, UC_06.2) e unite le interazioni di UC_25-UC_28 nei casi d'uso padre.", RP, BG),
+    ("0.7.0", "2026-12-21", "Aggiunti i casi d'uso da UC_17 a UC_49 e i relativi requisiti, con le aree 8 e 9. Rivisti i casi d'uso esistenti, gli attori e le fonti dei requisiti.", MMO, BG),
     ("0.6.1", "2026-12-18", "Aggiornati i diagrammi dei casi d'uso con UC_12-UC_16 e divisa la gestione degli utenti da quella della piattaforma. Aggiunti i diagrammi di attività di UC_01 e UC_16.", RP, BG),
     ("0.6.0", "2026-12-17", "Aggiunti i casi d'uso da UC_12 a UC_16 e aggiornati di conseguenza UC_01, UC_04 e UC_07.", MMO, BG),
     ("0.5.2", "2026-12-17", "Rivisti i casi d'uso esistenti. Aggiunto il verbale esterno del 2026-12-14 tra i riferimenti.", MMO, BG),
@@ -152,12 +154,12 @@ SmartDashboard è un'applicazione web, composta da un @frontend eseguito nel bro
     columns: (0.35fr, 1fr, 0.4fr),
     fill: riempimentoTabella,
     table.header([#strong[Ambito]], [#strong[Indicazione]], [#strong[Fonte]]),
-    [Dispositivi], [Desktop e tablet, su cui dashboard e tabelle devono restare consultabili. La versione mobile è desiderabile e orientata alla consultazione sintetica degli indicatori.], [#link(linkVerbaleEsterno)[VE 13/11/2026, D18.3]],
-    [@frontend:cap], [Nessun vincolo specifico sulla libreria dei componenti dell'interfaccia.], [#link(linkVerbaleEsterno)[VE 13/11/2026, D18.5]],
-    [@backend:cap], [Consigliato Python, preferibilmente con il framework FastAPI.], [#link(linkVerbaleEsterno)[VE 13/11/2026, D18.6]],
-    [Base di dati], [Suggerito DuckDB; il suo utilizzo non è obbligatorio.], [#link(linkVerbaleErgon04)[VE 04/11/2026]],
-    [Servizi AI], [@api:cap di modelli @llm, con credenziali e credito forniti dal @proponente.], [#link(linkVerbaleErgon04)[VE 04/11/2026]],
-    [Rilascio], [Preferibilmente containerizzato tramite @docker.], [#link(linkVerbaleEsterno)[VE 13/11/2026, D18.1]],
+    [Dispositivi], [Desktop e tablet, su cui dashboard e tabelle devono restare consultabili. La versione mobile è desiderabile e orientata alla consultazione sintetica degli indicatori.], [#link(linkVerbaleEsterno)[VE 2026-11-13, D18.3]],
+    [@frontend:cap], [Nessun vincolo specifico sulla libreria dei componenti dell'interfaccia.], [#link(linkVerbaleEsterno)[VE 2026-11-13, D18.5]],
+    [@backend:cap], [Consigliato Python, preferibilmente con il framework FastAPI.], [#link(linkVerbaleEsterno)[VE 2026-11-13, D18.6]],
+    [Base di dati], [Suggerito DuckDB; il suo utilizzo non è obbligatorio.], [#link(linkVerbaleErgon04)[VE 2026-11-04]],
+    [Servizi AI], [@api:cap di modelli @llm, con credenziali e credito forniti dal @proponente.], [#link(linkVerbaleErgon04)[VE 2026-11-04]],
+    [Rilascio], [Preferibilmente containerizzato tramite @docker.], [#link(linkVerbaleEsterno)[VE 2026-11-13, D18.1]],
     [Browser supportati], [Versioni di Chrome, Edge, Firefox e Safari che ricevono ancora aggiornamenti di sicurezza dal produttore (requisito RVOB7).], [---],
   ),
   caption: [Piattaforma di esecuzione],
@@ -175,6 +177,7 @@ SmartDashboard è un'applicazione web, composta da un @frontend eseguito nel bro
 - #link(linkVerbaleInterno1412)[#underline[Verbale interno del 2026-12-14]]. Ultima consultazione: 2026-12-19.
 - #link(linkNist)[#underline[NIST SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management]]. Ultima consultazione: 2026-12-19.
 - #link(linkOwasp)[#underline[OWASP Web Security Testing Guide v4.2, Testing for Weak Lock Out Mechanism]]. Ultima consultazione: 2026-12-19.
+- #link(linkOpenUp)[#underline[OpenUP, Guideline: Use-Case Model]]. Ultima consultazione: 2026-12-22.
 - #link(linkLezioneAnalisi)[#underline[Lezione del prof. Tullio sull'@analisi-dei-requisiti]]. Ultima consultazione: 2026-11-15.
 - #underline[@glossario:cap]. Ultima consultazione: 2026-11-13.
 = Casi d'uso
@@ -233,83 +236,283 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
   caption: [Descrizione attori]
 ) <Attori>
 == Lista casi d'uso
+// Attori dei diagrammi di dettaglio.
+#let att-non-aut = (nome: [Utente non \ autenticato])
+#let att-aut = (nome: [Utente \ autenticato])
+#let att-amm = (nome: [Amministratore])
+#let att-gest = (nome: [Amministratore \ di gestione])
+#let att-email = (nome: [Servizio email], sistema: true)
+
+// Diagramma di dettaglio dentro la sua figura. La didascalia riporta il caso d'uso
+// padre; con più padri si indica il sottocaso comune. `didascalia` la sostituisce
+// quando i sottocasi di un caso d'uso sono divisi in più figure.
+#let dettaglio(padri, didascalia: auto, ..argomenti) = {
+  let lista = if type(padri) == str { (padri,) } else { padri }
+  let titolo(id) = casi-uso.find(c => c.id == id).titolo
+  let didascalia = if didascalia != auto { didascalia } else if lista.len() == 1 [Sottocasi di UC\_#lista.first(): #titolo(lista.first())] else {
+    let figlio = argomenti.named().figli.first().id
+    [Estensioni di UC\_#figlio: #titolo(figlio)]
+  }
+  figure(
+    diagramma-dettaglio-uc("SmartDashboard", casi: casi-uso, padri: lista, ..argomenti),
+    caption: didascalia,
+  )
+}
+
+// Caso d'uso di un diagramma d'area, con il titolo letto dai dati.
+#let uc(pos, id, ..argomenti) = caso-uso-da(casi-uso, pos, id, ..argomenti)
+// Condizione di un'estensione nei diagrammi d'area: il trigger del caso d'uso che estende.
+#let condizione(id) = casi-uso.find(c => c.id == id).trigger
+
 #lista-casi-uso(diagrammi: (
   "01": [#figure(
   diagramma-uc(
     "SmartDashboard",
-    racchiudi: (<uc01>, <uc01-1>, <uc02>, <uc03>, <uc12>, <uc13>),
-    spazio: (30mm, 17mm),
-    attore((0, 0.65), [Utente non \ autenticato], <utente-non-aut>),
-    attore((0, 3.6), [Utente \ autenticato], <utente-aut>),
-    caso-uso((1, 0), "UC_01", [Autenticazione con \ username e password], <uc01>),
-    caso-uso((1, 1.3), "UC_03", [Reimpostazione della \ password dimenticata], <uc03>),
-    caso-uso((1, 2.6), "UC_02", [Modifica volontaria \ della password], <uc02>),
-    caso-uso((1, 3.6), "UC_12", [Logout], <uc12>),
-    caso-uso((1, 4.6), "UC_13", [Scadenza della sessione \ per inattività], <uc13>),
-    caso-uso((3, 0), "UC_01.1", [Visualizzazione dell'errore \ di autenticazione], <uc01-1>),
+    racchiudi: (<uc01>, <uc02>, <uc03>, <uc12>, <uc13>),
+    spazio: (24mm, 8mm),
+    attore((0, 0.5), [Utente non \ autenticato], <utente-non-aut>),
+    attore((0, 3), [Utente \ autenticato], <utente-aut>),
+    uc((1, 0), "01"),
+    uc((1, 1), "03"),
+    uc((1, 2), "02"),
+    uc((1, 3), "12"),
+    uc((1, 4), "13"),
+    attore-sistema((2, 1), [Servizio email], <servizio-email>),
     associazione(<utente-non-aut>, <uc01>),
     associazione(<utente-non-aut>, <uc03>),
     associazione(<utente-aut>, <uc02>),
     associazione(<utente-aut>, <uc12>),
     associazione(<utente-aut>, <uc13>),
-    estende(<uc01-1>, <uc01>, condizione: [Credenziali non valide], nota: (2.6, 1.2)),
+    associazione(<uc03>, <servizio-email>),
   ),
   caption: [Casi d'uso relativi all'autenticazione e alla sessione],
-) <fig-autenticazione>],
+) <fig-autenticazione>
+#dettaglio("01", attori: (att-non-aut,), figli: ((id: "01.1"), (id: "01.2"), (id: "01.3")))],
+  "02": dettaglio("02", attori: (att-aut,), figli: ((id: "02.1"), (id: "02.2"), (id: "02.3"))),
+  "03": dettaglio("03", attori: (att-non-aut,), figli: ((id: "03.1"), (id: "03.2"), (id: "03.3"), (id: "03.4"))),
   "04": [#figure(
   diagramma-uc(
     "SmartDashboard",
-    racchiudi: (<uc4>, <uc5>, <uc6>, <uc7>),
-    titolo-pos: (1, -0.7),
-    spazio: (36mm, 15mm),
+    racchiudi: (<uc04>, <uc05>, <uc06>, <uc07>, <uc43>, <uc49>, <uc44>),
+    spazio: (28mm, 7mm),
     attore((0, 0), [Utente \ autenticato], <utente-aut>),
-    attore((0, 2), "Amministratore", <amministratore>),
-    caso-uso((1, 0), "UC_04", [Visualizzazione delle \ dashboard salvate], <uc4>),
-    caso-uso((1, 1), "UC_05", [Creazione e salvataggio \ di una dashboard], <uc5>),
-    caso-uso((1, 2), "UC_06", [Modifica e salvataggio \ di una dashboard], <uc6>),
-    caso-uso((1, 3), "UC_07", [Gestione dei permessi di \ visualizzazione delle dashboard], <uc7>),
-    associazione(<utente-aut>, <uc4>),
-    associazione(<amministratore>, <uc5>),
-    associazione(<amministratore>, <uc6>),
-    associazione(<amministratore>, <uc7>),
+    attore((0, 3), "Amministratore", <amministratore>),
+    attore((0, 6), [Amministratore \ di gestione], <amm-gestione>),
+    uc((1, 0), "04"),
+    uc((1, 1), "05"),
+    uc((1, 2), "06"),
+    uc((1, 3), "07"),
+    uc((1, 4), "43"),
+    uc((1, 5), "49"),
+    uc((1, 6), "44"),
+    associazione(<utente-aut>, <uc04>),
+    associazione(<amministratore>, <uc05>),
+    associazione(<amministratore>, <uc06>),
+    associazione(<amministratore>, <uc07>),
+    associazione(<amministratore>, <uc43>),
+    associazione(<amministratore>, <uc49>),
+    associazione(<amm-gestione>, <uc44>),
     generalizza(<amministratore>, <utente-aut>),
+    generalizza(<amm-gestione>, <amministratore>),
   ),
-  caption: [Casi d'uso relativi alle dashboard],
-) <fig-dashboard>],
+  caption: [Casi d'uso relativi alla gestione delle dashboard],
+) <fig-dashboard>
+#dettaglio("04", attori: (att-aut,), figli: ((id: "04.1"),))],
+  "05": dettaglio("05", attori: (att-amm,), figli: ((id: "05.1"),)),
+  // Sette sottocasi con le loro note non stanno in una pagina: funzioni dell'editor
+  // ed errori sono in due figure.
+  "06": [#dettaglio("06", attori: (att-amm,),
+    didascalia: [Funzioni dell'editor di UC\_06: Modifica di una dashboard],
+    figli: ((id: "06.1"), (id: "06.2"), (id: "06.3"), (id: "06.4"), (id: "06.5")),
+  )
+  #dettaglio("06", attori: (att-amm,),
+    didascalia: [Errori di UC\_06: Modifica di una dashboard],
+    figli: ((id: "06.6"), (id: "06.7")),
+  )],
+  "06.1": dettaglio(("06.1", "06.2"), attori: (att-amm,), figli: ((id: "06.1.1"),)),
   "08": [#figure(
   diagramma-uc(
     "SmartDashboard",
-    racchiudi: (<uc08>, <uc09>, <uc14>, <uc15>, <uc16>),
-    titolo-pos: (1, -0.7),
-    spazio: (36mm, 9mm),
-    attore((0, 2), [Amministratore \ di gestione], <amm-gestione>),
-    caso-uso((1, 0), "UC_08", [Creazione di un \ nuovo utente], <uc08>),
-    caso-uso((1, 1), "UC_09", [Modifica dei dati e \ del ruolo di un utente], <uc09>),
-    caso-uso((1, 2), "UC_14", [Reimpostazione della \ password di un utente], <uc14>),
-    caso-uso((1, 3), "UC_15", [Disabilitazione e riabilitazione \ di un account], <uc15>),
-    caso-uso((1, 4), "UC_16", [Gestione dei \ gruppi di utenti], <uc16>),
-    associazione(<amm-gestione>, <uc08>),
-    associazione(<amm-gestione>, <uc09>),
+    racchiudi: (<uc08>, <uc14>, <uc17>, <uc09>, <uc15>, <uc16>, <uc46>, <uc47>),
+    spazio: (14mm, 7mm),
+    // Colonna 0 libera: l'attore è più lontano dai casi d'uso.
+    attore((-1, 3), [Amministratore \ di gestione], <amm-gestione>),
+    uc((1, 0), "08", larghezza: 34mm),
+    uc((1, 1), "14", larghezza: 34mm),
+    uc((3, 0.5), "17", larghezza: 34mm),
+    uc((1, 2), "09", larghezza: 34mm),
+    uc((1, 3), "15", larghezza: 34mm),
+    uc((1, 4), "16", larghezza: 34mm),
+    uc((1, 5), "46", larghezza: 34mm),
+    uc((1, 6), "47", larghezza: 34mm),
+    // Le linee verso il primo e l'ultimo caso d'uso si agganciano in basso e in alto
+    // a sinistra, come quelle verso UC_09 e UC_16: verso il centro sfiorerebbero le
+    // ellissi di UC_14 e UC_46.
+    associazione(<amm-gestione>, <uc08>, mira: (0.6, 0.3)),
     associazione(<amm-gestione>, <uc14>),
+    associazione(<amm-gestione>, <uc09>),
     associazione(<amm-gestione>, <uc15>),
     associazione(<amm-gestione>, <uc16>),
+    associazione(<amm-gestione>, <uc46>),
+    associazione(<amm-gestione>, <uc47>, mira: (0.6, 5.7)),
+    // Le note stanno sopra e sotto le due frecce, nella colonna libera tra i casi d'uso.
+    estende(<uc17>, <uc08>, condizione: condizione("17"), nota: (2, -0.7)),
+    estende(<uc17>, <uc14>, condizione: condizione("17"), nota: (2, 1.7)),
   ),
   caption: [Casi d'uso relativi alla gestione degli utenti e dei gruppi],
-) <fig-gestione-utenti>],
+) <fig-gestione-utenti>
+#dettaglio("08", attori: (att-gest,), figli: ((id: "08.1"), (id: "08.2"), (id: "08.3")))],
+  "09": dettaglio("09", attori: (att-gest,), figli: (
+    (id: "09.1"), (id: "09.2"), (id: "09.3"), (id: "09.4"), (id: "09.5"),
+  )),
   "10": [#figure(
   diagramma-uc(
     "SmartDashboard",
     racchiudi: (<uc10>, <uc11>),
-    titolo-pos: (1, -0.7),
-    spazio: (36mm, 15mm),
+    spazio: (24mm, 12mm),
     attore((0, 0.5), [Amministratore \ di gestione], <amm-gestione>),
-    caso-uso((1, 0), "UC_10", [Gestione delle impostazioni \ generali della piattaforma], <uc10>),
-    caso-uso((1, 1), "UC_11", [Abilitazione e disabilitazione \ delle funzionalità], <uc11>),
+    uc((1, 0), "10"),
+    uc((1, 1), "11"),
+    attore-sistema((2, 0), [Fornitore del \ modello linguistico], <fornitore-llm>),
     associazione(<amm-gestione>, <uc10>),
     associazione(<amm-gestione>, <uc11>),
+    associazione(<uc10>, <fornitore-llm>),
   ),
   caption: [Casi d'uso relativi alla gestione della piattaforma],
-) <fig-gestione-piattaforma>],
+) <fig-gestione-piattaforma>
+#dettaglio("10", attori: (att-gest,), figli: ((id: "10.1"), (id: "10.2")))],
+  "15": dettaglio("15", attori: (att-gest,), figli: ((id: "15.1"), (id: "15.2"))),
+  "16": dettaglio("16", attori: (att-gest,), figli: ((id: "16.1"), (id: "16.2"))),
+  "17": dettaglio("17", attori: (att-gest,), figli: (
+    (id: "17.1", specializza: true, attori: (att-email,)),
+    (id: "17.2", specializza: true),
+    (id: "17.3", specializza: true),
+  )),
+  "18": [#figure(
+  diagramma-uc(
+    "SmartDashboard",
+    racchiudi: (<uc18>, <uc19>, <uc20>, <uc21>),
+    spazio: (28mm, 8mm),
+    attore((0, 1.5), [Utente \ autenticato], <utente-aut>),
+    uc((1, 0), "18"),
+    uc((1, 1), "19"),
+    uc((1, 2), "20"),
+    uc((1, 3), "21"),
+    associazione(<utente-aut>, <uc18>),
+    associazione(<utente-aut>, <uc19>),
+    associazione(<utente-aut>, <uc20>),
+    associazione(<utente-aut>, <uc21>),
+  ),
+  caption: [Casi d'uso relativi al profilo e alle preferenze dell'utente],
+) <fig-profilo>],
+  "19": dettaglio("19", attori: (att-aut,), figli: ((id: "19.1"), (id: "19.2"))),
+  "20": dettaglio("20", attori: (att-aut,), figli: ((id: "20.1"),)),
+  "22": [#figure(
+  diagramma-uc(
+    "SmartDashboard",
+    racchiudi: (<uc22>, <uc23>, <uc24>, <uc25>, <uc26>, <uc27>, <uc28>, <uc29>),
+    spazio: (64mm, 6mm),
+    attore((0, 3.5), [Utente \ autenticato], <utente-aut>),
+    uc((1, 0), "22"),
+    uc((1, 1), "23"),
+    uc((1, 2), "24"),
+    uc((1, 3), "25"),
+    uc((1, 4), "26"),
+    uc((1, 5), "27"),
+    uc((1, 6), "28"),
+    uc((1, 7), "29"),
+    associazione(<utente-aut>, <uc22>),
+    associazione(<utente-aut>, <uc23>),
+    associazione(<utente-aut>, <uc24>),
+    associazione(<utente-aut>, <uc25>),
+    associazione(<utente-aut>, <uc26>),
+    associazione(<utente-aut>, <uc27>),
+    associazione(<utente-aut>, <uc28>),
+    associazione(<utente-aut>, <uc29>),
+  ),
+  caption: [Casi d'uso relativi alla consultazione delle dashboard e dei widget],
+) <fig-consultazione>
+#dettaglio(("22", "23"), attori: (att-aut,), figli: ((id: "22.1"),))],
+  "30": [#figure(
+  diagramma-uc(
+    "SmartDashboard",
+    racchiudi: (<uc30>, <uc31>, <uc32>, <uc33>, <uc34>, <uc35>, <uc36>),
+    spazio: (52mm, 6mm),
+    attore((0, 3), [Utente \ autenticato], <utente-aut>),
+    uc((1, 0), "30"),
+    uc((1, 1), "31"),
+    uc((1, 2), "32"),
+    uc((1, 3), "33"),
+    uc((1, 4), "34"),
+    uc((1, 5), "35"),
+    uc((1, 6), "36"),
+    associazione(<utente-aut>, <uc30>),
+    associazione(<utente-aut>, <uc31>),
+    associazione(<utente-aut>, <uc32>),
+    associazione(<utente-aut>, <uc33>),
+    associazione(<utente-aut>, <uc34>),
+    associazione(<utente-aut>, <uc35>),
+    associazione(<utente-aut>, <uc36>),
+  ),
+  caption: [Casi d'uso relativi ai filtri e all'esplorazione dei dati],
+) <fig-filtri>
+#dettaglio("30", attori: (att-aut,), figli: (
+  (id: "30.1", specializza: true),
+  (id: "30.2", specializza: true),
+  (id: "30.3", specializza: true),
+  (id: "30.4", specializza: true),
+))],
+  "30.1": dettaglio("30.1", attori: (att-aut,), figli: ((id: "30.1.1"),)),
+  "33": dettaglio("33", attori: (att-aut,), figli: ((id: "33.1"),)),
+  "37": [#figure(
+  diagramma-uc(
+    "SmartDashboard",
+    racchiudi: (<uc37>, <uc38>, <uc48>),
+    spazio: (28mm, 8mm),
+    attore((0, 1), [Utente \ autenticato], <utente-aut>),
+    uc((1, 0), "37"),
+    uc((1, 1), "38"),
+    uc((1, 2), "48"),
+    associazione(<utente-aut>, <uc37>),
+    associazione(<utente-aut>, <uc38>),
+    associazione(<utente-aut>, <uc48>),
+  ),
+  caption: [Casi d'uso relativi all'esportazione],
+) <fig-esportazione>
+#dettaglio("37", attori: (att-aut,), figli: ((id: "37.1"),))],
+  "38": dettaglio("38", attori: (att-aut,), figli: ((id: "38.1"),)),
+  "39": [#figure(
+  diagramma-uc(
+    "SmartDashboard",
+    racchiudi: (<uc40>, <uc39>, <uc41>, <uc42>, <uc45>),
+    spazio: (14mm, 8mm),
+    attore((0, 3), [Utente \ autenticato], <utente-aut>),
+    attore((0, 5), "Amministratore", <amministratore>),
+    // La riga 1 resta libera: la freccia «extend» ha lo spazio per l'etichetta.
+    uc((1, 0), "40"),
+    uc((1, 2), "39"),
+    uc((1, 3), "41"),
+    uc((1, 4), "42"),
+    uc((1, 5), "45"),
+    attore-sistema((3, 3.5), [Fornitore del \ modello linguistico], <fornitore-llm>),
+    associazione(<utente-aut>, <uc39>),
+    associazione(<utente-aut>, <uc41>),
+    associazione(<utente-aut>, <uc42>),
+    associazione(<amministratore>, <uc45>),
+    generalizza(<amministratore>, <utente-aut>),
+    estende(<uc40>, <uc39>, condizione: condizione("40"), nota: (2, 1)),
+    associazione(<uc39>, <fornitore-llm>),
+    associazione(<uc41>, <fornitore-llm>),
+    associazione(<uc42>, <fornitore-llm>),
+    associazione(<uc45>, <fornitore-llm>),
+  ),
+  caption: [Casi d'uso relativi all'assistente AI],
+) <fig-assistente-ai>
+#dettaglio("39", didascalia: [Sottocasi di UC\_39: limite di utilizzo, domanda fuori ambito e assenza di dati], attori: (att-aut,), figli: ((id: "39.1"), (id: "39.2"), (id: "39.3")))
+#dettaglio("39", didascalia: [Sottocasi di UC\_39: errori del servizio e dell'interrogazione], attori: (att-aut,), figli: ((id: "39.4"), (id: "39.5"), (id: "39.6"), (id: "39.7")))],
+  "41": dettaglio(("41", "42"), didascalia: [Estensioni di UC\_41 e UC\_42: errori dell'assistente AI], attori: (att-aut,), figli: ((id: "39.1"), (id: "39.4"), (id: "39.5"), (id: "39.6"))),
+  "45": dettaglio("45", didascalia: [Estensioni di UC\_45: errori dell'assistente AI], attori: (att-aut,), figli: ((id: "39.1"), (id: "39.4"), (id: "39.5"), (id: "39.6"), (id: "39.7"))),
+  "48": dettaglio("48", attori: (att-aut,), figli: ((id: "48.1"),)),
 ), attivita: (
   // Corsie: Utente nella colonna 0, Sistema nelle colonne 1 e 2.
   "01": diagramma-attivita(
@@ -391,6 +594,149 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
     flusso(<a16-salvataggio>, <a16-non-registrate>, guardia: [errore di salvataggio]),
     flusso(<a16-non-registrate>, <a16-fine-errore>),
     flusso(<a16-salvataggio>, <a16-fine>, guardia: [salvataggio riuscito], lato: right),
+  ),
+  // Corsie: Utente nella colonna 0, Sistema nelle colonne 1-3.
+  // I due ritorni all'editor (uscita annullata, dati non validi) si uniscono nella
+  // fusione in (2, 3); il secondo risale lungo la colonna 3, che è libera.
+  "06": diagramma-attivita(
+    corsie: (([Utente], 0, 0), ([Sistema], 1, 3)),
+    spazio: (11mm, 6mm),
+    larghezza: 100%,
+    nodo-iniziale((0, 0), <a06-inizio>),
+    azione((0, 1), [Seleziona la dashboard da modificare], <a06-seleziona>),
+    azione((1, 1), [Recupera la configurazione salvata e apre l'editor], <a06-apre>),
+    decisione((0, 3), <a06-fusione>),
+    decisione((2, 3), <a06-ritorno>),
+    azione((0, 4), [Modifica il titolo, i widget o i filtri predefiniti], <a06-modifica>),
+    decisione((0, 5), <a06-scelta>),
+    azione((1, 5), [Chiede di confermare l'uscita], <a06-chiede>),
+    decisione((2, 5), <a06-uscita>),
+    nodo-finale((2, 6), <a06-fine-uscita>),
+    azione((0, 7), [Conferma le modifiche], <a06-conferma>),
+    azione((1, 7), [Verifica i dati inseriti], <a06-verifica>),
+    decisione((1, 8), <a06-validi>),
+    azione((2, 8), [Segnala i dati non validi (UC\_06.6)], <a06-errori>),
+    decisione((1, 9), <a06-conflitto>),
+    azione((2, 9), [Segnala il conflitto e propone le alternative (UC\_06.7)], <a06-segnala>),
+    azione((1, 10), [Aggiorna la configurazione della dashboard], <a06-aggiorna>),
+    decisione((2, 10), <a06-alternativa>),
+    azione((3, 10), [Ricarica la versione aggiornata], <a06-ricarica>),
+    nodo-finale((1, 11), <a06-fine>),
+    azione((2, 11), [Salva le modifiche come nuova dashboard], <a06-nuova>),
+    nodo-finale((3, 11), <a06-fine-ricarica>),
+    nodo-finale((2, 12), <a06-fine-nuova>),
+    flusso(<a06-inizio>, <a06-seleziona>),
+    flusso(<a06-seleziona>, <a06-apre>),
+    flusso(<a06-apre>, <a06-fusione>, via: ((1, 2), (0, 2))),
+    flusso(<a06-fusione>, <a06-modifica>),
+    flusso(<a06-modifica>, <a06-scelta>),
+    flusso(<a06-scelta>, <a06-chiede>, guardia: [esce dall'editor]),
+    flusso(<a06-chiede>, <a06-uscita>),
+    flusso(<a06-uscita>, <a06-ritorno>, guardia: [annulla], lato: right),
+    flusso(<a06-uscita>, <a06-fine-uscita>, guardia: [conferma l'uscita], lato: right),
+    flusso(<a06-ritorno>, <a06-fusione>),
+    flusso(<a06-scelta>, <a06-conferma>, guardia: [salva], lato: right),
+    flusso(<a06-conferma>, <a06-verifica>),
+    flusso(<a06-verifica>, <a06-validi>),
+    flusso(<a06-validi>, <a06-errori>, guardia: [dati non validi]),
+    flusso(<a06-errori>, <a06-ritorno>, via: ((3, 8), (3, 3))),
+    flusso(<a06-validi>, <a06-conflitto>, guardia: [dati validi], lato: right),
+    flusso(<a06-conflitto>, <a06-segnala>, guardia: [salvata da un altro utente]),
+    flusso(<a06-conflitto>, <a06-aggiorna>, guardia: [nessun conflitto], lato: right),
+    flusso(<a06-aggiorna>, <a06-fine>),
+    flusso(<a06-segnala>, <a06-alternativa>),
+    flusso(<a06-alternativa>, <a06-ricarica>, guardia: [ricarica]),
+    flusso(<a06-alternativa>, <a06-nuova>, guardia: [salva come nuova], lato: right),
+    flusso(<a06-ricarica>, <a06-fine-ricarica>),
+    flusso(<a06-nuova>, <a06-fine-nuova>),
+  ),
+  // Corsie: Utente nella colonna 0, Sistema nelle colonne 1-4.
+  // Le domande da riformulare tornano alla fusione in (0, 1) risalendo la colonna 4.
+  "39": diagramma-attivita(
+    corsie: (([Utente], 0, 0), ([Sistema], 1, 4)),
+    spazio: (11mm, 4.5mm),
+    larghezza: 100%,
+    nodo-iniziale((0, 0), <a39-inizio>),
+    decisione((0, 1), <a39-fusione>),
+    azione((0, 2), [Scrive una domanda nel pannello della chat], <a39-scrive>),
+    azione((1, 2), [Verifica il limite di utilizzo], <a39-verifica>),
+    decisione((1, 3), <a39-limite>),
+    azione((2, 3), [Mostra l'avviso di limite raggiunto (UC\_39.1)], <a39-avviso>),
+    nodo-finale((2, 4), <a39-fine-limite>),
+    azione((1, 4), [Invia la domanda e il contesto al fornitore del modello linguistico], <a39-invia>),
+    decisione((1, 5), <a39-servizio>),
+    azione((2, 5), [Segnala l'errore del servizio (UC\_39.4, UC\_39.5, UC\_39.6)], <a39-errore>),
+    nodo-finale((3, 5), <a39-fine-errore>),
+    decisione((1, 6), <a39-ambito>),
+    azione((2, 6), [Segnala che la domanda è fuori ambito (UC\_39.2)], <a39-fuori>),
+    decisione((4, 6), <a39-ritorno>),
+    azione((1, 7), [Interroga il Data Warehouse in sola lettura], <a39-interroga>),
+    decisione((1, 8), <a39-valida>),
+    azione((2, 8), [Segnala l'errore di interrogazione (UC\_39.7)], <a39-errore-query>),
+    decisione((1, 9), <a39-dati>),
+    azione((2, 9), [Segnala l'assenza di dati (UC\_39.3)], <a39-nessun-dato>),
+    azione((1, 10), [Mostra la risposta come testo, grafico o tabella], <a39-risposta>),
+    nodo-finale((1, 11), <a39-fine>),
+    flusso(<a39-inizio>, <a39-fusione>),
+    flusso(<a39-fusione>, <a39-scrive>),
+    flusso(<a39-scrive>, <a39-verifica>),
+    flusso(<a39-verifica>, <a39-limite>),
+    flusso(<a39-limite>, <a39-avviso>, guardia: [limite raggiunto]),
+    flusso(<a39-avviso>, <a39-fine-limite>),
+    flusso(<a39-limite>, <a39-invia>, guardia: [entro il limite], lato: right),
+    flusso(<a39-invia>, <a39-servizio>),
+    flusso(<a39-servizio>, <a39-errore>, guardia: [errore del servizio]),
+    flusso(<a39-errore>, <a39-fine-errore>),
+    flusso(<a39-servizio>, <a39-ambito>, guardia: [risposta ricevuta], lato: right),
+    flusso(<a39-ambito>, <a39-fuori>, guardia: [fuori ambito]),
+    flusso(<a39-fuori>, <a39-ritorno>),
+    flusso(<a39-ambito>, <a39-interroga>, guardia: [nell'ambito], lato: right),
+    flusso(<a39-interroga>, <a39-valida>),
+    flusso(<a39-valida>, <a39-errore-query>, guardia: [non valida]),
+    flusso(<a39-errore-query>, <a39-ritorno>, via: ((4, 8),)),
+    flusso(<a39-valida>, <a39-dati>, guardia: [valida], lato: right),
+    flusso(<a39-dati>, <a39-nessun-dato>, guardia: [nessun dato]),
+    flusso(<a39-nessun-dato>, <a39-ritorno>, via: ((4, 9),)),
+    flusso(<a39-dati>, <a39-risposta>, guardia: [dati presenti], lato: right),
+    flusso(<a39-risposta>, <a39-fine>),
+    flusso(<a39-ritorno>, <a39-fusione>, via: ((4, 1),)),
+  ),
+  // Corsie: Utente nelle colonne 0 e 1, Sistema nelle colonne 2 e 3.
+  // Una proposta non accettata torna alla fusione in (1, 1) risalendo la colonna 0.
+  "45": diagramma-attivita(
+    corsie: (([Utente], 0, 1), ([Sistema], 2, 3)),
+    spazio: (11mm, 5mm),
+    larghezza: 100%,
+    nodo-iniziale((1, 0), <a45-inizio>),
+    decisione((1, 1), <a45-fusione>),
+    azione((1, 2), [Descrive in linguaggio naturale le modifiche desiderate], <a45-descrive>),
+    azione((2, 2), [Verifica il limite di utilizzo], <a45-verifica>),
+    decisione((2, 3), <a45-limite>),
+    azione((3, 3), [Mostra l'avviso di limite raggiunto (UC\_39.1)], <a45-avviso>),
+    nodo-finale((3, 4), <a45-fine-limite>),
+    azione((2, 4), [Invia la richiesta e la configurazione della dashboard al fornitore del modello linguistico], <a45-invia>),
+    decisione((2, 5), <a45-servizio>),
+    azione((3, 5), [Segnala l'errore del servizio o dell'interrogazione (UC\_39.4-UC\_39.7)], <a45-errore>),
+    nodo-finale((3, 6), <a45-fine-errore>),
+    azione((2, 6), [Propone i widget da aggiungere o rimuovere e le modifiche a configurazione e dati], <a45-proposta>),
+    decisione((1, 7), <a45-accetta>),
+    azione((2, 8), [Applica le modifiche alla dashboard nell'editor], <a45-applica>),
+    nodo-finale((2, 9), <a45-fine>),
+    flusso(<a45-inizio>, <a45-fusione>),
+    flusso(<a45-fusione>, <a45-descrive>),
+    flusso(<a45-descrive>, <a45-verifica>),
+    flusso(<a45-verifica>, <a45-limite>),
+    flusso(<a45-limite>, <a45-avviso>, guardia: [limite raggiunto]),
+    flusso(<a45-avviso>, <a45-fine-limite>),
+    flusso(<a45-limite>, <a45-invia>, guardia: [entro il limite], lato: right),
+    flusso(<a45-invia>, <a45-servizio>),
+    flusso(<a45-servizio>, <a45-errore>, guardia: [errore]),
+    flusso(<a45-errore>, <a45-fine-errore>),
+    flusso(<a45-servizio>, <a45-proposta>, guardia: [proposta ricevuta], lato: right),
+    flusso(<a45-proposta>, <a45-accetta>, via: ((2, 7),)),
+    flusso(<a45-accetta>, <a45-fusione>, via: ((0, 7), (0, 1)), guardia: [non accettata]),
+    flusso(<a45-accetta>, <a45-applica>, via: ((1, 8),), guardia: [accettata], lato: right),
+    flusso(<a45-applica>, <a45-fine>),
   ),
 ))
 

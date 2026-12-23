@@ -30,15 +30,17 @@
 #let linkVerbaleInterno1412 = "https://byteclubunipd.github.io/Progetto-SWE/docs/6_Output/3_RTB/Verbali/Interni/VI_2026-12-14.pdf"
 #let linkNist = "https://pages.nist.gov/800-63-4/sp800-63b.html"
 #let linkOwasp = "https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/04-Authentication_Testing/03-Testing_for_Weak_Lock_Out_Mechanism"
+#let linkOpenUp = "https://people.computing.clemson.edu/~johnmc/courses/Publish/openup/guidances/guidelines/uc_model_4C64E97D.html"
 #let fonteCapitolato = link(linkCapitolato)[C7]
 #let c7(sezione) = link(linkCapitolato)[C7 §#sezione]
-#let ve0411(sezione) = link(linkVerbaleErgon04)[VE 04/11/2026, §#sezione]
-#let ve1311(decisione) = link(linkVerbaleEsterno)[VE 13/11/2026, #decisione]
-#let ve2711(punto) = link(linkVerbaleErgon2711)[VE 27/11/2026, #punto]
-#let ve1412(decisione) = link(linkVerbaleErgon1412)[VE 14/12/2026, #decisione]
-#let vi1412(decisione) = link(linkVerbaleInterno1412)[VI 14/12/2026, #decisione]
+#let ve0411(sezione) = link(linkVerbaleErgon04)[VE 2026-11-04, §#sezione]
+#let ve1311(decisione) = link(linkVerbaleEsterno)[VE 2026-11-13, #decisione]
+#let ve2711(punto) = link(linkVerbaleErgon2711)[VE 2026-11-27, #punto]
+#let ve1412(decisione) = link(linkVerbaleErgon1412)[VE 2026-12-14, #decisione]
+#let vi1412(decisione) = link(linkVerbaleInterno1412)[VI 2026-12-14, #decisione]
 #let fonteNist = link(linkNist)[NIST SP 800-63B-4]
 #let fonteOwasp = link(linkOwasp)[OWASP WSTG v4.2]
+#let fonteOpenUp = link(linkOpenUp)[OpenUP, Guideline: Use-Case Model]
 #let fonteEmailErgon = [Email della proponente]
 #let fonteIssue104 = link("https://github.com/ByteClubUnipd/Progetto-SWE/issues/104")[Issue 104]
 
@@ -152,7 +154,7 @@
   ),
   (
     codice: "RFOB2.8", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve terminare la sessione dopo un periodo di inattività, di 25 minuti se l'utente non ne ha impostato uno diverso.],
+    descrizione: [Il sistema deve terminare la sessione dopo 25 minuti di inattività.],
     fonti: (ve1412("D45"),),
     uc: ("13",),
   ),
@@ -352,56 +354,56 @@
 
   (
     codice: "RFOB4.1", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire la creazione di grafici a barre.],
+    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come grafico a barre.],
     fonti: (c7("2.1"),),
     uc: ("05", "06", "06.1", "25"),
   ),
   (
     codice: "RFOB4.2", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire la creazione di grafici a linee.],
+    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come grafico a linee.],
     fonti: (c7("2.1"),),
     uc: ("05", "06", "06.1", "25"),
   ),
   (
     codice: "RFOB4.3", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire la creazione di grafici a torta.],
+    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come grafico a torta.],
     fonti: (c7("2.1"),),
     uc: ("05", "06", "06.1", "25"),
   ),
   (
     codice: "RFOB4.4", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire la visualizzazione di indicatori KPI.],
+    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come scheda KPI.],
     fonti: (c7("2.1"),),
     uc: ("05", "06", "06.1", "24"),
   ),
   (
     codice: "RFOB4.5", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire la creazione di indicatori a quadrante (gauge).],
+    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come indicatore a quadrante (gauge).],
     fonti: (c7("2.1"),),
     uc: ("05", "06", "06.1", "25"),
   ),
   (
     codice: "RFOB4.6", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire la visualizzazione dei dati mediante tabelle.],
+    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come tabella.],
     fonti: (c7("2.1"),),
     uc: ("05", "06", "06.1", "26"),
   ),
   (
     codice: "RFOB4.7", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire la visualizzazione dei dati mediante tabelle pivot.],
+    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come tabella pivot.],
     fonti: (c7("2.1"),),
     uc: ("05", "06", "06.1", "27"),
   ),
   (
     codice: "RFOB4.8", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire la visualizzazione di mappe geografiche con marker posizionati per latitudine e longitudine e associati a un valore. Il livello di dettaglio dei dati varia con lo zoom.],
+    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come mappa geografica, con marker posizionati per latitudine e longitudine e associati a un valore. Il livello di dettaglio dei dati varia con lo zoom.],
     fonti: (c7("2.1"), ve1412("D40")),
     uc: ("05", "06", "06.1", "28"),
   ),
   (
     codice: "RFOB4.9", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire la configurazione dei widget in base ai dati da visualizzare.],
-    fonti: (),
+    descrizione: [Il sistema deve consentire di definire i dati di un widget, indicandone l'origine nel Data Warehouse, le misure, le dimensioni di raggruppamento e l'ordinamento. La definizione dei dati è indipendente dal tipo di visualizzazione scelto.],
+    fonti: (fonteOpenUp, ve1412("D38")),
     uc: ("05", "06", "06.1", "06.1.1", "06.2"),
   ),
   (
@@ -420,7 +422,7 @@
     codice: "RFOB4.12", tipo: "F", priorita: "OB",
     descrizione: [Le tabelle e le tabelle pivot devono mostrare inizialmente le prime 50-100 righe e caricarne altre con lo scorrimento, senza ricaricare la pagina.],
     fonti: (ve1412("D38"),),
-    uc: ("26.2", "27.2"),
+    uc: ("26", "27"),
   ),
   (
     codice: "RFOB4.13", tipo: "F", priorita: "OB",
@@ -438,7 +440,7 @@
     codice: "RFOB4.15", tipo: "F", priorita: "OB",
     descrizione: [Il sistema deve consentire lo zoom e lo spostamento della mappa geografica.],
     fonti: (),
-    uc: ("28.2",),
+    uc: ("28",),
   ),
   (
     codice: "RFOB4.16", tipo: "F", priorita: "OB",
@@ -452,6 +454,12 @@
     fonti: (fonteEmailErgon,),
     uc: ("24",),
   ),
+  (
+    codice: "RFOB4.18", tipo: "F", priorita: "OB",
+    descrizione: [Il sistema deve consentire di cambiare il tipo di visualizzazione di un widget senza ridefinirne i dati, tra i tipi compatibili con i dati definiti.],
+    fonti: (fonteOpenUp,),
+    uc: ("06.2",),
+  ),
 
   (
     codice: "RFOB5.1", tipo: "F", priorita: "OB",
@@ -461,7 +469,7 @@
   ),
   (
     codice: "RFOB5.2", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire il filtraggio dei dati per periodo temporale.],
+    descrizione: [Il sistema deve consentire il filtraggio dei dati per periodo temporale, indicando la data di inizio, la data di fine o entrambe.],
     fonti: (c7("2.1"),),
     uc: ("30.1",),
   ),
@@ -503,7 +511,7 @@
   ),
   (
     codice: "RFOB5.9", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve rifiutare un intervallo temporale con data di inizio successiva alla data di fine.],
+    descrizione: [Il sistema deve rifiutare un intervallo temporale in cui sono indicate entrambe le date e la data di inizio è successiva alla data di fine.],
     fonti: (),
     uc: ("30.1.1",),
   ),
@@ -630,12 +638,6 @@
     fonti: (ve0411("3.4"),),
     uc: ("10", "10.2"),
   ),
-  (
-    codice: "RFOB9.5", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire all'amministratore di gestione di abilitare e disabilitare funzionalità della piattaforma. Le funzionalità disabilitate vengono nascoste.],
-    fonti: (ve0411("3.4"),),
-    uc: ("11",),
-  ),
 
   (
     codice: "RFDE3.1", tipo: "F", priorita: "DE",
@@ -648,19 +650,19 @@
     codice: "RFDE4.1", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe mostrare, tramite tooltip, il valore esatto degli elementi dei grafici e dei marker della mappa.],
     fonti: (),
-    uc: ("25.1", "28.1"),
+    uc: ("25", "28"),
   ),
   (
     codice: "RFDE4.2", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire di ordinare le righe di una tabella per colonna.],
     fonti: (),
-    uc: ("26.1",),
+    uc: ("26",),
   ),
   (
     codice: "RFDE4.3", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire di espandere e comprimere i livelli di una tabella pivot.],
     fonti: (),
-    uc: ("27.1",),
+    uc: ("27",),
   ),
   (
     codice: "RFDE4.4", tipo: "F", priorita: "DE",
@@ -672,7 +674,7 @@
     codice: "RFDE4.5", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe consentire di nascondere e mostrare una serie o una fetta di un grafico dalla sua legenda.],
     fonti: (),
-    uc: ("25.2",),
+    uc: ("25",),
   ),
 
   // --- RFDE7 Assistente AI, desiderabili -----------------------------------
@@ -707,19 +709,19 @@
     uc: ("41",),
   ),
   (
-    codice: "RFDE7.7", tipo: "F", priorita: "DE",
+    codice: "RFDE7.6", tipo: "F", priorita: "DE",
     descrizione: [Il sistema dovrebbe mostrare, in un riquadro espandibile, le tabelle consultate e i passaggi seguiti dall'assistente AI per elaborare una risposta.],
     fonti: (ve0411("3.3"),),
     uc: ("40",),
   ),
   (
-    codice: "RFDE7.8", tipo: "F", priorita: "DE",
+    codice: "RFDE7.7", tipo: "F", priorita: "DE",
     descrizione: [L'assistente AI dovrebbe poter modificare la configurazione e i dati dei widget, ma non il loro aspetto grafico.],
     fonti: (ve1412("D39"),),
     uc: ("45",),
   ),
   (
-    codice: "RFDE7.9", tipo: "F", priorita: "DE",
+    codice: "RFDE7.8", tipo: "F", priorita: "DE",
     descrizione: [L'assistente AI dovrebbe poter proporre la rimozione di widget dalla dashboard, applicata solo dopo l'accettazione dell'amministratore.],
     fonti: (),
     uc: ("45",),
@@ -739,7 +741,7 @@
   ),
   (
     codice: "RFDE8.3", tipo: "F", priorita: "DE",
-    descrizione: [Il sistema dovrebbe consentire all'utente di impostare la durata di inattività della propria sessione, da `{{DURATA_SESSIONE_MIN}}` minuti fino al massimo stabilito dall'amministratore di gestione.],
+    descrizione: [Il sistema dovrebbe consentire all'utente di impostare la durata di inattività della propria sessione, da `{{DURATA_SESSIONE_MIN}}` minuti fino al massimo stabilito dall'amministratore di gestione, in alternativa ai 25 minuti previsti da RFOB2.8.],
     fonti: (),
     uc: ("20", "20.1"),
   ),
@@ -765,16 +767,16 @@
   ),
   (
     codice: "RFOP3.2", tipo: "F", priorita: "OP",
-    descrizione: [Il sistema dovrebbe consentire di duplicare una dashboard.],
+    descrizione: [Il sistema dovrebbe consentire di duplicare una dashboard, aprendone la copia nell'editor per il salvataggio.],
     fonti: (),
-    uc: ("49",),
+    uc: ("49", "05.1"),
   ),
 
   (
     codice: "RFOP4.1", tipo: "F", priorita: "OP",
     descrizione: [Il sistema dovrebbe consentire lo zoom su un intervallo dell'asse nei grafici a barre e a linee.],
     fonti: (),
-    uc: ("25.3",),
+    uc: ("25",),
   ),
 
   (
@@ -786,8 +788,8 @@
 
   (
     codice: "RFOP6.1", tipo: "F", priorita: "OP",
-    descrizione: [Il sistema dovrebbe consentire all'amministratore di gestione di disabilitare l'esportazione per singoli utenti.],
-    fonti: (ve1412("D49"),),
+    descrizione: [Il sistema dovrebbe consentire all'amministratore di gestione di abilitare e disabilitare l'esportazione per singoli utenti. La funzionalità disabilitata viene nascosta all'utente interessato.],
+    fonti: (ve0411("3.4"), ve1412("D49")),
     uc: ("11",),
   ),
 
@@ -795,19 +797,19 @@
   (
     codice: "RQOB1", tipo: "Q", priorita: "OB",
     descrizione: [L’interfaccia web deve adattare la disposizione dei contenuti alle dimensioni dello schermo, mantenendo consultabili dashboard e tabelle su desktop e tablet.],
-    fonti: (link(linkCapitolato)[C7 §2.1], link(linkVerbaleEsterno)[VE 13/11/2026, D18.3]),
+    fonti: (link(linkCapitolato)[C7 §2.1], link(linkVerbaleEsterno)[VE 2026-11-13, D18.3]),
     uc: (),
   ),
   (
     codice: "RQOB2", tipo: "Q", priorita: "OB",
     descrizione: [Le risposte generate dall’assistente AI devono essere coerenti con i dati e i metadati pertinenti alla richiesta dell’utente.],
-    fonti: (link(linkCapitolato)[C7 §3], link(linkVerbaleErgon04)[VE 04/11/2026, §3.3]),
+    fonti: (link(linkCapitolato)[C7 §3], link(linkVerbaleErgon04)[VE 2026-11-04, §3.3]),
     uc: (),
   ),
   (
     codice: "RQOB3", tipo: "Q", priorita: "OB",
     descrizione: [Il sistema deve impedire a un utente autenticato di consultare o modificare una dashboard per la quale non dispone dei permessi, anche in caso di richiesta diretta tramite API. La revoca di un permesso ha effetto dalla richiesta successiva dell'utente.],
-    fonti: (link(linkCapitolato)[C7 §2.1], link(linkVerbaleErgon04)[VE 04/11/2026, §3.4], [Analisi interna del gruppo]),
+    fonti: (link(linkCapitolato)[C7 §2.1], link(linkVerbaleErgon04)[VE 2026-11-04, §3.4], [Analisi interna del gruppo]),
     uc: ("04", "06", "07", "22"),
   ),
   (
@@ -825,7 +827,7 @@
   (
     codice: "RQOB6", tipo: "Q", priorita: "OB",
     descrizione: [Il gruppo deve verificare le risposte dell’assistente AI mediante una suite di test empirici che associ a ciascuna richiesta di prova una risposta attesa con cui confrontare il risultato ottenuto.],
-    fonti: (link(linkVerbaleErgon04)[VE 04/11/2026, §3.3],),
+    fonti: (link(linkVerbaleErgon04)[VE 2026-11-04, §3.3],),
     uc: (),
   ),
   (
@@ -862,7 +864,7 @@
     codice: "RQOB12", tipo: "Q", priorita: "OB",
     descrizione: [Se il fornitore del modello linguistico è irraggiungibile, la chiave API non è valida, la risposta supera il tempo massimo o l'interrogazione generata non è valida, il sistema deve informare l'utente senza bloccare il resto della piattaforma.],
     fonti: (),
-    uc: ("39", "40", "41", "42", "45"),
+    uc: ("39", "39.4", "39.5", "39.6", "39.7", "40", "41", "42", "45"),
   ),
 
   // --- Qualità, desiderabili -----------------------------------------------
@@ -875,7 +877,7 @@
   (
     codice: "RQDE2", tipo: "Q", priorita: "DE",
     descrizione: [Per la selezione esportata, le intestazioni, i valori e le aggregazioni presenti nel file devono corrispondere a quelli della visualizzazione di origine al momento dell’esportazione, senza omissioni. Fa eccezione l'espansione dei livelli delle tabelle pivot esportate in Excel, prevista da RFOB6.2.],
-    fonti: (fonteIssue104, link(linkVerbaleEsterno)[VE 13/11/2026, D18.4]),
+    fonti: (fonteIssue104, link(linkVerbaleEsterno)[VE 2026-11-13, D18.4]),
     uc: ("37", "38", "48"),
   ),
   (
@@ -1229,9 +1231,9 @@
   (
     id: "05.1",
     titolo: [Visualizzazione dell'errore di dati della nuova dashboard non validi],
-    errore-di: ("05",),
+    errore-di: ("05", "49"),
     attori-primari: [Amministratore],
-    precondizioni: [L'amministratore sta creando una dashboard.],
+    precondizioni: [L'amministratore sta creando o duplicando una dashboard.],
     trigger: [Il sistema rileva che i dati inseriti non sono validi, ad esempio perché manca il titolo.],
     scenario: (
       [Il sistema segnala i dati non validi.],
@@ -1281,7 +1283,7 @@
   ),
   (
     id: "06.1.1",
-    titolo: [Visualizzazione dell'errore di configurazione incompleta],
+    titolo: [Visualizzazione errore di configurazione incompleta],
     errore-di: ("06.1", "06.2"),
     attori-primari: [Amministratore],
     precondizioni: [L'amministratore sta configurando un widget.],
@@ -1300,7 +1302,8 @@
     trigger: [L'amministratore seleziona un widget da modificare.],
     scenario: (
       [Il sistema mostra la configurazione attuale del widget.],
-      [L'amministratore ne modifica uno o più elementi.],
+      [L'amministratore modifica uno o più elementi: i dati (origine, misure, dimensioni, ordinamento), il tipo di visualizzazione o le opzioni.],
+      [Se cambia il tipo di visualizzazione, il sistema propone i tipi compatibili con i dati definiti e conserva la definizione dei dati già impostata.],
       [Il sistema mostra il widget aggiornato.],
     ),
     postcondizioni: [Il widget usa la nuova configurazione. La modifica diventa definitiva con il salvataggio della dashboard.],
@@ -1616,7 +1619,7 @@
     titolo: [Scadenza della sessione per inattività],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha una sessione autenticata attiva.],
-    trigger: [La sessione resta inattiva oltre il tempo massimo previsto, pari a 25 minuti o alla durata impostata dall'utente (si veda @uc-20).],
+    trigger: [La sessione resta inattiva oltre il tempo massimo previsto, pari a 25 minuti oppure, se l'utente l'ha impostata, alla durata da lui scelta (si veda @uc-20).],
     scenario: (
       [Il sistema rileva che la sessione è rimasta inattiva oltre il tempo massimo previsto.],
       [Il sistema termina la sessione dell'utente.],
@@ -1943,7 +1946,7 @@
     titolo: [Consultazione di una scheda KPI],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una scheda KPI.],
-    trigger: [L'utente osserva la scheda per conoscere il valore di un indicatore.],
+    trigger: [L'utente richiede di consultare la scheda per conoscere il valore di un indicatore.],
     scenario: (
       [Il sistema mostra il nome e il valore dell'indicatore.],
       [Se il confronto è stato configurato, il sistema mostra la variazione percentuale rispetto all'anno precedente.],
@@ -1955,148 +1958,57 @@
     titolo: [Consultazione di un grafico],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene un grafico a barre, a linee, a torta o un indicatore a quadrante.],
-    trigger: [L'utente osserva il grafico per analizzare i dati.],
+    trigger: [L'utente richiede di consultare il grafico per analizzare i dati.],
     scenario: (
       [Il sistema mostra i dati nella forma grafica configurata, con la legenda e le percentuali quando previste dal tipo di grafico.],
-      [L'utente legge i valori e può interagire con il grafico (@uc-25.1, @uc-25.2, @uc-25.3).],
+      [L'utente legge i valori.],
+      [L'utente può indicare un elemento del grafico, ad esempio una barra, un punto o una fetta. Il sistema mostra in un tooltip il valore esatto dell'elemento.],
+      [L'utente può selezionare una voce della legenda. Il sistema nasconde la serie o la fetta corrispondente oppure, se è già nascosta, la mostra di nuovo.],
+      [Nei grafici a barre e a linee l'utente può selezionare un intervallo dell'asse. Il sistema mostra in dettaglio i soli dati dell'intervallo selezionato.],
     ),
-    postcondizioni: [L'utente ha consultato i dati rappresentati dal grafico. La configurazione salvata non cambia.],
-  ),
-  (
-    id: "25.1",
-    titolo: [Ispezione di un valore del grafico],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando un grafico.],
-    trigger: [L'utente indica un elemento del grafico, ad esempio una barra, un punto o una fetta.],
-    scenario: (
-      [Il sistema mostra in un tooltip il valore esatto dell'elemento.],
-    ),
-    postcondizioni: [L'utente visualizza il valore esatto dell'elemento indicato.],
-  ),
-  (
-    id: "25.2",
-    titolo: [Attivazione e disattivazione di un elemento dalla legenda],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando un grafico dotato di legenda.],
-    trigger: [L'utente seleziona una voce della legenda.],
-    scenario: (
-      [Il sistema nasconde la serie o la fetta corrispondente oppure, se è già nascosta, la mostra di nuovo.],
-    ),
-    postcondizioni: [Il grafico mostra solo gli elementi attivi nella legenda. La configurazione salvata non cambia.],
-  ),
-  (
-    id: "25.3",
-    titolo: [Zoom su un intervallo dell'asse],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando un grafico a barre o a linee.],
-    trigger: [L'utente seleziona un intervallo dell'asse.],
-    scenario: (
-      [Il sistema mostra in dettaglio i soli dati dell'intervallo selezionato.],
-    ),
-    postcondizioni: [Il grafico mostra l'intervallo selezionato. La configurazione salvata non cambia.],
+    postcondizioni: [L'utente ha consultato i dati rappresentati dal grafico. Il grafico mostra solo gli elementi attivi nella legenda e l'intervallo selezionato. La configurazione salvata non cambia.],
   ),
   (
     id: "26",
     titolo: [Consultazione di una tabella],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una tabella.],
-    trigger: [L'utente osserva la tabella per analizzare i dati.],
+    trigger: [L'utente richiede di consultare la tabella per analizzare i dati.],
     scenario: (
       [Il sistema mostra le intestazioni e le prime 50-100 righe della tabella.],
-      [L'utente legge i dati e può ordinarli (@uc-26.1) o caricare altre righe (@uc-26.2).],
+      [L'utente legge i dati.],
+      [L'utente può selezionare l'intestazione di una colonna. Il sistema ordina le righe in base ai valori della colonna selezionata.],
+      [Se la tabella ha altre righe, l'utente può scorrerla fino alle ultime righe mostrate. Il sistema carica le righe successive senza ricaricare la pagina.],
     ),
-    postcondizioni: [L'utente ha consultato i dati della tabella. La configurazione salvata non cambia.],
-  ),
-  (
-    id: "26.1",
-    titolo: [Ordinamento di una tabella per colonna],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando una tabella.],
-    trigger: [L'utente seleziona l'intestazione di una colonna.],
-    scenario: (
-      [Il sistema ordina le righe in base ai valori della colonna selezionata.],
-    ),
-    postcondizioni: [La tabella mostra le righe nel nuovo ordine. La configurazione salvata non cambia.],
-  ),
-  (
-    id: "26.2",
-    titolo: [Caricamento di ulteriori righe di una tabella],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando una tabella con altre righe da mostrare.],
-    trigger: [L'utente scorre la tabella fino alle ultime righe mostrate.],
-    scenario: (
-      [Il sistema carica le righe successive senza ricaricare la pagina.],
-    ),
-    postcondizioni: [La tabella mostra anche le righe successive.],
+    postcondizioni: [L'utente ha consultato i dati della tabella, nell'ordine scelto. La configurazione salvata non cambia.],
   ),
   (
     id: "27",
     titolo: [Consultazione di una tabella pivot],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una tabella pivot.],
-    trigger: [L'utente osserva la tabella pivot per analizzare dati aggregati.],
+    trigger: [L'utente richiede di consultare la tabella pivot per analizzare dati aggregati.],
     scenario: (
       [Il sistema mostra le prime 50-100 righe dei dati aggregati, secondo le righe, le colonne e le misure configurate.],
-      [L'utente legge i dati e può espandere o comprimere i livelli (@uc-27.1) o caricare altre righe (@uc-27.2).],
+      [L'utente legge i dati.],
+      [Se la tabella pivot ha più livelli, l'utente può selezionare un livello da espandere o comprimere. Il sistema mostra le righe di dettaglio del livello oppure, se sono già visibili, le nasconde.],
+      [Se la tabella pivot ha altre righe, l'utente può scorrerla fino alle ultime righe mostrate. Il sistema carica le righe successive senza ricaricare la pagina.],
     ),
-    postcondizioni: [L'utente ha consultato i dati aggregati. La configurazione salvata non cambia.],
-  ),
-  (
-    id: "27.1",
-    titolo: [Espansione e compressione dei livelli di una tabella pivot],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando una tabella pivot con più livelli.],
-    trigger: [L'utente seleziona un livello da espandere o comprimere.],
-    scenario: (
-      [Il sistema mostra le righe di dettaglio del livello oppure, se sono già visibili, le nasconde.],
-    ),
-    postcondizioni: [La tabella pivot mostra i livelli scelti dall'utente. La configurazione salvata non cambia.],
-  ),
-  (
-    id: "27.2",
-    titolo: [Caricamento di ulteriori righe di una tabella pivot],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando una tabella pivot con altre righe da mostrare.],
-    trigger: [L'utente scorre la tabella pivot fino alle ultime righe mostrate.],
-    scenario: (
-      [Il sistema carica le righe successive senza ricaricare la pagina.],
-    ),
-    postcondizioni: [La tabella pivot mostra anche le righe successive.],
+    postcondizioni: [L'utente ha consultato i dati aggregati, ai livelli scelti. La configurazione salvata non cambia.],
   ),
   (
     id: "28",
     titolo: [Consultazione di una mappa geografica],
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente sta consultando una dashboard che contiene una mappa geografica.],
-    trigger: [L'utente osserva la mappa per analizzare la distribuzione dei dati sul territorio.],
+    trigger: [L'utente richiede di consultare la mappa per analizzare la distribuzione dei dati sul territorio.],
     scenario: (
       [Il sistema mostra sulla mappa i marker, posizionati per latitudine e longitudine e associati a un valore.],
-      [L'utente legge i dati e può ispezionare un marker (@uc-28.1) o cambiare l'area visualizzata (@uc-28.2).],
+      [L'utente legge i dati.],
+      [L'utente può indicare un marker. Il sistema mostra in un tooltip la posizione e il valore associati al marker.],
+      [L'utente può cambiare il livello di zoom o trascinare la mappa. Il sistema mostra la nuova area e adegua il dettaglio dei dati allo zoom: più aggregati con uno zoom minore, più dettagliati con uno zoom maggiore.],
     ),
-    postcondizioni: [L'utente ha consultato i dati geografici. La configurazione salvata non cambia.],
-  ),
-  (
-    id: "28.1",
-    titolo: [Ispezione di un marker della mappa],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando una mappa geografica che contiene almeno un marker.],
-    trigger: [L'utente indica un marker.],
-    scenario: (
-      [Il sistema mostra la posizione e il valore associati al marker.],
-    ),
-    postcondizioni: [L'utente visualizza i dati del marker indicato.],
-  ),
-  (
-    id: "28.2",
-    titolo: [Zoom e spostamento della mappa],
-    attori-primari: [Utente autenticato],
-    precondizioni: [L'utente sta consultando una mappa geografica.],
-    trigger: [L'utente cambia il livello di zoom o trascina la mappa.],
-    scenario: (
-      [Il sistema mostra la nuova area della mappa.],
-      [Il sistema adegua il dettaglio dei dati allo zoom: più aggregati con uno zoom minore, più dettagliati con uno zoom maggiore.],
-    ),
-    postcondizioni: [La mappa mostra l'area e il livello di dettaglio scelti dall'utente. La configurazione salvata non cambia.],
+    postcondizioni: [L'utente ha consultato i dati geografici nell'area e al livello di dettaglio scelti. La configurazione salvata non cambia.],
   ),
   (
     id: "29",
@@ -2140,10 +2052,14 @@
     precondizioni: [L'utente sta consultando una dashboard.],
     trigger: [L'utente richiede di filtrare i dati per periodo.],
     scenario: (
-      [L'utente indica la data di inizio e la data di fine del periodo.],
+      [L'utente indica la data di inizio, la data di fine o entrambe.],
       [Il sistema aggiorna i widget che hanno una relazione con il periodo.],
     ),
     postcondizioni: [I widget interessati mostrano solo i dati del periodo scelto.],
+    alternativi: (
+      [*Una sola data indicata.* Se manca la data di fine, il periodo comprende tutti i dati dalla data di inizio in poi. Se manca la data di inizio, comprende tutti i dati fino alla data di fine. In entrambi i casi non viene eseguito alcun controllo sull'ordine delle date.],
+      [*Nessuna data indicata.* Il filtro per periodo non viene applicato.],
+    ),
     errori: (
       [*Intervallo temporale non valido.* Il filtro non viene applicato (si veda @uc-30.1.1).],
     ),
@@ -2154,7 +2070,7 @@
     errore-di: ("30.1",),
     attori-primari: [Utente autenticato],
     precondizioni: [L'utente ha indicato un periodo per il filtro.],
-    trigger: [Il sistema rileva che la data di inizio è successiva alla data di fine.],
+    trigger: [Il sistema rileva che sono indicate entrambe le date e che la data di inizio è successiva alla data di fine.],
     scenario: (
       [Il sistema segnala che l'intervallo non è valido.],
       [L'utente visualizza il messaggio e può correggere le date.],
@@ -2364,6 +2280,10 @@
       [*Limite di utilizzo raggiunto.* La domanda non riceve risposta (si veda @uc-39.1).],
       [*Domanda fuori ambito.* L'utente può riformulare la domanda (si veda @uc-39.2).],
       [*Nessun dato per la domanda.* L'utente può riformulare la domanda (si veda @uc-39.3).],
+      [*Fornitore del modello linguistico non raggiungibile.* La domanda non riceve risposta (si veda @uc-39.4).],
+      [*Chiave API non valida o scaduta.* La domanda non riceve risposta (si veda @uc-39.5).],
+      [*Tempo massimo di risposta superato.* La domanda non riceve risposta (si veda @uc-39.6).],
+      [*Interrogazione non valida.* L'utente può riformulare la domanda (si veda @uc-39.7).],
     ),
   ),
   (
@@ -2408,6 +2328,62 @@
     postcondizioni: [La domanda non riceve una risposta sui dati.],
   ),
   (
+    id: "39.4",
+    titolo: [Visualizzazione dell'errore di fornitore del modello linguistico non raggiungibile],
+    errore-di: ("39", "41", "42", "45"),
+    attori-primari: [Utente autenticato],
+    attori-secondari: [Fornitore del modello linguistico],
+    precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
+    trigger: [Il sistema rileva che il fornitore del modello linguistico non è raggiungibile.],
+    scenario: (
+      [Il sistema informa l'utente che l'assistente AI non è al momento disponibile e che può riprovare più tardi.],
+      [L'utente visualizza il messaggio nel pannello della chat.],
+    ),
+    postcondizioni: [La richiesta non riceve risposta. Il resto della piattaforma resta utilizzabile.],
+  ),
+  (
+    id: "39.5",
+    titolo: [Visualizzazione dell'errore di chiave API non valida o scaduta],
+    errore-di: ("39", "41", "42", "45"),
+    attori-primari: [Utente autenticato],
+    attori-secondari: [Fornitore del modello linguistico],
+    precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
+    trigger: [Il fornitore del modello linguistico rifiuta la richiesta perché la chiave API non è valida o è scaduta.],
+    scenario: (
+      [Il sistema informa l'utente che l'assistente AI non è utilizzabile per un problema di configurazione e che deve rivolgersi all'amministratore di gestione.],
+      [L'utente visualizza il messaggio nel pannello della chat.],
+    ),
+    postcondizioni: [La richiesta non riceve risposta. Il resto della piattaforma resta utilizzabile. L'amministratore di gestione può aggiornare la chiave (si veda @uc-10).],
+  ),
+  (
+    id: "39.6",
+    titolo: [Visualizzazione dell'errore di tempo massimo di risposta superato],
+    errore-di: ("39", "41", "42", "45"),
+    attori-primari: [Utente autenticato],
+    attori-secondari: [Fornitore del modello linguistico],
+    precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
+    trigger: [Il sistema rileva che la risposta non è arrivata entro il tempo massimo previsto.],
+    scenario: (
+      [Il sistema interrompe l'elaborazione e informa l'utente che la risposta non è arrivata in tempo.],
+      [L'utente visualizza il messaggio nel pannello della chat e può riprovare.],
+    ),
+    postcondizioni: [La richiesta non riceve risposta. Il resto della piattaforma resta utilizzabile.],
+  ),
+  (
+    id: "39.7",
+    titolo: [Visualizzazione dell'errore di interrogazione non valida],
+    errore-di: ("39", "45"),
+    attori-primari: [Utente autenticato],
+    attori-secondari: [Fornitore del modello linguistico],
+    precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
+    trigger: [Il sistema rileva che l'interrogazione generata dall'assistente AI non è valida o non termina entro il tempo massimo previsto.],
+    scenario: (
+      [Il sistema interrompe l'interrogazione e informa l'utente che non è stato possibile ottenere i dati richiesti.],
+      [L'utente visualizza il messaggio e può riformulare la richiesta.],
+    ),
+    postcondizioni: [La richiesta non riceve risposta sui dati. Il resto della piattaforma resta utilizzabile.],
+  ),
+  (
     id: "40",
     titolo: [Visualizzazione del dettaglio di una risposta],
     attori-primari: [Utente autenticato],
@@ -2434,6 +2410,9 @@
     postcondizioni: [L'utente visualizza gli insight sulla dashboard.],
     errori: (
       [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-39.1).],
+      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-39.4).],
+      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-39.5).],
+      [*Tempo massimo di risposta superato.* La richiesta non riceve risposta (si veda @uc-39.6).],
     ),
   ),
   (
@@ -2451,6 +2430,9 @@
     postcondizioni: [L'utente visualizza la spiegazione dei dati mostrati dal widget.],
     errori: (
       [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-39.1).],
+      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-39.4).],
+      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-39.5).],
+      [*Tempo massimo di risposta superato.* La richiesta non riceve risposta (si veda @uc-39.6).],
     ),
   ),
   (
@@ -2504,6 +2486,10 @@
     ),
     errori: (
       [*Limite di utilizzo raggiunto.* La richiesta non riceve risposta (si veda @uc-39.1).],
+      [*Fornitore del modello linguistico non raggiungibile.* La richiesta non riceve risposta (si veda @uc-39.4).],
+      [*Chiave API non valida o scaduta.* La richiesta non riceve risposta (si veda @uc-39.5).],
+      [*Tempo massimo di risposta superato.* La richiesta non riceve risposta (si veda @uc-39.6).],
+      [*Interrogazione non valida.* L'amministratore può riformulare la richiesta (si veda @uc-39.7).],
     ),
   ),
   (
@@ -2566,9 +2552,22 @@
     trigger: [L'amministratore richiede di duplicare una dashboard.],
     scenario: (
       [L'amministratore seleziona la dashboard da duplicare.],
-      [Il sistema crea una nuova dashboard con la stessa configurazione.],
+      [Il sistema crea una copia con la stessa configurazione, propone come titolo «Copia di» seguito dal titolo originale e apre l'editor.],
+      [L'amministratore può modificare il titolo e la composizione della copia con le funzioni dell'editor, descritte nei sottocasi di @uc-06.],
+      [L'amministratore conferma il salvataggio.],
+      [Il sistema registra la copia nella persistenza come nuova dashboard.],
     ),
-    postcondizioni: [La copia appartiene all'amministratore che l'ha creata ed è indipendente dalla dashboard originale. I permessi di visualizzazione dell'originale non vengono copiati.],
+    postcondizioni: [La copia è stata salvata, appartiene all'amministratore che l'ha creata ed è indipendente dalla dashboard originale. I permessi di visualizzazione dell'originale non vengono copiati.],
+    alternativi: (
+      [*Annullamento.* Se l'amministratore esce dall'editor senza confermare il salvataggio, la copia non viene creata e la dashboard originale non cambia.],
+    ),
+    errori: (
+      [*Dati non validi.* La copia non viene salvata finché i dati non sono corretti, ad esempio perché manca il titolo (si veda @uc-05.1).],
+    ),
+    note: (
+      ([Titolo], [I titoli delle dashboard non devono essere univoci: la copia può avere lo stesso titolo dell'originale.]),
+      ([Conflitto di salvataggio], [La copia è una nuova dashboard: il suo salvataggio non può sovrascrivere le modifiche di un altro utente.]),
+    ),
   ),
 )
 
@@ -2592,12 +2591,9 @@
 
 // --- Link -----------------------------------------------------------------
 
-// Etichette: intestazione di un caso d'uso, riga di un requisito nella sua
-// tabella e riga dello stesso requisito nella matrice di tracciamento.
+// Etichette: intestazione di un caso d'uso e riga di un requisito nella sua tabella.
 #let _etichetta-uc(id) = label("uc-" + id)
 #let _etichetta-req(codice) = label("req-" + codice)
-
-#let _etichetta-traccia(codice) = label("traccia-" + codice)
 
 #let link-uc(id) = bulhref(_etichetta-uc(id), "UC_" + id)
 #let link-req(codice) = bulhref(_etichetta-req(codice), codice)
@@ -2633,7 +2629,7 @@
   (auto, 1fr, 0.42fr, auto),
   ([Codice], [Descrizione], [Fonti], [UC]),
   elenco.map(r => (
-    table.cell(breakable: false)[#metadata(r.codice)#_etichetta-req(r.codice)#bulhref(_etichetta-traccia(r.codice), r.codice)],
+    table.cell(breakable: false)[#metadata(r.codice)#_etichetta-req(r.codice)#r.codice],
     table.cell(breakable: false, r.descrizione),
     table.cell(breakable: false, {
       set par(justify: false)
@@ -2771,7 +2767,7 @@
   (1fr, 2fr),
   ([Requisito], [Casi d'uso associati]),
   requisiti.map(r => (
-    [#metadata(r.codice)#_etichetta-traccia(r.codice)#link-req(r.codice)],
+    [#metadata(r.codice)#link-req(r.codice)],
     _o-trattino(r.uc.map(link-uc), [, ]),
   )),
   [Tracciamento dai requisiti ai casi d'uso],

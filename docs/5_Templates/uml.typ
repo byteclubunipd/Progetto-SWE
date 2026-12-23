@@ -26,12 +26,18 @@
 //   attore(pos, nome, id)                  attore umano (omino)
 //   attore-sistema(pos, nome, id)          attore non umano (servizio esterno)
 //   caso-uso(pos, codice, titolo, id)      caso d'uso
+//   caso-uso-da(casi, pos, id)             caso d'uso con codice e titolo letti dai dati
 //   riquadro(nome, id, racchiudi: (..), titolo-pos: (x, y))
 //                                          sottosistema, annidabile
 //   associazione(a, b), includi(a, b), generalizza(figlio, padre)
+//   associazione(a, b, mira: (x, y))      linea agganciata a `b` dal lato di (x, y)
 //   estende(a, b)                          estensione
 //   estende(a, b, condizione: [..], nota: (x, y))
 //                                          estensione con la condizione in una nota
+//
+// Diagrammi composti automaticamente a partire dai dati dei casi d'uso:
+//   diagramma-generale-uc(..)              tutti i casi d'uso, divisi per area
+//   diagramma-dettaglio-uc(..)             un caso d'uso e i suoi sottocasi
 // ============================================================================
 
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
@@ -60,8 +66,24 @@
 // Elementi
 // ---------------------------------------------------------------------------
 
+// Contorno dell'attore usato per agganciare le linee (non è disegnato): stretto
+// quanto l'omino nella parte alta, largo quanto il nome nella parte bassa. Con il
+// rettangolo dell'intero nodo, largo quanto il nome, le linee orizzontali
+// partirebbero lontano dall'omino.
+#let _forma-attore = (node, extrude) => {
+  let (w, h) = node.size.map(d => d / 2 + extrude)
+  // Omino: 24pt × 38pt sotto il margine interno di 2pt; poi 4pt di spazio e il nome.
+  let omino = 12pt + extrude
+  let sotto-omino = h - extrude - 2pt - 38pt - 2pt
+  fletcher.cetz.draw.line(
+    (-omino, h), (omino, h), (omino, sotto-omino), (w, sotto-omino),
+    (w, -h), (-w, -h), (-w, sotto-omino), (-omino, sotto-omino),
+    close: true,
+  )
+}
+
 // Attore: omino stilizzato con il nome sotto.
-#let attore(pos, nome, id) = node(pos, name: id, stroke: none, inset: 2pt)[
+#let attore(pos, nome, id) = node(pos, name: id, shape: _forma-attore, stroke: none, inset: 2pt)[
   #set text(size: uml-dimensione-testo)
   #stack(
     dir: ttb,
@@ -106,12 +128,60 @@
   #align(center)[*#codice* \ #titolo]
 ]
 
+// Titolo di un caso d'uso letto dai suoi dati (servono `id` e `titolo`).
+#let _titolo-uc(casi, id) = {
+  let trovati = casi.filter(c => c.id == id)
+  assert(trovati.len() == 1, message: "diagramma: UC_" + id + " non esiste tra i casi d'uso")
+  trovati.first().titolo
+}
+
+// Ellisse che contiene davvero il testo. fletcher inscrive l'ellisse nel riquadro
+// del nodo (testo più margine): gli angoli del testo possono uscirne quando la riga
+// più lunga è la prima o l'ultima. Qui i raggi sono ingranditi quanto basta perché
+// gli angoli del testo, a `margine` dal bordo del riquadro, cadano dentro l'ellisse
+// con almeno `scarto` di distanza dal bordo.
+#let _forma-ellisse-uc(margine, scarto: 4pt) = (node, extrude) => {
+  let (a, b) = node.size.map(d => d / 2)
+  let (x, y) = (a - margine + scarto, b - margine + scarto)
+  let s = calc.max(1, calc.sqrt(calc.pow(x / a, 2) + calc.pow(y / b, 2)))
+  fletcher.cetz.draw.circle((0, 0), radius: (a * s + extrude, b * s + extrude))
+}
+
+// Ellisse di larghezza fissa: il titolo va a capo da solo.
+#let _ellisse-uc(pos, nome, codice, titolo, larghezza) = node(
+  pos,
+  name: nome,
+  shape: _forma-ellisse-uc(10pt),
+  fill: uml-riempimento,
+  stroke: uml-tratto-uc,
+  inset: 10pt,
+  box(width: larghezza, {
+    set text(size: uml-dimensione-testo)
+    set par(justify: false, leading: 0.5em)
+    align(center)[*#codice* \ #titolo]
+  }),
+)
+
+// Caso d'uso con codice e titolo letti dai dati, così il diagramma resta allineato
+// alla scheda. Il nodo si chiama <ucID>, con il punto sostituito da un trattino
+// (ad esempio <uc04> o <uc06-1>).
+#let caso-uso-da(casi, pos, id, larghezza: 42mm) = _ellisse-uc(
+  pos, label("uc" + id.replace(".", "-")), "UC_" + id, _titolo-uc(casi, id), larghezza,
+)
+
 // ---------------------------------------------------------------------------
 // Relazioni
 // ---------------------------------------------------------------------------
 
 // Associazione attore - caso d'uso.
-#let associazione(a, b) = edge(a, b, "-", stroke: uml-tratto-linea)
+// `mira`: coordinate di un punto dentro `b` verso cui tracciare la linea, che resta
+// tagliata sul bordo di `b`. Serve a spostare il punto di aggancio, ad esempio in
+// basso a sinistra, quando la linea verso il centro sfiorerebbe un'ellisse vicina.
+#let associazione(a, b, mira: none) = if mira == none {
+  edge(a, b, "-", stroke: uml-tratto-linea)
+} else {
+  edge(a, mira, "-", snap-to: (auto, b), stroke: uml-tratto-linea)
+}
 
 // Etichetta di una relazione tratteggiata: «tipo» e, se presente, [condizione].
 #let uml-larghezza-etichetta = 38mm
@@ -122,9 +192,9 @@
 
 // Nota UML (foglietto con l'angolo piegato) che contiene una condizione.
 #let uml-larghezza-nota = 38mm
-#let _foglietto(condizione) = context {
+#let _foglietto(condizione, larghezza: uml-larghezza-nota) = context {
   let piega = 8pt
-  let corpo = box(width: uml-larghezza-nota, inset: 8pt, align(center, {
+  let corpo = box(width: larghezza, inset: 8pt, align(center, {
     set text(size: uml-dimensione-etichetta)
     set par(justify: false, leading: 0.5em)
     [Condizione: \ #condizione]
@@ -160,10 +230,11 @@
     )
   }
   assert(condizione != none, message: "estende: `nota` richiede anche `condizione`")
-  let id-nota = label(str(a) + "-condizione")
+  // Il nome contiene entrambi i casi d'uso: un caso che ne estende due ha due note distinte.
+  let id-nota = label(str(a) + "-" + str(b) + "-condizione")
   (
     edge(id-nota, (a, 50%, b), "-", stroke: uml-tratto-pallini),
-    node(nota, name: id-nota, stroke: none, inset: 0pt, _foglietto(condizione)),
+    node(nota, name: id-nota, shape: fletcher.shapes.rect, stroke: none, inset: 0pt, _foglietto(condizione)),
     edge(
       a, b, marks: (none, uml-punta),
       stroke: uml-tratto-tratteggiato,
@@ -233,26 +304,34 @@
   scale(f * 100%, reflow: true, contenuto)
 })
 
-// Bordo del riquadro di sistema con la linguetta in alto a sinistra (frame UML).
-#let _forma-cornice(titolo, larghezza, altezza) = (node, extrude) => {
+// Bordo del riquadro di sistema, con il nome del sistema sopra l'angolo in alto a
+// destra e, se c'è `titolo`, la linguetta in alto a sinistra (frame UML).
+// Il nome è disegnato rispetto al riquadro e non al diagramma: gli attori esterni,
+// come quelli «system» a destra, non lo spostano.
+#let _forma-sistema(nome, titolo, larghezza, altezza) = (node, extrude) => {
   let draw = fletcher.cetz.draw
   let (w, h) = node.size.map(d => d / 2 + extrude)
   let taglio = 7pt
   draw.rect((-w, -h), (+w, +h))
-  draw.line(
-    (-w, h), (-w + larghezza, h), (-w + larghezza, h - altezza + taglio),
-    (-w + larghezza - taglio, h - altezza), (-w, h - altezza),
-    close: true, fill: white,
-  )
-  draw.content((-w + larghezza / 2, h - altezza / 2), titolo)
+  if titolo != none {
+    draw.line(
+      (-w, h), (-w + larghezza, h), (-w + larghezza, h - altezza + taglio),
+      (-w + larghezza - taglio, h - altezza), (-w, h - altezza),
+      close: true, fill: white,
+    )
+    draw.content((-w + larghezza / 2, h - altezza / 2), titolo)
+  }
+  if extrude == 0pt { draw.content((w, h + 5pt), nome, anchor: "south-east") }
 }
 
-// `nome-sistema`: nome del sistema, scritto fuori dal riquadro in alto a destra.
+// `nome-sistema`: nome del sistema, scritto sopra il riquadro, in alto a destra.
 // `cornice`: testo della linguetta in alto a sinistra, cioè il caso d'uso (o il gruppo
 //   di casi d'uso) che il diagramma descrive. Senza, il riquadro non ha linguetta.
 // `racchiudi`: id dei casi d'uso interni al riquadro (gli attori restano fuori).
 // `titolo-pos`: coordinate dello spazio riservato alla linguetta, di solito sopra il primo caso d'uso.
 //   Ignorato se non c'è `cornice`.
+//   `riserva-larghezza: false` riserva solo l'altezza della linguetta, quando il riquadro
+//   è comunque più largo: così un titolo lungo non allarga la colonna in cui sta.
 // `scala-minima`: riduzione massima consentita per far stare il diagramma nella pagina.
 // `elementi`: attori, casi d'uso, riquadri e relazioni.
 #let diagramma-uc(
@@ -260,6 +339,7 @@
   cornice: none,
   racchiudi: (),
   titolo-pos: (1, -0.6),
+  riserva-larghezza: true,
   spazio: (36mm, 20mm),
   scala-minima: uml-scala-minima,
   ..elementi,
@@ -279,9 +359,8 @@
   let misura = measure(titolo)
   let larghezza = misura.width + 26pt
   let altezza = misura.height + 14pt
-  let forma = if cornice == none { fletcher.shapes.rect } else {
-    _forma-cornice(titolo, larghezza, altezza)
-  }
+  let nome = text(size: uml-dimensione-titolo, weight: "bold", nome-sistema)
+  let forma = _forma-sistema(nome, titolo, larghezza, altezza)
 
   let disegno = diagram(
     spacing: spazio,
@@ -290,7 +369,7 @@
     // Lo spazio per la linguetta si riserva solo se la linguetta c'è.
     ..if cornice != none {(
       node(titolo-pos, name: <uml-titolo-sistema>, stroke: none,
-        box(width: calc.max(1pt, larghezza - 28pt), height: altezza)),
+        box(width: if riserva-larghezza { calc.max(1pt, larghezza - 28pt) } else { 1pt }, height: altezza)),
     )},
     node(
       enclose: racchiudi + note + if cornice != none { (<uml-titolo-sistema>,) } else { () },
@@ -303,13 +382,7 @@
       inset: 14pt,
     ),
   )
-  let nome = text(size: uml-dimensione-titolo, weight: "bold", nome-sistema)
-  let larghezza-totale = calc.max(measure(disegno).width, measure(nome).width)
-  _adatta-larghezza(scala-minima, box(width: larghezza-totale, stack(
-    spacing: 5pt,
-    align(right, nome),
-    disegno,
-  )))
+  _adatta-larghezza(scala-minima, disegno)
 }
 
 // Diagramma di soli attori (con eventuali generalizzazioni), senza riquadro di sistema.
@@ -467,6 +540,148 @@
   diagramma-uc(
     nome-sistema,
     racchiudi: riquadri,
+    spazio: spazio,
+    scala-minima: scala-minima,
+    ..elementi,
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Diagramma di dettaglio di un caso d'uso
+// ---------------------------------------------------------------------------
+//
+// Mostra i sottocasi di un caso d'uso (errori, varianti, funzioni opzionali), con
+// posizioni, titoli e condizioni ricavati automaticamente: il padre a sinistra, i
+// sottocasi in colonna a destra, gli attori del padre più a sinistra.
+//
+//   casi    i dati dei casi d'uso (servono `id`, `titolo` e `trigger`)
+//   padri   id del caso d'uso padre, oppure una lista di id se le stesse estensioni
+//           valgono per più casi d'uso (ad esempio un errore comune a due casi)
+//   attori  attori associati ai padri: (nome: [..]) oppure (nome: [..], sistema: true)
+//   figli   un elemento per sottocaso:
+//             (id: "02.1")                       «extend» verso i padri, con la
+//                                                condizione in una nota
+//             (id: "02.1", condizione: [..])     condizione diversa dal trigger
+//             (id: "17.1", specializza: true)    generalizzazione verso i padri
+//             (id: "17.1", ..., attori: (..))    attori associati al solo sottocaso,
+//                                                disegnati a destra
+//   cornice testo della linguetta; `auto` usa il padre o, con più padri, il sottocaso
+//
+// La condizione di un'estensione è il trigger del sottocaso, lo stesso testo del
+// riepilogo dei casi d'uso di errore. Ogni freccia «extend» parte dal sottocaso in
+// orizzontale e piega verso il padre vicino a lui: la nota sta nella riga sopra il
+// tratto orizzontale, così le note di sottocasi diversi non si sovrappongono.
+//
+// Griglia: colonna 0 attori, 1 padri, 2 piega delle frecce, 3 note, 4 sottocasi,
+// 5 attori dei sottocasi. Il sottocaso i sta nella riga 2i + 1, la sua nota nella 2i.
+#let diagramma-dettaglio-uc(
+  nome-sistema,
+  casi: (),
+  padri: (),
+  attori: (),
+  figli: (),
+  cornice: auto,
+  spazio: (7mm, 2.5mm),
+  larghezza-titolo: 36mm,
+  larghezza-nota: 38mm,
+  scala-minima: uml-scala-minima,
+) = {
+  let padri = if type(padri) == str { (padri,) } else { padri }
+  assert(padri.len() > 0 and figli.len() > 0,
+    message: "diagramma di dettaglio: servono almeno un padre e un sottocaso")
+  // Il punto nei nomi dei nodi è riservato agli ancoraggi: "01.1" diventa "01-1".
+  let id-uc(id) = label("uml-det-uc-" + id.replace(".", "-"))
+  let dati-di(id) = {
+    let trovati = casi.filter(c => c.id == id)
+    assert(trovati.len() == 1, message: "diagramma: UC_" + id + " non esiste tra i casi d'uso")
+    trovati.first()
+  }
+  let nodo-uc(pos, id) = _ellisse-uc(pos, id-uc(id), "UC_" + id, dati-di(id).titolo, larghezza-titolo)
+  let disegna-attore(pos, a, id) = if a.at("sistema", default: false) {
+    attore-sistema(pos, a.nome, id)
+  } else {
+    attore(pos, a.nome, id)
+  }
+
+  let n = figli.len()
+  let m = padri.len()
+  let y-figli = range(n).map(i => 2 * i + 1)
+  let centro = n
+  // Un solo padre sta a metà dei sottocasi; più padri sono distanziati di due righe
+  // attorno allo stesso centro.
+  let y-padri = range(m).map(j => centro + 2 * j - (m - 1))
+  let tratteggio = (stroke: uml-tratto-tratteggiato)
+
+  let elementi = ()
+  let note = ()
+  for (j, p) in padri.enumerate() {
+    elementi.push(nodo-uc((1, y-padri.at(j)), p))
+  }
+  // Tra due padri c'è una riga con una nota o vuota: con un segnaposto invisibile
+  // alto quanto una nota tutti i padri restano alla stessa distanza.
+  let prima-nota = figli.find(f => not f.at("specializza", default: false))
+  if m > 1 and prima-nota != none {
+    let condizione = prima-nota.at("condizione", default: dati-di(prima-nota.id).at("trigger", default: []))
+    for j in range(m - 1) {
+      elementi.push(node((1, y-padri.at(j) + 1), stroke: none, inset: 0pt,
+        hide(_foglietto(condizione, larghezza: larghezza-nota))))
+    }
+  }
+  for (k, a) in attori.enumerate() {
+    let id = label("uml-det-attore-" + str(k))
+    elementi.push(disegna-attore((0, centro + (2 * k - (attori.len() - 1)) * 1.5), a, id))
+    for p in padri { elementi.push(associazione(id, id-uc(p))) }
+  }
+  for (i, f) in figli.enumerate() {
+    let y = y-figli.at(i)
+    let figlio = id-uc(f.id)
+    elementi.push(nodo-uc((4, y), f.id))
+    if f.at("specializza", default: false) {
+      for p in padri { elementi.push(generalizza(figlio, id-uc(p))) }
+    } else {
+      // Il tratto orizzontale è comune alle frecce verso tutti i padri: si disegna una volta.
+      elementi.push(edge(figlio, (3, y), (2, y), ..tratteggio))
+      for (j, p) in padri.enumerate() {
+        // Ogni freccia punta a un punto diverso del padre: più il sottocaso è lontano,
+        // più il punto è a sinistra. Le frecce arrivano sul bordo una accanto all'altra
+        // senza incrociarsi, invece di accavallarsi in un punto.
+        let t = (y - centro) / calc.max(n - 1, 1)
+        let mira = (1.3 - 0.5 * calc.abs(t), y-padri.at(j) + t * 0.25)
+        elementi.push(edge((2, y), mira, snap-to: (none, id-uc(p)),
+          marks: (none, uml-punta), ..tratteggio))
+      }
+      // Etichetta su un tratto invisibile sovrapposto al primo tratto orizzontale:
+      // resta a metà strada tra il sottocaso e l'aggancio della nota.
+      elementi.push(edge(
+        figlio, (3, y), stroke: none,
+        label: text(size: uml-dimensione-etichetta)[«extend»],
+        label-side: center, label-fill: white,
+      ))
+      let condizione = f.at("condizione", default: dati-di(f.id).at("trigger", default: none))
+      assert(condizione != none, message: "diagramma: UC_" + f.id + " non ha trigger, serve `condizione`")
+      let id-nota = label("uml-det-nota-" + str(i))
+      note.push(id-nota)
+      elementi.push(node((3, y - 1), name: id-nota, shape: fletcher.shapes.rect, stroke: none, inset: 0pt,
+        _foglietto(condizione, larghezza: larghezza-nota)))
+      elementi.push(edge(id-nota, (3, y), "-", stroke: uml-tratto-pallini))
+    }
+    for (k, a) in f.at("attori", default: ()).enumerate() {
+      let id = label("uml-det-attore-" + str(i) + "-" + str(k))
+      elementi.push(disegna-attore((5, y + 2 * k), a, id))
+      elementi.push(associazione(figlio, id))
+    }
+  }
+
+  let testo-cornice = if cornice != auto { cornice } else {
+    let id = if m == 1 { padri.first() } else if n == 1 { figli.first().id }
+    if id != none [UC\_#id - #dati-di(id).titolo]
+  }
+  diagramma-uc(
+    nome-sistema,
+    cornice: testo-cornice,
+    titolo-pos: (1, calc.min(y-padri.first(), 0) - 1),
+    riserva-larghezza: false,
+    racchiudi: padri.map(id-uc) + figli.map(f => id-uc(f.id)) + note,
     spazio: spazio,
     scala-minima: scala-minima,
     ..elementi,

@@ -6,9 +6,9 @@
 // Nomenclatura: Norme_di_Progetto vx.y.z.typ
 
 #show: documento.with(
-  titolo: "Norme di Progetto",
+  titolo: "Norme di progetto",
   mostraRegistro: true,
-  versione: "0.5.1",
+  versione: "0.5.2",
   stato: "In redazione",
   redazione: (EH,RP),
   verifica: (LS,BG),
@@ -17,6 +17,7 @@
   destinatari: "Tutti i componenti del gruppo ByteClub",
   proprietario: "ByteClub",
   registroModifiche: (
+    ("0.5.2", "2026-12-22", "Aggiunti nella sezione Diagrammi i diagrammi di dettaglio dei sottocasi e il caso d'uso con il titolo letto dai dati.", RP, BG),
     ("0.5.1", "2026-12-18", "Aggiunte nella sezione Diagrammi le regole sui diagrammi per area e sui percorsi dei diagrammi di attività, e il loro inserimento nell'Analisi dei Requisiti.", RP, BG),
     ("0.5.0", "2026-12-16", "Definita la nomenclatura di requisiti e casi d'uso e la loro gestione nel sorgente. Aggiornata la sezione Diagrammi.", RP, BG),
     ("0.4.1", "2026-12-15", "Aggiunta della sezione Diagrammi: stile grafico, leggibilità e uso del template dei casi d'uso.", RP, BG),
@@ -64,7 +65,11 @@ Chi redige o modifica un documento deve verificare che i termini utilizzati sian
 
 === Normativi
 
-I riferimenti normativi comprendono le norme, gli standard e i vincoli contrattuali applicabili al progetto. L'elenco puntuale deve essere mantenuto coerente con i riferimenti indicati negli altri documenti di progetto e con le indicazioni del @proponente.
+I riferimenti normativi comprendono le norme, gli standard e i vincoli contrattuali applicabili al progetto. L'elenco puntuale deve essere mantenuto coerente con i riferimenti indicati negli altri documenti di progetto e con le indicazioni del @proponente. I riferimenti attualmente adottati sono:
+
+- Regolamento del @progetto didattico di Ingegneria del Software, anno accademico 2026/2027 (#link("https://www.math.unipd.it/~tullio/IS-1/2026/Dispense/PD1.pdf")[testo del regolamento]);
+- @capitolato C7 - SmartDashboard e documentazione tecnica di Ergon Informatica S.r.l. (#link("https://www.math.unipd.it/~tullio/IS-1/2026/Progetto/C7-SD.pdf")[testo del capitolato]);
+- standard ISO/IEC/@ieee 12207, usato come riferimento per i @processo:pl del ciclo di vita del software.
 
 === Informativi
 
@@ -90,7 +95,7 @@ Il @processo di @sviluppo comprende le attività necessarie alla realizzazione d
 
 Le attività devono essere pianificate e assegnate in modo da rendere identificabili l'obiettivo, il responsabile, il risultato atteso e le eventuali dipendenze. La project board @github costituisce il riferimento operativo per il monitoraggio delle attività.
 
-=== Analisi-dei-requisiti
+=== Analisi dei requisiti
 
 L'@analisi-dei-requisiti ha lo scopo di individuare e descrivere le esigenze e i vincoli del prodotto.
 
@@ -310,9 +315,9 @@ I diagrammi dei casi d'uso e i diagrammi di attività sono realizzati direttamen
 *Stile grafico.* Colori, spessori e dimensioni del testo sono definiti una sola volta in `docs/5_Templates/base.typ` (voci `diagramma*`) e riprendono la palette delle tabelle dei documenti:
 
 - casi d'uso: ellisse con riempimento lilla chiaro (`tabellaTotale`) e tratto scuro;
-- riquadro di sistema: riempimento azzurro chiarissimo (`tabellaRigaPari`), con il nome del sistema in grassetto fuori dal riquadro in alto a destra;
+- riquadro di sistema: riempimento azzurro chiarissimo (`tabellaRigaPari`), con il nome del sistema in grassetto sopra il riquadro, allineato al suo bordo destro: gli attori esterni al riquadro, come quelli «system», non lo spostano;
 - associazioni e generalizzazioni: linea continua grigio scuro; `extend` e `include`: freccia tratteggiata con etichetta «extend» o «include»;
-- condizione di un'estensione: nota con l'angolo piegato, collegata alla freccia «extend» con una linea a pallini (`estende(a, b, condizione: [...], nota: (x, y))`);
+- condizione di un'estensione: nota con l'angolo piegato, collegata alla freccia «extend» con una linea a pallini (`estende(a, b, condizione: [...], nota: (x, y))`). Ogni freccia «extend» ha la sua nota, sia nei diagrammi d'area sia in quelli di dettaglio;
 - testo nero a 9pt (etichette 8pt, titolo di sistema 10pt).
 
 *Linguetta.* Il riquadro di sistema può avere una linguetta in alto a sinistra (parametro `cornice`). Si usa solo nei diagrammi di dettaglio, cioè quelli che mostrano i sotto-casi di un unico caso d'uso, e riporta codice e nome del caso d'uso padre (ad esempio «UC_01 - Autenticazione»). Nei diagrammi generali, che raggruppano più casi d'uso di primo livello, non si usa.
@@ -333,11 +338,13 @@ I diagrammi dei casi d'uso e i diagrammi di attività sono realizzati direttamen
 )
 ```
 
-Sono inoltre disponibili `attore-sistema`, per gli attori non umani come i servizi esterni, e `riquadro`, per raggruppare i casi d'uso in sottosistemi, anche annidati.
+Sono inoltre disponibili `attore-sistema`, per gli attori non umani come i servizi esterni, `riquadro`, per raggruppare i casi d'uso in sottosistemi, anche annidati, e `caso-uso-da`, per un caso d'uso con codice e titolo letti dai dati. Se una linea di associazione verso il centro di un caso d'uso sfiora un'ellisse vicina, con `associazione(a, b, mira: (x, y))` la si aggancia al bordo di `b` dal lato del punto `(x, y)`.
 
 Le coordinate sono celle di una griglia (x verso destra, y verso il basso). Esempi completi si trovano nell'Analisi dei Requisiti, sezione Lista casi d'uso. Per cambiare lo stile di tutti i diagrammi si modificano solo le voci `diagramma*` di `base.typ`.
 
-*Diagrammi per area.* Nell'@analisi-dei-requisiti ogni caso d'uso compare in un diagramma. I casi d'uso sono raggruppati per area funzionale (ad esempio autenticazione e sessione, @dashboard, gestione degli utenti e dei gruppi) e il diagramma di ciascuna area è posto sotto il primo caso d'uso dell'area. Quando si aggiunge un caso d'uso, lo si inserisce nel diagramma della sua area. Se l'area diventa troppo grande per una figura leggibile, la si divide in due aree, ognuna con il proprio diagramma. Quando un caso d'uso viene eliminato, va tolto anche dal diagramma.
+*Diagrammi per area.* Nell'@analisi-dei-requisiti ogni caso d'uso compare in un diagramma: i casi d'uso principali nel diagramma della loro area, i sottocasi nel diagramma di dettaglio del caso d'uso padre. I casi d'uso principali sono raggruppati per area funzionale (ad esempio autenticazione e sessione, @dashboard, gestione degli utenti e dei gruppi) e il diagramma di ciascuna area è posto sotto il primo caso d'uso dell'area. Nei diagrammi d'area i casi d'uso si inseriscono con `caso-uso-da(casi, pos, id)`, che legge codice e titolo dai dati: il titolo resta così allineato alla scheda e non va riscritto nel diagramma. Quando si aggiunge un caso d'uso principale, lo si inserisce nel diagramma della sua area. Se l'area diventa troppo grande per una figura leggibile, la si divide in due aree, ognuna con il proprio diagramma. Quando un caso d'uso viene eliminato, va tolto anche dal diagramma.
+
+*Diagrammi di dettaglio.* I sottocasi di un caso d'uso (errori, varianti, funzioni opzionali) compaiono in un diagramma di dettaglio, posto sotto il caso d'uso padre e composto con `diagramma-dettaglio-uc`. Si indicano il padre, i suoi attori e, per ogni sottocaso, il tipo di relazione: «extend» oppure generalizzazione (`specializza: true`). Posizioni, titoli, linguetta e condizioni sono ricavati automaticamente. La condizione di ogni estensione è il trigger del sottocaso, lo stesso testo riportato nel riepilogo dei casi d'uso di errore, e compare in una nota posta sopra il tratto orizzontale della sua freccia; se serve un testo diverso lo si indica con `condizione`. Un sottocaso che estende più casi d'uso, come un errore comune a due di essi, si rappresenta passando tutti i padri: il diagramma è posto sotto il primo. Se i sottocasi sono troppi per una pagina, li si divide in più figure con un criterio esplicito, ad esempio funzioni ed errori. Nell'@analisi-dei-requisiti la funzione `dettaglio(padri, ..)` crea la figura con la didascalia, che si può sostituire con `didascalia`.
 
 *Diagramma generale.* Si compone con `diagramma-generale-uc`, elencando i casi d'uso per area: posizioni e titoli sono ricavati automaticamente. Per aggiungere un caso d'uso si inserisce una riga nella sua area; le aree si distribuiscono su più figure, in modo che nessun diagramma generale occupi un'intera pagina.
 
@@ -497,7 +504,7 @@ Il gruppo utilizza strumenti condivisi per la gestione del codice, della documen
 
 @discord viene utilizzato per la comunicazione e per lo svolgimento delle riunioni a distanza. Le comunicazioni relative alle attività devono essere chiare e consentire a tutti i componenti di comprendere decisioni, assegnazioni e modifiche alla @pianificazione.
 
-Le chiavi @api fornite dal @proponente per i servizi OpenAI e Anthropic sono informazioni riservate e possono essere utilizzate per le attività di @sviluppo del @poc:cap e del prodotto finale. Ogni componente deve configurare localmente le credenziali tramite un file `.env`, che non deve essere inserito nel @repository, condiviso o reso pubblico.
+Il prodotto non è legato a un solo fornitore di modelli linguistici: fornitore e modello sono impostazioni configurabili della piattaforma. Nella fase attuale il @proponente mette a disposizione le chiavi @api dei servizi OpenAI e Anthropic, che sono informazioni riservate e possono essere utilizzate per le attività di @sviluppo del @poc:cap e del prodotto finale. Ogni componente deve configurare localmente le credenziali tramite un file `.env`, che non deve essere inserito nel @repository, condiviso o reso pubblico.
 
 Il @repository deve contenere un file `.env.example` con i nomi delle variabili e valori segnaposto, senza credenziali effettive. Quando le chiavi sono necessarie nei workflow automatizzati, devono essere configurate tramite @github-action secrets. Tutti i componenti devono limitare l'utilizzo delle chiavi allo stretto necessario e impedirne la divulgazione.
 
