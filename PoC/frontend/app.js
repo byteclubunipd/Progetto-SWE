@@ -114,6 +114,19 @@ function chartValues(chartSpec) {
     };
 }
 
+// Solo le etichette degli assi sono abbreviate. Tooltip e PDF usano i nomi originali.
+function channelTick(name) {
+    const full = String(name);
+    const short = {
+        "GRANDE DISTRIBUZIONE ORGANIZZATA": "GDO",
+        "INDUSTRIA ALIMENTARE": "Ind. alim.",
+        "INDUSTRIA CASEARIA - COPACKING": "Casearia",
+        "RISTORAZIONE COLLETTIVA": "Ristoraz.",
+        "CASH & CARRY": "Cash & C."
+    };
+    return short[full.trim().toUpperCase()] ?? (full.length > 10 ? full.slice(0, 9) + "…" : full);
+}
+
 function echartsOption(response, chartType, chartSpec) {
     const { labels, values } = chartValues(chartSpec);
     const commonText = color("--muted", "#64748b");
@@ -155,13 +168,13 @@ function echartsOption(response, chartType, chartSpec) {
         backgroundColor: 'transparent',
         title: { text: chartSpec.titolo, left: "center", textStyle: { color: pal().text } },
         tooltip: { trigger: "axis", valueFormatter: formatCurrency },
-        grid: { left: 72, right: 24, top: 28, bottom: 72 },
+        grid: { left: 8, right: 20, top: 18, bottom: 6, containLabel: true },
         xAxis: {
             type: "category",
             data: labels,
-            axisLabel: { color: pal().sub, rotate: labels.length > 6 ? 25 : 0 },
+            axisLabel: { color: pal().sub, rotate: 38, fontSize: 11, formatter: channelTick, hideOverlap: true },
         },
-        yAxis: { type: "value", axisLabel: { color: pal().sub, formatter: (value) => formatCurrency(value) } },
+        yAxis: { type: "value", splitNumber: 4, axisLabel: { color: pal().sub, fontSize: 11, formatter: value => formatCurrency(value) } },
         series: [{
             name: "Fatturato netto",
             type: line ? "line" : "bar",
@@ -179,7 +192,7 @@ function plotlyFigure(response, chartType, chartSpec) {
     const layout = {
         autosize: true,
         title: { text: chartSpec.titolo, x: 0.02, xanchor: "left", font: { color: pal().text } },
-        margin: { l: 76, r: 24, t: 28, b: 72 },
+        margin: { l: 65, r: 18, t: 18, b: 65 },
         paper_bgcolor: "rgba(0,0,0,0)",
         plot_bgcolor: "rgba(0,0,0,0)",
         font: { color: pal().sub, family: "Inter, system-ui, sans-serif" },
@@ -225,8 +238,11 @@ function plotlyFigure(response, chartType, chartSpec) {
             line: { color: "#4263d8", width: 3 },
             hovertemplate: "%{x}<br>%{y:,.2f} €<extra></extra>",
         }];
-        layout.xaxis = { automargin: true, tickangle: labels.length > 6 ? -25 : 0 };
-        layout.yaxis = { automargin: true, tickformat: ",.0f", separatethousands: true };
+        layout.xaxis = {
+            automargin: true, tickangle: -38, tickmode: "array",
+            tickvals: labels, ticktext: labels.map(channelTick), tickfont: { size: 11 }
+        };
+        layout.yaxis = { automargin: true, nticks: 5, tickfont: { size: 11 }, tickformat: ",.0f", separatethousands: true };
     }
 
     return { traces, layout };
@@ -242,6 +258,14 @@ async function renderCharts() {
     }
     const echartsData = echartsOption(lastResponse, type, echartsSpec);
     const plotlyData = plotlyFigure(lastResponse, type, plotlySpec);
+    // Il titolo occupa spazio nel DOM, senza sovrapporsi agli assi.
+    for (const [node, spec] of [[echartsElement, echartsSpec], [plotlyElement, plotlySpec]]) {
+        const subtitle = node.closest(".grid-stack-item").querySelector("h2 + p");
+        subtitle.textContent = spec.titolo.replace(/\s*[—–-]\s*(ECharts|Plotly(?:\.js)?)$/i, "");
+        Object.assign(node.style, { minHeight: "0", flex: "1 1 0", minWidth: "0" });
+    }
+    delete echartsData.title;
+    delete plotlyData.layout.title;
     echartsChart.setOption(echartsData, { notMerge: true });
     await window.Plotly.react(
         plotlyElement,
@@ -707,3 +731,6 @@ window.__dash = {
     get themeMode() { return themeMode; },
     pivotTable, plotlyElement, yearSelect, chartTypeSelect, flattenCols, applyTheme, backendBaseUrl,
 };
+
+import { installPdfExport } from "./pdf/dashboard.mjs";
+installPdfExport(window.__dash);
