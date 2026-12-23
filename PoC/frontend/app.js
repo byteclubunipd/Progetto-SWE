@@ -349,8 +349,8 @@ function updatePivotStatus() {
     if (!lastPivot) return;
     const total = lastPivot.rows.length;
     const visible = localChannel.value
-    ? lastPivot.rows.filter(row => row.canale === localChannel.value).length
-    : total;
+        ? lastPivot.rows.filter(row => row.canale === localChannel.value).length
+        : total;
     const text = visible === 1 ? "1 riga visibile" : visible + " righe visibili";
     setStatus(pivotStatus, text + " su " + total + tableError, tableError ? "error" : "ok");
 }
@@ -365,7 +365,7 @@ function applyLocal() {
 
     updatePivotStatus();
 }
-   
+
 localChannel.addEventListener("change", applyLocal);
 
 async function renderFilteredTables(result, token) {
@@ -392,8 +392,8 @@ async function renderFilteredTables(result, token) {
     if (simpleTableInstance?.destroy) simpleTableInstance.destroy();
     simpleTableInstance = undefined;
 
-    requestAnimationFrame(() => {
-        if (token !== revision) return;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    if (token === revision) {
         try {
             simpleTableElement.innerHTML = "";
             const height = Math.max(1, simpleTableElement.clientHeight - 2);
@@ -418,11 +418,11 @@ async function renderFilteredTables(result, token) {
             simpleTableInstance.mount(); // Quick Start (vanilla): dopo il costruttore serve sempre mount()
         } catch (error) {
             console.error("SimpleTable initialization failed:", error);
+            simpleTableInstance = undefined;
             tableError = " · Simple Table non disponibile: " + error.message;
             updatePivotStatus();
         }
-    });
-
+    }
 }
 
 // Un solo livello di scorrimento anche dopo il ridimensionamento della card.

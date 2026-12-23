@@ -9,3 +9,5 @@ GET /db/filtri legge le dimensioni. POST /db/pivot accetta provincia, linea e ag
 ## Verifica
 
 Da PoC eseguire python -m pytest tests/db/test_filtri_118.py. Il test sceglie una combinazione esistente e confronta la pivot con una query indipendente. Verificare poi nella pagina il totale iniziale, due filtri insieme, la selezione di un solo canale locale e il ripristino. Il totale di riferimento per il 2025 è 2.835.208.827 € arrotondato. Il filtro locale lascia invariati gli altri widget. Il grafico gauge richiede un target positivo.
+
+Il confronto T1a interroga separatamente /db/fatturato per lo stesso anno. Se provincia, linea o agente sono selezionati, il confronto viene segnalato come non applicabile perché tale endpoint accetta solo l’anno. Il test Python copre la combinazione delle tre dimensioni.
