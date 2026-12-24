@@ -32,6 +32,28 @@
 #let tabellaTotale = rgb("#eee7ee")
 #let profonditaDocumento = 5
 
+// Riempimento standard delle tabelle: intestazione grigia, poi righe pari e dispari alternate.
+#let riempimentoTabella(x, y) = if y == 0 {
+  tabellaHeader
+} else if calc.rem(y, 2) == 0 {
+  tabellaRigaPari
+} else {
+  tabellaRigaDispari
+}
+
+// Stile condiviso dei diagrammi (usato da uml.typ): stessi colori delle tabelle.
+// Testo nero su sfondi chiari (contrasto > 15:1) e tratti scuri, leggibili anche in stampa in bianco e nero.
+#let diagrammaRiempimento = tabellaTotale      // elementi principali (casi d'uso)
+#let diagrammaRiempimentoSecondario = tabellaRigaPari // sfondi e riquadri di sistema
+#let diagrammaTrattoPrincipale = 0.8pt + luma(20%)
+#let diagrammaTrattoLinea = 0.7pt + luma(30%)
+#let diagrammaTrattoSistema = 0.8pt + luma(35%)
+#let diagrammaTrattoTratteggiato = (paint: luma(30%), thickness: 0.7pt, dash: "dashed")
+#let diagrammaTrattoPallini = (paint: luma(30%), thickness: 1.3pt, cap: "round", dash: (0pt, 4pt)) // collegamento delle note
+#let diagrammaTesto = 9pt
+#let diagrammaTestoEtichetta = 8pt   // minimo consentito per leggibilità nel PDF
+#let diagrammaTestoTitolo = 10pt
+
 // hyperref con hidelinks: i normali link Typst restano senza cornici.
 // La formattazione esplicita dei tre comandi LaTeX usa un solo helper.
 #let stileRiferimento(body) = strong(underline(body))

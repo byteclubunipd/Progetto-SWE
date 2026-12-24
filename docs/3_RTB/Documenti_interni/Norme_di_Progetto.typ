@@ -1,21 +1,28 @@
 #import "/docs/5_Templates/documento.typ": *
+#import "/docs/5_Templates/base.typ": riempimentoTabella
 #import "/docs/3_RTB/Documenti_interni/Glossario.typ": termini
 
 // Norme di Progetto
 // Nomenclatura: Norme_di_Progetto vx.y.z.typ
 
 #show: documento.with(
-  titolo: "Norme di Progetto",
+  titolo: "Norme di progetto",
   mostraRegistro: true,
-  versione: "0.4.0",
+  versione: "0.5.4",
   stato: "In redazione",
-  redazione: EH,
-  verifica: LS,
-  approvazione: RP,
+  redazione: (EH,RP),
+  verifica: (LS,BG),
+  approvazione: "",
   uso: "Interno",
   destinatari: "Tutti i componenti del gruppo ByteClub",
   proprietario: "ByteClub",
   registroModifiche: (
+    ("0.5.4", "2026-12-23", "Definiti i casi d'uso di errore, associati all'attore senza «extend», e la rinumerazione dei casi d'uso eliminati prima dell'approvazione. Aggiornati di conseguenza i diagrammi di dettaglio.", RP, BG),
+    ("0.5.3", "2026-12-23", "Aggiunte le regole sulle fonti dei requisiti e sul codice di un requisito che cambia priorità.", RP, BG),
+    ("0.5.2", "2026-12-22", "Aggiunti nella sezione Diagrammi i diagrammi di dettaglio dei sottocasi e il caso d'uso con il titolo letto dai dati.", RP, BG),
+    ("0.5.1", "2026-12-18", "Aggiunte nella sezione Diagrammi le regole sui diagrammi per area e sui percorsi dei diagrammi di attività, e il loro inserimento nell'Analisi dei Requisiti.", RP, BG),
+    ("0.5.0", "2026-12-16", "Definita la nomenclatura di requisiti e casi d'uso e la loro gestione nel sorgente. Aggiornata la sezione Diagrammi.", RP, BG),
+    ("0.4.1", "2026-12-15", "Aggiunta della sezione Diagrammi: stile grafico, leggibilità e uso del template dei casi d'uso.", RP, BG),
     ("0.4.0", "2026-11-28", "Riorganizzazione del documento e correzione degli errori evidenziati.", EH, LS),
     ("0.3.1", "2026-11-27", "Evidenziazione dei termini da Glossario.", EH, LS),
     ("0.3.0", "2026-11-20", "Aggiornamento delle norme per project board, issue, conteggio ore, gestione delle chiavi API e utilizzo del Glossario.", EH, LS),
@@ -60,7 +67,11 @@ Chi redige o modifica un documento deve verificare che i termini utilizzati sian
 
 === Normativi
 
-I riferimenti normativi comprendono le norme, gli standard e i vincoli contrattuali applicabili al progetto. L'elenco puntuale deve essere mantenuto coerente con i riferimenti indicati negli altri documenti di progetto e con le indicazioni del @proponente.
+I riferimenti normativi comprendono le norme, gli standard e i vincoli contrattuali applicabili al progetto. L'elenco puntuale deve essere mantenuto coerente con i riferimenti indicati negli altri documenti di progetto e con le indicazioni del @proponente. I riferimenti attualmente adottati sono:
+
+- Regolamento del @progetto didattico di Ingegneria del Software, anno accademico 2026/2027 (#link("https://www.math.unipd.it/~tullio/IS-1/2026/Dispense/PD1.pdf")[testo del regolamento]);
+- @capitolato C7 - SmartDashboard e documentazione tecnica di Ergon Informatica S.r.l. (#link("https://www.math.unipd.it/~tullio/IS-1/2026/Progetto/C7-SD.pdf")[testo del capitolato]);
+- standard ISO/IEC/@ieee 12207, usato come riferimento per i @processo:pl del ciclo di vita del software.
 
 === Informativi
 
@@ -86,7 +97,7 @@ Il @processo di @sviluppo comprende le attività necessarie alla realizzazione d
 
 Le attività devono essere pianificate e assegnate in modo da rendere identificabili l'obiettivo, il responsabile, il risultato atteso e le eventuali dipendenze. La project board @github costituisce il riferimento operativo per il monitoraggio delle attività.
 
-=== Analisi-dei-requisiti
+=== Analisi dei requisiti
 
 L'@analisi-dei-requisiti ha lo scopo di individuare e descrivere le esigenze e i vincoli del prodotto.
 
@@ -95,6 +106,90 @@ I requisiti devono essere formulati in modo chiaro, non ambiguo e verificabile. 
 Le informazioni raccolte devono essere documentate nell'@analisi-dei-requisiti. Ogni requisito deve poter essere identificato e collegato, per quanto possibile, alle attività di @progettazione, @sviluppo e verifica che ne derivano.
 
 Eventuali modifiche ai requisiti devono essere comunicate al gruppo, valutate e tracciate secondo il @processo di gestione dei cambiamenti.
+
+==== Nomenclatura dei requisiti
+
+Ogni requisito è identificato da un codice univoco nel formato:
+
+`R[Tipo][Priorità][Numero]`
+
+dove il Tipo può essere:
+
+- `F`: funzionale;
+- `Q`: di qualità;
+- `P`: prestazionale;
+- `V`: di vincolo;
+
+e la Priorità può essere:
+
+- `OB`: obbligatorio;
+- `DE`: desiderabile;
+- `OP`: opzionale.
+
+Il Numero dipende dal tipo di requisito:
+
+- per i requisiti funzionali è composto da area e progressivo, separati da un punto. L'area identifica il gruppo di funzionalità (ad esempio 3 per la creazione e gestione delle @dashboard) ed è la stessa per tutte le priorità; il progressivo parte da 1 all'interno di ciascuna combinazione di area e priorità;
+- per gli altri requisiti è un progressivo che parte da 1 all'interno di ciascuna combinazione di tipo e priorità.
+
+#figure(
+  table(
+    columns: (1fr, 2fr),
+    fill: riempimentoTabella,
+    [#strong[Codice]], [#strong[Significato]],
+    [`RFOB3.2`], [Requisito funzionale obbligatorio, area 3, secondo dell'area.],
+    [`RFDE7.1`], [Requisito funzionale desiderabile, area 7, primo dell'area.],
+    [`RQOB4`], [Quarto requisito di qualità obbligatorio.],
+    [`RPDE2`], [Secondo requisito prestazionale desiderabile.],
+    [`RVOB1`], [Primo requisito di vincolo obbligatorio.],
+  ),
+  caption: [Esempi di codici dei requisiti],
+)
+
+Dopo l'approvazione dell'@analisi-dei-requisiti un codice non viene riassegnato: se un requisito è eliminato, il suo numero resta inutilizzato.
+
+Poiché la priorità fa parte del codice, un requisito che cambia priorità riceve un nuovo codice, con il primo progressivo libero della nuova combinazione di area e priorità. Il vecchio codice segue la regola dei requisiti eliminati.
+
+==== Fonti dei requisiti
+
+Ogni requisito indica almeno una fonte, che ne giustifica l'esistenza e gli eventuali valori numerici. Sono fonti ammesse:
+
+- il @capitolato, indicandone la sezione;
+- un verbale esterno o una comunicazione scritta del @proponente;
+- uno standard o una guida di riferimento riconosciuta, come NIST, OWASP o WCAG;
+- il verbale interno in cui il gruppo ha confermato il requisito, per le scelte del gruppo: conseguenze tecniche di decisioni già prese, buone pratiche di qualità, sicurezza e usabilità.
+
+I verbali si citano con la data e il codice della decisione, ad esempio «VE 2026-12-14, D43». Un requisito senza fonte non è ancora concordato: va confermato dal gruppo in una riunione interna o, se introduce un comportamento o un valore visibile agli utenti, dal @proponente.
+
+==== Nomenclatura dei casi d'uso
+
+I casi d'uso sono identificati da un ID gerarchico nel formato:
+
+`UC_[NN]` oppure `UC_[NN].[M]`, `UC_[NN].[M].[K]`, ...
+
+`NN` è il progressivo a due cifre del caso d'uso principale. Ogni ulteriore livello, separato da un punto, è il progressivo di un sottocaso d'uso all'interno del padre. Ad esempio `UC_01.2` è il secondo sottocaso di `UC_01` e `UC_01.2.1` è il primo sottocaso di `UC_01.2`.
+
+Sono sottocasi i casi d'uso che dettagliano, estendono o specializzano un caso d'uso padre e non hanno significato senza di esso (ad esempio la visualizzazione di un errore di autenticazione). Un obiettivo che l'@attore può perseguire in modo autonomo è un caso d'uso principale.
+
+I casi d'uso di errore descrivono un esito in cui il caso d'uso di partenza non raggiunge le proprie postcondizioni di successo. Sono casi d'uso a sé, con precondizioni, trigger e postcondizioni propri, e nei diagrammi sono associati direttamente all'@attore: non si collegano al caso d'uso di partenza con «extend». Un'estensione aggiunge comportamento a un caso d'uso che resta responsabile delle proprie postcondizioni, e chi la modella deve fare attenzione a non modificarne lo scenario principale o le postcondizioni (#link("https://www.math.unipd.it/~rcardin/swea/2022/Diagrammi%20Use%20Case.pdf")[R. Cardin, Diagrammi dei casi d'uso], diapositive 22-23); un errore invece termina senza raggiungerle. Per la tracciabilità un caso d'uso di errore è numerato come sottocaso del caso d'uso in cui si verifica, viene richiamato nei suoi scenari di errore e, nel sorgente, indica quel caso d'uso nel campo `errore-di`.
+
+Quando un caso d'uso viene eliminato prima dell'approvazione dell'@analisi-dei-requisiti, i casi d'uso successivi si rinumerano, insieme ai riferimenti, perché non restino numeri liberi.
+
+==== Gestione di requisiti e casi d'uso nel sorgente
+
+L'@analisi-dei-requisiti è divisa in due file, nella cartella `docs/3_RTB/Documenti_esterni/Analisi_dei_requisiti/`:
+
+- `_requisiti_e_casi_duso.typ` contiene i dati dei requisiti e dei casi d'uso e le funzioni che li impaginano;
+- `Analisi_dei_Requisiti.typ` contiene il testo del documento, i diagrammi e l'impaginazione.
+
+Ogni requisito e ogni caso d'uso è scritto una sola volta, nella sezione dei dati del primo file. Tabelle per tipo e priorità, schede dei casi d'uso, matrici di tracciamento, riepilogo e link sono generati in compilazione e non devono essere scritti o aggiornati a mano. In particolare:
+
+- per aggiungere un requisito si aggiunge una voce alla lista `requisiti`;
+- per aggiungere un caso d'uso si aggiunge una voce alla lista `casi-uso`, dopo il suo eventuale padre; i campi disponibili sono i parametri della funzione `scheda-uc`;
+- il collegamento tra un requisito e i casi d'uso si indica soltanto nel campo `uc` del requisito: i requisiti associati a un caso d'uso sono ricavati da lì;
+- nel testo un caso d'uso si cita con `@uc-[ID]`, ad esempio `@uc-01.2`;
+- i diagrammi si assegnano ai casi d'uso in `Analisi_dei_Requisiti.typ`, nella chiamata `lista-casi-uso(diagrammi: (..), attivita: (..))`: `diagrammi` associa all'ID di un caso d'uso la figura da mostrare sotto il suo titolo, `attivita` il diagramma di attività da mostrare in fondo alla sua scheda (si veda la sezione Diagrammi).
+
+La compilazione si interrompe con un messaggio di errore in caso di codici duplicati, codici non conformi alla nomenclatura o collegamenti a casi d'uso inesistenti.
 
 === Progettazione
 
@@ -163,6 +258,8 @@ La documentazione è organizzata all'interno della cartella `docs`, secondo la s
 - `docs/5_Templates/`: sorgenti @typst riutilizzabili e relativi asset;
 - `docs/6_Output/`: PDF generati, organizzati con una struttura analoga a quella dei sorgenti.
 
+I file il cui nome inizia con `_` sono parti importate da altri documenti: la build automatica non li compila e non ne produce un PDF.
+
 All'interno delle cartelle dedicate ai verbali, i documenti devono essere distinti in `interni/` ed `esterni/`. I file `.gitkeep` possono essere utilizzati per mantenere nel @repository le cartelle altrimenti vuote.
 
 === Nomenclatura dei documenti
@@ -229,6 +326,58 @@ python .@github/scripts/build_documents.py
 ```
 
 Il comando richiede che @typst sia installato e aggiorna i PDF in `docs/6_Output/` e il sito generato in `website/build/`. La documentazione destinata alla consultazione viene pubblicata attraverso @github Pages.
+
+=== Diagrammi
+
+I diagrammi dei casi d'uso e i diagrammi di attività sono realizzati direttamente in @typst con il template `docs/5_Templates/uml.typ`, basato sul pacchetto `@preview/fletcher`. Non devono essere inseriti come immagini esterne.
+
+*Stile grafico.* Colori, spessori e dimensioni del testo sono definiti una sola volta in `docs/5_Templates/base.typ` (voci `diagramma*`) e riprendono la palette delle tabelle dei documenti:
+
+- casi d'uso: ellisse con riempimento lilla chiaro (`tabellaTotale`) e tratto scuro;
+- riquadro di sistema: riempimento azzurro chiarissimo (`tabellaRigaPari`), con il nome del sistema in grassetto sopra il riquadro, allineato al suo bordo destro: gli attori esterni al riquadro, come quelli «system», non lo spostano;
+- associazioni e generalizzazioni: linea continua grigio scuro; `extend` e `include`: freccia tratteggiata con etichetta «extend» o «include»;
+- condizione di un'estensione: nota con l'angolo piegato, collegata alla freccia «extend» con una linea a pallini (`estende(a, b, condizione: [...], nota: (x, y))`). Ogni freccia «extend» ha la sua nota, sia nei diagrammi d'area sia in quelli di dettaglio;
+- testo nero a 9pt (etichette 8pt, titolo di sistema 10pt).
+
+*Linguetta.* Il riquadro di sistema può avere una linguetta in alto a sinistra (parametro `cornice`). Si usa solo nei diagrammi di dettaglio, cioè quelli che mostrano i sotto-casi di un unico caso d'uso, e riporta codice e nome del caso d'uso padre (ad esempio «UC_01 - Autenticazione»). Nei diagrammi generali, che raggruppano più casi d'uso di primo livello, non si usa.
+
+*Leggibilità.* Un diagramma più largo o più alto della pagina viene ridotto automaticamente. Se la scala scende sotto il 70% la compilazione si interrompe con un errore: in tal caso si riduce `spazio` o si divide il diagramma in due figure. La soglia può essere cambiata per un singolo diagramma con il parametro `scala-minima`, da usare solo se le alternative non sono praticabili. I colori sono scelti per mantenere il contrasto anche nel PDF stampato in bianco e nero.
+
+*Uso.* Si importa il template e si compone il diagramma con le funzioni `attore`, `caso-uso`, `associazione`, `estende`, `includi`, `generalizza`, inserendolo in una `figure` con didascalia:
+
+```typ
+#import "/docs/5_Templates/uml.typ": diagramma-uc, attore, caso-uso, associazione
+#figure(
+  diagramma-uc("SmartDashboard", racchiudi: (<uc1>,),
+    attore((0, 0), "Utente", <utente>),
+    caso-uso((1, 0), "UC_01", "Autenticazione", <uc1>),
+    associazione(<utente>, <uc1>),
+  ),
+  caption: [Casi d'uso relativi all'autenticazione],
+)
+```
+
+Sono inoltre disponibili `attore-sistema`, per gli attori non umani come i servizi esterni, `riquadro`, per raggruppare i casi d'uso in sottosistemi, anche annidati, e `caso-uso-da`, per un caso d'uso con codice e titolo letti dai dati. Se una linea di associazione verso il centro di un caso d'uso sfiora un'ellisse vicina, con `associazione(a, b, mira: (x, y))` la si aggancia al bordo di `b` dal lato del punto `(x, y)`.
+
+Le coordinate sono celle di una griglia (x verso destra, y verso il basso). Esempi completi si trovano nell'Analisi dei Requisiti, sezione Lista casi d'uso. Per cambiare lo stile di tutti i diagrammi si modificano solo le voci `diagramma*` di `base.typ`.
+
+*Diagrammi per area.* Nell'@analisi-dei-requisiti ogni caso d'uso compare in un diagramma: i casi d'uso principali nel diagramma della loro area, i sottocasi nel diagramma di dettaglio del caso d'uso padre. I casi d'uso principali sono raggruppati per area funzionale (ad esempio autenticazione e sessione, @dashboard, gestione degli utenti e dei gruppi) e il diagramma di ciascuna area è posto sotto il primo caso d'uso dell'area. Nei diagrammi d'area i casi d'uso si inseriscono con `caso-uso-da(casi, pos, id)`, che legge codice e titolo dai dati: il titolo resta così allineato alla scheda e non va riscritto nel diagramma. Quando si aggiunge un caso d'uso principale, lo si inserisce nel diagramma della sua area. Se l'area diventa troppo grande per una figura leggibile, la si divide in due aree, ognuna con il proprio diagramma. Quando un caso d'uso viene eliminato, va tolto anche dal diagramma.
+
+*Diagrammi di dettaglio.* I sottocasi di un caso d'uso (varianti, funzioni opzionali, errori) compaiono in un diagramma di dettaglio, posto sotto il caso d'uso padre e composto con `diagramma-dettaglio-uc`. Si indicano il padre, i suoi attori e, per ogni sottocaso che non è un errore, il tipo di relazione: «extend» oppure generalizzazione (`specializza: true`). Posizioni, titoli, linguetta e condizioni sono ricavati automaticamente. La condizione di ogni estensione è il trigger del sottocaso e compare in una nota posta sopra il tratto orizzontale della sua freccia; se serve un testo diverso lo si indica con `condizione`. I casi d'uso di errore, riconosciuti dal campo `errore-di`, sono disposti in colonna sotto il caso d'uso padre e associati direttamente ai suoi attori, senza «extend»; stanno in una figura separata da quella delle estensioni e delle specializzazioni. Un errore comune a più casi d'uso si rappresenta passando tutti i padri: il diagramma è posto sotto il primo. Se i sottocasi sono troppi per una pagina, li si divide in più figure con un criterio esplicito, ad esempio funzioni ed errori. Nell'@analisi-dei-requisiti la funzione `dettaglio(padri, ..)` crea la figura con la didascalia, che si può sostituire con `didascalia`.
+
+*Diagramma generale.* Si compone con `diagramma-generale-uc`, elencando i casi d'uso per area: posizioni e titoli sono ricavati automaticamente. Per aggiungere un caso d'uso si inserisce una riga nella sua area; le aree si distribuiscono su più figure, in modo che nessun diagramma generale occupi un'intera pagina.
+
+*Diagrammi di attività.* Si realizzano solo per i casi d'uso il cui scenario contiene ramificazioni o cicli: non si produce un diagramma per un flusso lineare, né per uno che ripete un diagramma già presente. Si compongono con `diagramma-attivita` e le funzioni `nodo-iniziale`, `nodo-finale`, `azione`, `decisione`, `flusso`, rispettando le seguenti regole:
+
+- due corsie, «Utente» e «Sistema»: ogni azione sta nella corsia di chi la esegue;
+- azioni in rettangoli arrotondati con lo stesso riempimento dei casi d'uso, decisioni e fusioni in rombi bianchi;
+- la condizione di ogni ramo è scritta sulla freccia, tra parentesi quadre;
+- azioni, rami ed esiti corrispondono a scenario principale, scenari alternativi e scenari di errore del caso d'uso;
+- un ritorno a un passo precedente (ad esempio un nuovo tentativo dopo un errore) entra in un nodo di fusione, mai direttamente in un'azione;
+- i flussi non si incrociano e non passano sopra azioni o nodi: i ritorni si fanno passare per righe o colonne libere della griglia;
+- la didascalia riporta codice e titolo del caso d'uso («Diagramma di attività di UC_XX: Titolo») e la figura è richiamata nel testo.
+
+Il diagramma si passa senza `figure` nel parametro `attivita` di `lista-casi-uso`, con l'ID del caso d'uso come chiave. La figura viene posta in fondo alla scheda, dopo gli scenari che rappresenta. Didascalia, etichetta (`fig-attivita-uc-[ID]`) e richiamo nella scheda sono generati automaticamente e non vanno scritti a mano.
 
 == Gestione della Configurazione
 
@@ -318,7 +467,7 @@ Le modalità e i criteri dettagliati di @validazione devono essere definiti nel 
 
 == Gestione del Processo
 
-Per la gestione e lo @sviluppo del progetto Smart @dashboard, il gruppo ByteClub adotta una metodologia di lavoro ispirata ai principi @agile:cap, organizzando le attività in modo iterativo e incrementale.
+Per la gestione e lo @sviluppo del progetto SmartDashboard, il gruppo ByteClub adotta una metodologia di lavoro ispirata ai principi @agile:cap, organizzando le attività in modo iterativo e incrementale.
 
 Il ciclo di lavoro è suddiviso in @sprint di durata prestabilita, all'inizio dei quali il gruppo definisce gli obiettivi del periodo, seleziona le attività prioritarie dal backlog e le assegna ai componenti sotto forma di @issue sulla project board di @github. Durante lo @sprint, l'avanzamento viene monitorato in modo continuo attraverso l'aggiornamento degli stati delle @issue e mediante incontri periodici di allineamento interno, tra cui la riunione settimanale di coordinamento.
 
@@ -374,7 +523,7 @@ Il gruppo utilizza strumenti condivisi per la gestione del codice, della documen
 
 @discord viene utilizzato per la comunicazione e per lo svolgimento delle riunioni a distanza. Le comunicazioni relative alle attività devono essere chiare e consentire a tutti i componenti di comprendere decisioni, assegnazioni e modifiche alla @pianificazione.
 
-Le chiavi @api fornite dal @proponente per i servizi OpenAI e Anthropic sono informazioni riservate e possono essere utilizzate per le attività di @sviluppo del @poc:cap e del prodotto finale. Ogni componente deve configurare localmente le credenziali tramite un file `.env`, che non deve essere inserito nel @repository, condiviso o reso pubblico.
+Il prodotto non è legato a un solo fornitore di modelli linguistici: fornitore e modello sono impostazioni configurabili della piattaforma. Nella fase attuale il @proponente mette a disposizione le chiavi @api dei servizi OpenAI e Anthropic, che sono informazioni riservate e possono essere utilizzate per le attività di @sviluppo del @poc:cap e del prodotto finale. Ogni componente deve configurare localmente le credenziali tramite un file `.env`, che non deve essere inserito nel @repository, condiviso o reso pubblico.
 
 Il @repository deve contenere un file `.env.example` con i nomi delle variabili e valori segnaposto, senza credenziali effettive. Quando le chiavi sono necessarie nei workflow automatizzati, devono essere configurate tramite @github-action secrets. Tutti i componenti devono limitare l'utilizzo delle chiavi allo stretto necessario e impedirne la divulgazione.
 
@@ -434,7 +583,7 @@ Le tipologie ammesse sono:
 #figure(
   table(
     columns: (1fr, 2fr),
-    fill: (col, row) => if row == 0 { rgb("e8e8e8") },
+    fill: riempimentoTabella,
     [#strong[Tipo]], [#strong[Utilizzo]],
     [feat], [Aggiunta di una funzionalità.],
     [fix], [Correzione di un bug.],
