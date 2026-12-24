@@ -16,7 +16,7 @@
 #show outline: set text(size: 8.7pt)
 #show: documento.with(
   titolo: "Analisi dei requisiti",
-  versione: "0.8.2",
+  versione: "0.8.3",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -28,6 +28,7 @@
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
+    ("0.8.3", "2026-12-24", "Piccole correzioni al testo.", MMO, BG),
     ("0.8.2", "2026-12-23", "Aggiunta la sezione Dati persistiti, miglioria dei Grafici.", RP, BG),
     ("0.8.1", "2026-12-23", "Applicate le decisioni sui punti rimasti aperti dopo i verbali del 2026-12-23: intervallo temporale, visibilità delle dashboard tra amministratori, conflitto di modifica, indicatori KPI, valori di dettaglio e tempo di risposta dell'assistente AI, senza più un caso d'uso per il tempo massimo. Aggiunti RFDE2.1, UC_06.6 e UC_47. ", MMO, BG),
     ("0.8.0", "2026-12-23", "Aggiornati requisiti e casi d'uso con le decisioni del verbale esterno e del verbale interno del 2026-12-23: fonti, valori dei segnaposto, priorità e nuovi requisiti RFOB7.11, RFDE5.1, RFOP4.2, RFOP8.1 e RQOP1. Eliminati il salvataggio delle combinazioni di filtri, la durata della sessione scelta dall'utente e la stampa delle credenziali, con i relativi casi d'uso.", RP, BG),
@@ -111,7 +112,7 @@ Il documento è redatto dal gruppo "*ByteClub*" ed è destinato a:
 Il documento è inoltre destinato ad altre figure professionali coinvolte nello @sviluppo, quali Amministratori e @responsabile di Progetto, per consentire loro di acquisire una piena comprensione delle specifiche di Sistema.
 
 == Prospettiva del prodotto
-SmartDashboard si propone come una piattaforma intelligente e multimodale per la visualizzazione e l'analisi dei dati aziendali, permettendo agli utenti di monitorare le performance del business in tempo reale.
+SmartDashboard si propone come una piattaforma intelligente e multimodale per la visualizzazione e l'analisi dei dati aziendali, permettendo agli utenti di monitorare le performance del business.
 Il sistema è progettato secondo un'architettura modulare e scalabile, in grado di integrare modelli avanzati di @intelligenza-artificiale (@llm) e di adattarsi a volumi elevati di dati mantenendo fluidità nelle prestazioni.
 
 == Obiettivi del prodotto
@@ -140,7 +141,7 @@ Il sistema dovrà offrire le seguenti @funzionalita principali:
   - la creazione delle @dashboard, facendo da assistente designer;
   - la comprensione dei dati, spiegando le visualizzazioni e gli indicatori;
   - l'ottimizzazione delle analisi, creando insight automatizzati.
-- *Esportazione delle @dashboard*: il sistema dovrà consentire agli utenti di esportare le proprie @dashboard in formati standard (@pdf, @excel).
+- *Esportazione delle @dashboard*: il sistema dovrà consentire agli utenti di esportare le @dashboard in formato @pdf e le singole tabelle in formato @excel.
 
 I requisiti obbligatori sono stati definiti in accordo con le indicazioni del @proponente e con quanto emerso dai colloqui preliminari.
 
@@ -206,7 +207,7 @@ Il sistema conserva due famiglie di dati: i dati analitici, ricavati dal gestion
 - #link(linkOwasp)[#underline[OWASP Web Security Testing Guide v4.2, Testing for Weak Lock Out Mechanism]]. Ultima consultazione: 2026-12-19.
 - #link(linkWcag)[#underline[W3C, Web Content Accessibility Guidelines (WCAG) 2.2]]. Ultima consultazione: 2026-12-23.
 - #link(linkOpenUp)[#underline[OpenUP, Guideline: Use-Case Model]]. Ultima consultazione: 2026-12-22.
-- #link(linkLezioneAnalisi)[#underline[Lezione del prof. Tullio sull'@analisi-dei-requisiti]]. Ultima consultazione: 2026-11-15.
+- #link(linkLezioneAnalisi)[#underline[Lezione del prof. Vardanega sull'@analisi-dei-requisiti]]. Ultima consultazione: 2026-11-15.
 - #link(linkLezioneUseCase)[#underline[Lezione del prof. Cardin sui diagrammi dei casi d'uso]]. Ultima consultazione: 2026-12-23.
 - #underline[@glossario:cap]. Ultima consultazione: 2026-11-13.
 = Casi d'uso

@@ -1303,7 +1303,7 @@
       [L'amministratore sceglie il tipo di widget e lo trascina nella dashboard.],
       [L'amministratore sceglie i dati di origine tra quelli del Data Warehouse.],
       [L'amministratore definisce la misura e la sua aggregazione, le dimensioni e l'ordinamento.],
-      [L'amministratore definisce il titolo e le opzioni previste per il tipo di widget, come la formattazione delle tabelle, le soglie dell'indicatore a quadrante o il confronto con l'anno precedente delle schede KPI.],
+      [L'amministratore definisce il titolo e le opzioni previste per il tipo di widget, come la formattazione delle tabelle, le soglie dell'indicatore a quadrante o il confronto delle schede KPI con l'anno precedente o con l'obiettivo del periodo.],
       [Il sistema mostra il widget configurato nella dashboard.],
     ),
     postcondizioni: [Il widget fa parte della dashboard in modifica. Diventa definitivo con il salvataggio della dashboard.],
@@ -1566,7 +1566,7 @@
     trigger: [Il sistema rileva che l'amministratore possiede almeno una dashboard.],
     scenario: (
       [Il sistema blocca l'operazione.],
-      [Il sistema informa che le dashboard devono prima essere trasferite a un altro amministratore (si veda @uc-41).],
+      [Il sistema informa che le dashboard devono prima essere trasferite a un altro amministratore (si veda @uc-41) o eliminate (si veda @uc-40).],
     ),
     postcondizioni: [Il ruolo dell'account non viene modificato.],
   ),
@@ -1728,7 +1728,7 @@
     trigger: [Il sistema rileva che l'amministratore possiede almeno una dashboard.],
     scenario: (
       [Il sistema blocca l'operazione.],
-      [Il sistema informa che le dashboard devono prima essere trasferite a un altro amministratore (si veda @uc-41).],
+      [Il sistema informa che le dashboard devono prima essere trasferite a un altro amministratore (si veda @uc-41) o eliminate (si veda @uc-40).],
     ),
     postcondizioni: [L'account resta attivo.],
   ),
@@ -1979,7 +1979,7 @@
     precondizioni: [L'utente sta consultando una dashboard che contiene una tabella.],
     trigger: [L'utente richiede di consultare la tabella per analizzare i dati.],
     scenario: (
-      [Il sistema mostra le intestazioni e le prime 50-100 righe della tabella.],
+      [Il sistema mostra le intestazioni e le prime 50 righe della tabella.],
       [L'utente legge i dati.],
       [L'utente può selezionare l'intestazione di una colonna. Il sistema ordina le righe in base ai valori della colonna selezionata.],
       [Se la tabella ha altre righe, l'utente può scorrerla fino alle ultime righe mostrate. Il sistema carica le righe successive senza ricaricare la pagina.],
@@ -1993,7 +1993,7 @@
     precondizioni: [L'utente sta consultando una dashboard che contiene una tabella pivot.],
     trigger: [L'utente richiede di consultare la tabella pivot per analizzare dati aggregati.],
     scenario: (
-      [Il sistema mostra le prime 50-100 righe dei dati aggregati, secondo le righe, le colonne e le misure configurate.],
+      [Il sistema mostra le prime 50 righe dei dati aggregati, secondo le righe, le colonne e le misure configurate.],
       [L'utente legge i dati.],
       [Se la tabella pivot ha più livelli, l'utente può selezionare un livello da espandere o comprimere. Il sistema mostra le righe di dettaglio del livello oppure, se sono già visibili, le nasconde.],
       [Se la tabella pivot ha altre righe, l'utente può scorrerla fino alle ultime righe mostrate. Il sistema carica le righe successive senza ricaricare la pagina.],
