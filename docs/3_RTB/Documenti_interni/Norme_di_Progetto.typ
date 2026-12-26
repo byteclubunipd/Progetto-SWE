@@ -8,15 +8,17 @@
 #show: documento.with(
   titolo: "Norme di progetto",
   mostraRegistro: true,
-  versione: "0.5.4",
+  versione: "0.6.1",
   stato: "In redazione",
-  redazione: (EH,RP),
+  redazione: (EH,RP,MMO),
   verifica: (LS,BG),
   approvazione: "",
   uso: "Interno",
   destinatari: "Tutti i componenti del gruppo ByteClub",
   proprietario: "ByteClub",
   registroModifiche: (
+    ("0.6.1", "2026-12-26", "Unite le versioni 0.5.4 e 0.6.0.", MMO, BG),
+    ("0.6.0", "2026-12-22", "Recepite le decisioni dei verbali dal 2026-11-13 al 2026-12-14: pianificazione degli sprint, regole sulle issue, rotazione dei ruoli, incontri di SAL, verbali e trascrizione, uso dei servizi LLM, export della project board. Aggiunta la distinzione tra scenari alternativi e di errore. Corretti i comandi di installazione e i percorsi.", EH, BG),
     ("0.5.4", "2026-12-23", "Definiti i casi d'uso di errore, associati all'attore senza «extend», e la rinumerazione dei casi d'uso eliminati prima dell'approvazione. Aggiornati di conseguenza i diagrammi di dettaglio.", RP, BG),
     ("0.5.3", "2026-12-23", "Aggiunte le regole sulle fonti dei requisiti e sul codice di un requisito che cambia priorità.", RP, BG),
     ("0.5.2", "2026-12-22", "Aggiunti nella sezione Diagrammi i diagrammi di dettaglio dei sottocasi e il caso d'uso con il titolo letto dai dati.", RP, BG),
@@ -63,6 +65,8 @@ La terminologia tecnica e organizzativa utilizzata nel documento è definita nel
 
 Chi redige o modifica un documento deve verificare che i termini utilizzati siano coerenti con quelli già definiti. I nuovi termini rilevanti devono essere segnalati per l'inserimento nel @glossario:cap.
 
+La marcatura dei termini non deve essere applicata all'interno di comandi, percorsi e frammenti di codice, perché ne altererebbe il contenuto.
+
 == Riferimenti
 
 === Normativi
@@ -88,6 +92,10 @@ Il gruppo ByteClub svolge le attività di fornitura in coordinamento con il @pro
 Il responsabile costituisce il principale riferimento per i rapporti con il @proponente e coordina la preparazione degli incontri, la raccolta delle informazioni e la comunicazione delle decisioni. Prima di ogni incontro devono essere individuati gli argomenti da discutere e, quando necessario, predisposte domande e richieste di chiarimento.
 
 Le decisioni e le informazioni rilevanti emerse dagli incontri devono essere riportate nei verbali e nei documenti pertinenti. Le attività conseguenti devono essere assegnate ai componenti responsabili e, quando possibile, registrate come @issue con una scadenza.
+
+Gli incontri di @sal con il @proponente si tengono indicativamente ogni due settimane, al termine degli @sprint e preferibilmente di venerdì. Data e orario vengono concordati di volta in volta, tenendo conto delle disponibilità di entrambe le parti, e il responsabile li comunica via email al @proponente. Durante l'incontro il gruppo presenta i risultati dello @sprint e discute i dubbi emersi.
+
+Le decisioni prese con il @proponente che riguardano il prodotto devono essere riportate nell'@analisi-dei-requisiti e nelle @issue interessate, che vengono aggiornate anche nella priorità.
 
 Il gruppo deve mantenere allineati gli obiettivi di progetto, i vincoli concordati con il @proponente e la @pianificazione delle attività.
 
@@ -173,6 +181,15 @@ Sono sottocasi i casi d'uso che dettagliano, estendono o specializzano un caso d
 I casi d'uso di errore descrivono un esito in cui il caso d'uso di partenza non raggiunge le proprie postcondizioni di successo. Sono casi d'uso a sé, con precondizioni, trigger e postcondizioni propri, e nei diagrammi sono associati direttamente all'@attore: non si collegano al caso d'uso di partenza con «extend». Un'estensione aggiunge comportamento a un caso d'uso che resta responsabile delle proprie postcondizioni, e chi la modella deve fare attenzione a non modificarne lo scenario principale o le postcondizioni (#link("https://www.math.unipd.it/~rcardin/swea/2022/Diagrammi%20Use%20Case.pdf")[R. Cardin, Diagrammi dei casi d'uso], diapositive 22-23); un errore invece termina senza raggiungerle. Per la tracciabilità un caso d'uso di errore è numerato come sottocaso del caso d'uso in cui si verifica, viene richiamato nei suoi scenari di errore e, nel sorgente, indica quel caso d'uso nel campo `errore-di`.
 
 Quando un caso d'uso viene eliminato prima dell'approvazione dell'@analisi-dei-requisiti, i casi d'uso successivi si rinumerano, insieme ai riferimenti, perché non restino numeri liberi.
+
+==== Scenari alternativi e scenari di errore
+
+Nella descrizione di un caso d'uso gli scenari alternativi e gli scenari di errore sono riportati in voci distinte:
+
+- gli *scenari alternativi* raggiungono le stesse postcondizioni dello scenario principale seguendo un percorso diverso;
+- gli *scenari di errore* descrivono i casi in cui le postcondizioni dello scenario principale non vengono raggiunte. Ogni scenario di errore rimanda al caso d'uso che lo rappresenta, il quale ha postcondizioni proprie.
+
+I casi d'uso di errore usano la stessa codifica degli altri casi d'uso e sono numerati come sottocasi del caso d'uso a cui appartengono, senza una serie separata. Sono inoltre raccolti in una tabella di riepilogo nell'@analisi-dei-requisiti.
 
 ==== Gestione di requisiti e casi d'uso nel sorgente
 
@@ -260,7 +277,7 @@ La documentazione è organizzata all'interno della cartella `docs`, secondo la s
 
 I file il cui nome inizia con `_` sono parti importate da altri documenti: la build automatica non li compila e non ne produce un PDF.
 
-All'interno delle cartelle dedicate ai verbali, i documenti devono essere distinti in `interni/` ed `esterni/`. I file `.gitkeep` possono essere utilizzati per mantenere nel @repository le cartelle altrimenti vuote.
+All'interno delle cartelle dedicate ai verbali, i documenti devono essere distinti in `Interni/` ed `Esterni/`. I file `.gitkeep` possono essere utilizzati per mantenere nel @repository le cartelle altrimenti vuote.
 
 === Nomenclatura dei documenti
 
@@ -293,17 +310,28 @@ I documenti devono essere aggiornati quando cambiano le decisioni progettuali o 
 
 Per ogni riunione rilevante deve essere redatto un verbale utilizzando il template condiviso. Il verbale deve riportare almeno data e tipologia della riunione, luogo o piattaforma, orario, partecipanti e assenti, ordine del giorno, argomenti discussi, decisioni e azioni da svolgere. Le azioni devono essere assegnate ai componenti responsabili e, quando possibile, associate a una scadenza.
 
+Decisioni e azioni sono identificate da un codice:
+
+- `D[N]` per le decisioni;
+- `A[N]` per le azioni, ciascuna con il riferimento alla decisione da cui deriva, quando presente.
+
+Ciascuna numerazione è progressiva e unica per tutti i verbali, interni ed esterni: prima di assegnare un codice si controlla l'ultimo utilizzato, così da evitare duplicati. Ogni verbale interno riporta inoltre lo stato delle azioni precedenti.
+
+Per le riunioni interne svolte sul canale vocale @discord il gruppo si avvale di un bot in Python che registra l'audio e ne produce automaticamente una trascrizione. La trascrizione è un supporto alla redazione e non sostituisce il verbale: il @redattore ne controlla il contenuto e riporta soltanto gli argomenti, le decisioni e le azioni rilevanti.
+
+I verbali esterni, dopo la verifica interna, devono essere inviati al @proponente per l'approvazione e la firma.
+
 === Strumenti di documentazione
 
 La documentazione viene redatta utilizzando @typst. I template `base.typ`, `documento.typ`, `verbale.typ` e `diario_di_bordo.typ` forniscono rispettivamente impostazioni condivise e strutture per le principali tipologie documentali. I file `*_vuoto.typ` costituiscono versioni minimali da copiare per creare nuovi documenti.
 
 @typst deve essere installato nell'ambiente di lavoro del componente che redige o verifica la documentazione. L'installazione può essere effettuata mediante il gestore di pacchetti disponibile nel sistema operativo:
 
-- Windows: `winget install --id @typst.@typst`;
-- macOS: `brew install @typst`;
-- Linux: `sudo apt install @typst`, se disponibile nella distribuzione, oppure `cargo install @typst-cli`.
+- Windows: `winget install --id Typst.Typst`;
+- macOS: `brew install typst`;
+- Linux: `sudo apt install typst`, se disponibile nella distribuzione, oppure `cargo install typst-cli`.
 
-L'installazione può essere verificata eseguendo `@typst --version`. I comandi devono essere eseguiti dalla cartella principale del @repository. Per compilare un sorgente in PDF si utilizza:
+L'installazione può essere verificata eseguendo `typst --version`. I comandi devono essere eseguiti dalla cartella principale del @repository. Per compilare un sorgente in PDF si utilizza:
 
 ```bash
 typst compile --root . percorso/sorgente.typ percorso/destinazione.pdf
@@ -317,12 +345,12 @@ typst watch --root . percorso/sorgente.typ percorso/destinazione.pdf
 
 Gli asset utilizzati dai template devono essere conservati nella cartella `docs/5_Templates/assets/`.
 
-Il gruppo utilizza inoltre script Python e workflow automatizzati per supportare la compilazione e la pubblicazione. Lo script `.@github/scripts/build_documents.py` individua i sorgenti @typst, li compila in PDF, aggiorna il catalogo del sito e prepara i contenuti pubblicabili nella cartella `website/build/`.
+Il gruppo utilizza inoltre script Python e workflow automatizzati per supportare la compilazione e la pubblicazione. Lo script `.github/scripts/build_documents.py` individua i sorgenti @typst, li compila in PDF, aggiorna il catalogo del sito e prepara i contenuti pubblicabili nella cartella `website/build/`.
 
 La build completa viene avviata dalla cartella principale del @repository mediante:
 
 ```bash
-python .@github/scripts/build_documents.py
+python .github/scripts/build_documents.py
 ```
 
 Il comando richiede che @typst sia installato e aggiorna i PDF in `docs/6_Output/` e il sito generato in `website/build/`. La documentazione destinata alla consultazione viene pubblicata attraverso @github Pages.
@@ -431,7 +459,7 @@ Il monitoraggio della qualità e dell'avanzamento può utilizzare dati quali:
 - esito dei @test e delle verifiche;
 - numero e tipologia delle anomalie individuate.
 
-I valori devono essere interpretati in relazione alla fase progettuale e agli obiettivi definiti. Le metriche e le relative modalità di raccolta potranno essere precisate nelle successive versioni del documento e nel @piano-di-qualifica:cap.
+I valori devono essere interpretati in relazione alla fase progettuale e agli obiettivi definiti. Le metriche, con i relativi codici e le soglie di accettazione, sono definite nel @piano-di-qualifica:cap.
 
 == Verifica
 
@@ -469,15 +497,36 @@ Le modalità e i criteri dettagliati di @validazione devono essere definiti nel 
 
 Per la gestione e lo @sviluppo del progetto SmartDashboard, il gruppo ByteClub adotta una metodologia di lavoro ispirata ai principi @agile:cap, organizzando le attività in modo iterativo e incrementale.
 
-Il ciclo di lavoro è suddiviso in @sprint di durata prestabilita, all'inizio dei quali il gruppo definisce gli obiettivi del periodo, seleziona le attività prioritarie dal backlog e le assegna ai componenti sotto forma di @issue sulla project board di @github. Durante lo @sprint, l'avanzamento viene monitorato in modo continuo attraverso l'aggiornamento degli stati delle @issue e mediante incontri periodici di allineamento interno, tra cui la riunione settimanale di coordinamento.
+Il ciclo di lavoro è suddiviso in @sprint della durata indicativa di due settimane, all'inizio dei quali il gruppo definisce gli obiettivi del periodo, seleziona le attività prioritarie dal backlog e le assegna ai componenti sotto forma di @issue sulla project board di @github. Durante lo @sprint, l'avanzamento viene monitorato in modo continuo attraverso l'aggiornamento degli stati delle @issue e mediante incontri periodici di allineamento interno, tra cui la riunione settimanale di coordinamento.
 
 Al termine di ciascuno @sprint il gruppo verifica i risultati raggiunti rispetto a quanto pianificato, analizza le ore effettivamente impiegate e valuta eventuali criticità o scostamenti. Questo approccio consente di adattare tempestivamente la @pianificazione, raccogliere feedback continui anche dal @proponente e migliorare progressivamente sia il prodotto sia i processi interni.
+
+=== Pianificazione dello sprint
+
+La @pianificazione è orientata agli obiettivi: prima si stabiliscono i risultati da raggiungere, poi le attività necessarie per ottenerli. Si articola nelle seguenti fasi:
+
++ individuazione degli obiettivi dello @sprint, coerenti con le @milestone e con le esigenze del progetto;
++ scomposizione degli obiettivi in attività concrete e verificabili;
++ creazione delle @issue corrispondenti;
++ valutazione di priorità, complessità e dipendenze tra le attività;
++ assegnazione dei ruoli e delle @issue, tenendo conto del carico di lavoro e delle disponibilità individuali;
++ definizione delle scadenze, con un margine per imprevisti e attività di verifica;
++ monitoraggio dell'avanzamento durante lo @sprint;
++ valutazione finale dei risultati e delle criticità.
+
+Le @issue relative alle attività pianificate devono essere create entro i primi due giorni lavorativi dello @sprint, preferibilmente in un'unica sessione. La verifica fa parte della @pianificazione e non deve essere concentrata negli ultimi giorni dello @sprint. Se durante lo @sprint emergono impedimenti o nuove necessità, il gruppo può modificare la @pianificazione preservando gli obiettivi principali.
+
+=== Conclusione dello sprint
+
+Al termine dello @sprint il gruppo ne dichiara la conclusione in una riunione interna, in cui riesamina i risultati, le attività incomplete, le ore impiegate, i rischi incontrati e i miglioramenti da adottare. Le @issue rimaste aperte vengono completate a breve, se residuali, oppure riportate nello @sprint successivo; la scelta e la motivazione sono annotate nel verbale. L'esito del riesame è riportato nel @piano-di-progetto:cap.
+
+=== Ruoli
 
 Il gruppo ByteClub è composto da sei membri, che collaborano alla realizzazione del progetto e condividono la responsabilità del risultato finale.
 
 Per organizzare il lavoro vengono individuati i seguenti ruoli:
 
-- *@responsabile:* coordina il gruppo, pianifica le attività, monitora le scadenze e gestisce i rapporti con il @proponente e con il docente;
+- *@responsabile:* coordina il gruppo, pianifica le attività, monitora le scadenze e gestisce i rapporti con il @proponente e con il docente e cura il diario di bordo;
 - *@amministratore:* gestisce gli strumenti e gli ambienti di lavoro condivisi, il @repository e gli aspetti organizzativi relativi all'infrastruttura;
 - *@analista:* si occupa dell'@analisi-dei-requisiti, della comprensione delle esigenze e della definizione delle @funzionalita;
 - *@progettista:* definisce le soluzioni progettuali e l'organizzazione architetturale del sistema;
@@ -488,9 +537,19 @@ I ruoli possono essere assegnati e riassegnati in funzione delle esigenze delle 
 
 All'inizio di ogni periodo di lavoro il gruppo individua i responsabili delle principali attività, tenendo conto di competenze, preferenze, disponibilità, carico di lavoro e necessità di distribuire le responsabilità in modo equilibrato.
 
+I ruoli vengono ridiscussi all'inizio di ogni @sprint. Un componente può mantenere lo stesso ruolo in @sprint successivi, se il gruppo lo ritiene utile. Quando le attività lo richiedono, lo stesso ruolo può essere assegnato a più componenti: in questo caso a ciascuno viene associata fin dalla @pianificazione un'area di lavoro distinta, per evitare sovrapposizioni. Un ruolo può anche non essere assegnato in modo esclusivo; le attività che gli competono vengono allora distribuite tramite le @issue. L'assegnazione dei ruoli è riportata nel verbale della riunione in cui viene decisa.
+
 Il responsabile coordina le attività, monitora l'avanzamento, verifica il rispetto delle scadenze, facilita la comunicazione e segnala eventuali problemi organizzativi.
 
-Le attività operative sono rappresentate mediante @issue su @github. Ogni @issue deve indicare le informazioni necessarie a identificare e monitorare l'attività. Oltre ai campi standard, la project board utilizza:
+=== Gestione delle issue
+
+Le attività operative sono rappresentate mediante @issue su @github. Ogni @issue deve:
+
+- descrivere un'attività circoscritta, completabile in tempi ragionevoli: le attività troppo generiche vengono scomposte prima di stimarne le ore;
+- indicare il risultato atteso e una Definition of Done, sotto forma di elenco di condizioni verificabili;
+- riportare le etichette pertinenti, ciascuna con una descrizione che ne chiarisca il significato.
+
+Oltre ai campi standard, la project board utilizza:
 
 - *Ruolo:* ruolo con cui viene svolta l'attività;
 - *@sprint:* periodo di lavoro al quale è associata l'attività;
@@ -513,7 +572,9 @@ Gli stati devono essere aggiornati tempestivamente. Alla chiusura di un'@issue d
 
 Il gruppo organizza il lavoro in periodi, durante i quali vengono definiti obiettivi e scadenze. Al termine di ciascun periodo vengono valutati il lavoro completato e gli eventuali scostamenti. L'avanzamento viene monitorato attraverso lo stato delle @issue, il completamento delle @milestone, l'aggiornamento dei documenti, le riunioni interne e il rispetto delle scadenze.
 
-Ogni componente deve registrare il tempo dedicato alle attività compilando il campo *Ore impiegate* delle @issue. I dati vengono esportati dalla project board che permette di monitorare le ore per ruolo e le ore rimanenti. Al termine di ogni @sprint il gruppo aggiorna il monte ore, confronta i valori effettivi con quelli preventivati e utilizza i risultati per pianificare lo @sprint successivo e aggiornare il @piano-di-progetto:cap.
+=== Conteggio delle ore
+
+Ogni componente deve registrare il tempo dedicato alle attività compilando il campo *Ore impiegate* delle @issue. I dati vengono esportati dalla project board, che permette di monitorare le ore per ruolo e le ore rimanenti. L'export, in formato TSV, deve comprendere la colonna `Created` e sostituire il file presente nella cartella del @piano-di-progetto:cap mantenendone il nome: da esso vengono generati in compilazione i consuntivi e i diagrammi di Gantt e di Burndown. Al termine di ogni @sprint il gruppo aggiorna il monte ore, confronta i valori effettivi con quelli preventivati e utilizza i risultati per pianificare lo @sprint successivo e aggiornare il @piano-di-progetto:cap.
 
 == Gestione dell'Infrastruttura
 
@@ -523,9 +584,23 @@ Il gruppo utilizza strumenti condivisi per la gestione del codice, della documen
 
 @discord viene utilizzato per la comunicazione e per lo svolgimento delle riunioni a distanza. Le comunicazioni relative alle attività devono essere chiare e consentire a tutti i componenti di comprendere decisioni, assegnazioni e modifiche alla @pianificazione.
 
-Il prodotto non è legato a un solo fornitore di modelli linguistici: fornitore e modello sono impostazioni configurabili della piattaforma. Nella fase attuale il @proponente mette a disposizione le chiavi @api dei servizi OpenAI e Anthropic, che sono informazioni riservate e possono essere utilizzate per le attività di @sviluppo del @poc:cap e del prodotto finale. Ogni componente deve configurare localmente le credenziali tramite un file `.env`, che non deve essere inserito nel @repository, condiviso o reso pubblico.
+Per le comunicazioni rapide con il @proponente si utilizza il gruppo @whatsapp dedicato, mentre gli incontri di @sal a distanza si svolgono su Microsoft Teams.
+
+=== Chiavi API e servizi LLM
+
+Il prodotto non è legato a un solo fornitore di modelli linguistici: fornitore e modello sono impostazioni configurabili della piattaforma.
+
+Le chiavi @api fornite dal @proponente per i servizi OpenAI e Anthropic sono informazioni riservate e possono essere utilizzate per le attività di @sviluppo del @poc:cap e del prodotto finale. Ogni componente deve configurare localmente le credenziali tramite un file `.env`, che non deve essere inserito nel @repository, condiviso o reso pubblico.
 
 Il @repository deve contenere un file `.env.example` con i nomi delle variabili e valori segnaposto, senza credenziali effettive. Quando le chiavi sono necessarie nei workflow automatizzati, devono essere configurate tramite @github-action secrets. Tutti i componenti devono limitare l'utilizzo delle chiavi allo stretto necessario e impedirne la divulgazione.
+
+Le chiavi hanno un limite di utilizzo e possono avere una scadenza. Per contenere i consumi:
+
+- nelle fasi preliminari e nei @test automatici si usano risposte simulate (mock) o insiemi di dati ridotti;
+- prima di prove estese si valuta il consumo di token previsto;
+- il superamento dei limiti o il malfunzionamento di una chiave viene segnalato al gruppo e, tramite il responsabile, al @proponente.
+
+Il gruppo può utilizzare sia OpenAI sia Anthropic, in base al compito. I confronti tra servizi devono riguardare modelli di fascia equivalente e considerare la qualità delle risposte e il consumo di token. Per i modelli Anthropic si utilizza Claude Opus, come consigliato dal @proponente.
 
 == Miglioramento del Processo
 
@@ -540,6 +615,8 @@ Quando viene individuato un problema operativo o tecnico, questo deve essere com
 I componenti devono acquisire le conoscenze necessarie per utilizzare correttamente gli strumenti e le tecnologie adottate dal gruppo.
 
 Quando un'attività richiede competenze non ancora disponibili, il gruppo deve individuare il materiale informativo o le attività di approfondimento utili. Le conoscenze acquisite che risultano rilevanti per il lavoro comune devono essere condivise con gli altri componenti e, quando opportuno, riportate nella documentazione.
+
+Il riferimento principale per lo studio delle tecnologie è la loro documentazione ufficiale. In caso di necessità il gruppo può chiedere al @proponente riferimenti mirati.
 
 = Standard di Progetto
 
@@ -628,7 +705,7 @@ Le @milestone raggruppano le attività in funzione di traguardi significativi. O
 
 Gli script e i workflow automatizzati sono utilizzati per ridurre le attività manuali e rendere ripetibili la compilazione e la pubblicazione della documentazione.
 
-La pipeline dei documenti utilizza lo script `.@github/scripts/build_documents.py` e i workflow presenti in `.@github/workflows/`. Le modalità di esecuzione e i comandi sono descritti nella sezione relativa agli strumenti di documentazione.
+La pipeline dei documenti utilizza lo script `.github/scripts/build_documents.py` e i workflow presenti in `.github/workflows/`. Le modalità di esecuzione e i comandi sono descritti nella sezione relativa agli strumenti di documentazione.
 
 === IDE e editor
 
