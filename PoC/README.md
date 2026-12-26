@@ -354,10 +354,10 @@ Per altri indicatori, come la percentuale di reso, un aumento è sfavorevole: il
 ### Regole di calcolo
 
 1. **Dopo l'aggregazione.** Percentuali e conteggi distinti si calcolano sull'intero periodo, mai sommando o mediando i valori mensili.
-2. **Variazione.** % Delta = (AC − AP) / AP × 100, sui valori non arrotondati. Per gli indicatori già in percentuale si mostra la differenza AC − AP in punti percentuali.
+2. **Variazione.** % Delta = (AC − AP) / |AP| × 100, sui valori non arrotondati. Il valore assoluto al denominatore è stato indicato dalla proponente (VE 2026-12-23, D78): con AP negativo il segno della percentuale resta quello di AC − AP. Per gli indicatori già in percentuale si mostra la differenza AC − AP in punti percentuali.
 3. **Stessi mesi.** AP usa gli stessi filtri e gli stessi mesi di AC, un anno prima. I dati del 2026 arrivano a novembre: il confronto va fatto con gennaio–novembre 2025, altrimenti risulterebbe un calo falso.
 4. **Periodi oltre 12 mesi.** La variazione non si calcola, perché AC e AP si sovrapporrebbero.
-5. **Stato.** Dipende dal segno di AC − AP e dal verso dell'indicatore; è neutro se la differenza è zero. Non sono previste soglie.
+5. **Stato.** Dipende dal segno di AC − AP e dal verso dell'indicatore; è neutro se la differenza è zero. Non sono previste soglie inserite a mano (D78): vedi *Confronto con un obiettivo*, sotto.
 
 ### Casi limite
 
@@ -367,7 +367,7 @@ Per altri indicatori, come la percentuale di reso, un aumento è sfavorevole: il
 | Valore zero | Si mostra `0` con l'unità: è un dato valido |
 | Nessun dato nel periodo | Si mostra `—` con il testo "Nessun dato nel periodo", mai `0` |
 | AP assente o zero | Valore visibile, variazione sostituita da "Confronto non disponibile" |
-| AP negativo | Come sopra: la percentuale avrebbe un segno fuorviante. È una scelta aggiuntiva rispetto alla formula di Ergon |
+| AP negativo | Percentuale calcolata con il valore assoluto al denominatore (D78): con AC 5.000 € e AP −10.000 € la variazione è +150%, favorevole |
 | AP zero o negativo per un indicatore in percentuale | La differenza in punti percentuali resta valida e si mostra |
 | Denominatore zero (indicatori in percentuale) | Trattato come valore assente |
 | Valore molto grande | Da un milione in su forma abbreviata, con il valore completo nel tooltip e accessibile da tastiera e screen reader |
@@ -495,7 +495,7 @@ Il prototipo è accettato se supera tutte le verifiche. Va provato prima con dat
 | K3 | Confronto con l'anno precedente | % Delta uguale al calcolo fatto con una query separata; punti percentuali per gli indicatori in percentuale |
 | K4 | Periodo gennaio–novembre 2026 | Confronto con gennaio–novembre 2025, non con l'anno intero |
 | K5 | Valore negativo, zero, assente, oltre il miliardo | Comportamento della tabella *Casi limite*; "nessun dato" distinto da `0` |
-| K6 | AP assente, zero o negativo (per gli indicatori in percentuale solo assente) | "Confronto non disponibile", con il valore ancora visibile |
+| K6 | AP assente, zero o negativo (per gli indicatori in percentuale solo assente) | Con AP assente o zero "Confronto non disponibile", con il valore ancora visibile; con AP negativo la percentuale con \|AP\| al denominatore (D78) |
 | K7 | Trend con un mese vuoto e un mese isolato | Linea interrotta; mese isolato visibile come punto |
 | K8 | Taglie S, M, L e XL, su desktop e tablet | Contenuto previsto per la taglia, nessun testo tagliato o sovrapposto |
 | K9 | Cambio di tema senza ricaricare la pagina | Testi e sparkline adottano il tema; contrasto di almeno 4,5:1 per i testi (3:1 se grandi) e 3:1 per gli elementi grafici |
@@ -575,7 +575,7 @@ Prove svolte con Firefox 147 in modalità headless e con il database di Ergon, s
 | K3 | Superato | Test automatico su dati costruiti a mano: % Delta, punti percentuali per il margine, stato favorevole, sfavorevole e neutro |
 | K4 | Superato | Chiedendo gennaio–dicembre 2026 il backend restituisce gennaio–novembre 2026, confrontato con gennaio–novembre 2025. Novembre 2026 è però incompleto: vedi *Ultimo mese parziale*, sotto |
 | K5 | Superato | Test automatico e controllo visivo: `-12.450 €`, `0 €`, `—` con "Nessun dato nel periodo", `10,73 Mld €` con il valore completo `10.725.806.281 €` |
-| K6 | Superato | Test automatico: AP assente, zero o negativo danno "Confronto non disponibile"; con un indicatore in percentuale e AP negativo la differenza `+5,7 p.p.` resta visibile |
+| K6 | Superato | Test automatico: AP assente o zero danno "Confronto non disponibile"; con AP negativo la variazione usa \|AP\| al denominatore (AC 120, AP −50: +340%, favorevole; AC 5.000 €, AP −10.000 €: +150%), anche nel tooltip mese per mese; con un indicatore in percentuale e AP negativo la differenza `+5,7 p.p.` resta visibile. Aggiornato il 2026-12-26 dopo D78 |
 | K7 | Superato | Controllo visivo: linea interrotta nei mesi vuoti, mese isolato mostrato come punto; assi con mesi e valori, anno precedente in grigio tratteggiato con legenda; il tooltip mostra entrambi i mesi (es. "mar 2026" e "mar 2025"); riassunto testuale di entrambi gli andamenti per gli screen reader |
 | K8 | Superato | A 1366, 820 e 500 px di larghezza nessun testo esce dalla scheda e non c'è scorrimento orizzontale; i titoli lunghi sono troncati con "…" e il titolo completo è nel tooltip |
 | K9 | Superato | Cambio di tema senza ricaricare: i testi seguono il CSS, la sparkline cambia colore (`#2563eb` → `#60a5fa`). Test automatico dei contrasti: almeno 4,5:1 per i testi, 3:1 per le due linee del trend e per il focus, in entrambi i temi |
@@ -595,18 +595,34 @@ Con il database di Ergon una scheda con confronto e trend risponde in 35–70 ms
 - **Pannello `ai/ai.html`.** Le card KPI usano la stessa formattazione del prototipo (€, %, kg, conteggio) e mostrano la variazione; prima ogni KPI era mostrato in euro.
 - **Test.** 125 test Python superati (erano 112): operazioni e schema dell'assistente, pivot per mese, una card creata dall'assistente e calcolata da `widget-data`, e tre turni nuovi nello scenario (21–23: KPI del margine con confronto, aggiunta del trend, pivot su marzo–giugno). Il test oracolo verifica che lo scenario sia risolvibile; i turni nuovi non sono ancora stati provati con i modelli reali.
 
-Quattro scelte fatte nel prototipo, da confermare:
+Quattro scelte di presentazione fatte dal gruppo. Il prototipo che le contiene è stato mostrato alla proponente il 2026-12-23 (D78), senza chiedere modifiche:
 
-- **Andamento dell'anno precedente sullo sfondo, con la variazione del mese nel tooltip.** Permette di confrontare mese per mese senza leggere i numeri. È una scelta di presentazione basata sul confronto AC/AP già previsto dalla documentazione di Ergon: va mostrata alla proponente al prossimo incontro come proposta.
+- **Andamento dell'anno precedente sullo sfondo, con la variazione del mese nel tooltip.** Permette di confrontare mese per mese senza leggere i numeri. È una scelta di presentazione basata sul confronto AC/AP già previsto dalla documentazione di Ergon. Quando esiste un obiettivo, la linea grigia mostrerà l'obiettivo al posto dell'anno precedente (D78).
 - **Tema del sistema come predefinito**, con un pulsante per passare all'altro; i due temi hanno gli stessi controlli di contrasto.
 - **Separatore delle migliaia anche con 4 cifre** (`5.000 €`, `1.843`): con le impostazioni predefinite il formato italiano scrive `5000`, incoerente accanto a `12.450`.
 - **Freccia e stato separati:** la freccia indica la direzione della variazione, l'etichetta e il colore indicano se è favorevole. Con un indicatore come la percentuale di reso, una freccia verso l'alto è quindi rossa.
 
-### Punti da confermare
+### Decisioni della proponente
 
-- **Con la proponente** (domande inviate, in attesa di risposta):
-  - gli indicatori iniziali;
-  - se servono soglie o obiettivi oltre al confronto con l'anno precedente;
-  - se il confronto con il mese precedente è utile;
-  - il comportamento con AP negativo.
-- **Con il gruppo:** confermati il formato anno-mese, il calcolo in `POST /db/widget-data`, l'estensione di `periodo` alla pivot e l'aggiornamento dell'assistente AI (fatti, vedi sopra; collegati alla [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118)).
+All'incontro del 2026-12-23 la proponente ha visto il prototipo e ha risposto alle domande inviate (VE 2026-12-23, D78):
+
+| Domanda | Risposta | Effetto sul prototipo |
+|---|---|---|
+| Gli indicatori iniziali vanno bene? | Sì, sono i più usati; fatturato e margine sono i fondamentali | Catalogo confermato, nessun indicatore da aggiungere |
+| Servono soglie od obiettivi? | Un obiettivo (es. il budget mensile di fatturato) di norma è già nel gestionale e prende il posto dell'anno precedente; non serve inserirlo a mano | Nessuna soglia manuale; il contratto è predisposto per un obiettivo, vedi sotto |
+| È utile il confronto con il mese precedente? | Può interessare ma non è essenziale: il riferimento è l'anno precedente, anche per la stagionalità | Resta solo `anno_precedente`; altri periodi facoltativi, non realizzati |
+| Come trattare AP negativo? | Valore assoluto al denominatore | Fatto: `kpi.py`, esempi e test aggiornati |
+
+#### Confronto con un obiettivo
+
+Il dataset di prova non contiene budget né obiettivi (nessuna tabella o colonna in `raw` e `dwh`), quindi il confronto con l'obiettivo non è realizzato nella PoC. Il contratto lo accoglie senza modifiche alla scheda:
+
+- `confronto` accetterà un secondo valore, `obiettivo`, accanto ad `anno_precedente`;
+- la risposta mantiene la stessa forma: `confronto.valore` è l'obiettivo del periodo, `confronto.trend` l'obiettivo mese per mese, e variazione e stato si calcolano con le stesse regole;
+- il frontend cambia solo l'etichetta della linea grigia e della variazione ("rispetto all'obiettivo").
+
+Va definito, quando arriveranno i dati, da quale tabella del gestionale si legge l'obiettivo e a quale livello (mese, indicatore, eventuali filtri).
+
+### Decisioni del gruppo
+
+Confermati il formato anno-mese, il calcolo in `POST /db/widget-data`, l'estensione di `periodo` alla pivot e l'aggiornamento dell'assistente AI (fatti, vedi sopra; collegati alla [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118)).

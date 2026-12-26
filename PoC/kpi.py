@@ -120,7 +120,10 @@ def trend(con, indicatore, da, a):
 
 
 def confronto(indicatore, ac, ap, periodo_ap):
-    """Variazione rispetto all'anno precedente, con le regole di calcolo e i casi limite del README."""
+    """Variazione rispetto all'anno precedente, con le regole di calcolo e i casi limite del README.
+
+    % Delta = (AC - AP) / |AP| × 100, come concordato con Ergon (VE_2026-12-23, D78).
+    """
     esito = {'periodo': periodo_ap, 'valore': None if ap is None else round(ap, 2),
              'delta': None, 'delta_percentuale': None, 'stato': None}
     if ac is None or ap is None:
@@ -130,9 +133,11 @@ def confronto(indicatore, ac, ap, periodo_ap):
     if indicatore.percentuale:
         calcolabile = True  # differenza in punti percentuali: valida anche con AP zero o negativo
     else:
-        calcolabile = ap > 0  # con AP zero o negativo la percentuale avrebbe un segno fuorviante
+        # Valore assoluto al denominatore (D78): con AP negativo il segno della percentuale
+        # resta quello di AC - AP. Con AP zero la percentuale non esiste.
+        calcolabile = ap != 0
         if calcolabile:
-            esito['delta_percentuale'] = round(delta / ap * 100, 2)
+            esito['delta_percentuale'] = round(delta / abs(ap) * 100, 2)
     if calcolabile:
         segno = 0 if round(delta, 2) == 0 else (1 if delta > 0 else -1)
         esito['stato'] = {1: 'favorevole', -1: 'sfavorevole', 0: 'neutro'}[segno * indicatore.verso]

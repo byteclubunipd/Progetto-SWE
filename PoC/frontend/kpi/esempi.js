@@ -18,13 +18,13 @@ export function creaTrend(base, { mancanti = [], numeroMesi = 11, anno = 2026 } 
 
 function confronto(valore, valoreAp, { inPunti = false, verso = 1, trend } = {}) {
   const delta = valore - valoreAp;
-  const calcolabile = inPunti ? valoreAp !== null : valoreAp !== null && valoreAp > 0;
+  const calcolabile = inPunti ? valoreAp !== null : valoreAp !== null && valoreAp !== 0;
   const segno = Math.sign(delta) * verso;
   return {
     periodo: PERIODO_2025,
     valore: valoreAp,
     delta: valoreAp === null ? null : delta,
-    delta_percentuale: inPunti || !calcolabile ? null : (delta / valoreAp) * 100,
+    delta_percentuale: inPunti || !calcolabile ? null : (delta / Math.abs(valoreAp)) * 100, // D78: |AP|
     stato: calcolabile ? (segno > 0 ? "favorevole" : segno < 0 ? "sfavorevole" : "neutro") : null,
     // Con trend richiesto, andamento dello stesso periodo nell'anno precedente.
     ...(trend && valoreAp !== null
@@ -41,10 +41,10 @@ function conVariazioneMensile(esito, inPunti) {
     const passato = precedente[i]?.valore ?? null;
     if (punto.valore === null || passato === null) return { ...punto, confronto: { delta: null, delta_percentuale: null, stato: null } };
     const delta = punto.valore - passato;
-    const calcolabile = inPunti || passato > 0;
+    const calcolabile = inPunti || passato !== 0;
     return { ...punto, confronto: {
       delta,
-      delta_percentuale: !inPunti && calcolabile ? (delta / passato) * 100 : null,
+      delta_percentuale: !inPunti && calcolabile ? (delta / Math.abs(passato)) * 100 : null,
       stato: calcolabile ? (delta > 0 ? "favorevole" : delta < 0 ? "sfavorevole" : "neutro") : null,
     } };
   });
