@@ -35,11 +35,19 @@ test("K5: negativo, zero, assente e oltre il miliardo", () => {
   assert.equal(n(formattaValore(999999, "EUR", 0)), "999.999 €", "sotto il milione non si abbrevia");
 });
 
-test("K6: confronto non disponibile con AP assente, zero o negativo", () => {
-  for (const titolo of ["AP assente", "AP zero", "AP negativo"]) {
+test("K6: confronto non disponibile con AP assente o zero", () => {
+  for (const titolo of ["AP assente", "AP zero"]) {
     const { risposta } = CASI_LIMITE.find((caso) => caso.titolo === titolo);
     assert.equal(descriviVariazione(risposta.confronto, risposta.unita).disponibile, false, titolo);
   }
+});
+
+test("K6: con AP negativo la percentuale usa il valore assoluto al denominatore (D78)", () => {
+  // AC 5.000, AP -10.000: (5.000 - (-10.000)) / |-10.000| = +150%, un miglioramento.
+  const { risposta } = CASI_LIMITE.find((caso) => caso.titolo === "AP negativo");
+  const variazione = descriviVariazione(risposta.confronto, risposta.unita);
+  assert.equal(n(variazione.testo), "+150,0%");
+  assert.equal(variazione.stato, "favorevole");
 });
 
 test("K6: per gli indicatori in percentuale la differenza in punti resta valida", () => {

@@ -94,9 +94,11 @@ def test_k5_nessun_dato_e_null_anche_per_i_conteggi(database):
     assert chiedi(periodo={'da': '2026-01', 'a': '2026-06'})['valore'] is None
 
 
-def test_k6_ap_negativo_o_assente_non_da_percentuale(database):
+def test_k6_ap_negativo_usa_il_valore_assoluto_e_ap_assente_non_da_percentuale(database):
+    # Marzo 2025: AC 120, AP -50. (120 - (-50)) / |-50| = +340%, con stato favorevole (D78).
     negativo = chiedi(periodo={'da': '2025-03', 'a': '2025-03'}, confronto='anno_precedente')['confronto']
-    assert negativo['valore'] == -50 and negativo['delta_percentuale'] is None and negativo['stato'] is None
+    assert negativo['valore'] == -50 and negativo['delta'] == 170
+    assert negativo['delta_percentuale'] == pytest.approx(340.0) and negativo['stato'] == 'favorevole'
     assente = chiedi(periodo={'da': '2024-01', 'a': '2024-01'}, confronto='anno_precedente')
     assert assente['valore'] == 100  # il valore resta, il confronto no: gennaio 2023 non ha dati
     assert assente['confronto']['valore'] is None and assente['confronto']['stato'] is None
@@ -128,7 +130,7 @@ def test_trend_dell_anno_precedente_allineato_per_mese(database):
     # Variazione del singolo mese: gennaio 120 contro 100; febbraio 2025 senza dati; marzo con AP negativo.
     assert scheda['trend'][0]['confronto'] == {'delta': 20.0, 'delta_percentuale': 20.0, 'stato': 'favorevole'}
     assert scheda['trend'][1]['confronto'] == {'delta': None, 'delta_percentuale': None, 'stato': None}
-    assert scheda['trend'][2]['confronto']['delta_percentuale'] is None
+    assert scheda['trend'][2]['confronto'] == {'delta': 170.0, 'delta_percentuale': 340.0, 'stato': 'favorevole'}
     solo_confronto = chiedi(periodo={'da': '2025-01', 'a': '2025-03'}, confronto='anno_precedente')
     assert 'trend' not in solo_confronto['confronto']
 

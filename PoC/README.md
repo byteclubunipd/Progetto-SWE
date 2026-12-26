@@ -309,7 +309,7 @@ Simple Table va rivalutata se Ergon richiederà che l'utente scelga i campi dell
 
 ### Limiti e prossimi passi
 
-- Mappe geografiche (RFOB4.8) non testate; il catalogo usato dalla PoC non collega ancora le coordinate dei clienti (vedi *Requisito delle mappe geografiche*).
+- Mappe geografiche (RFOB4.8): sperimentate con Leaflet ed ECharts e approvate dalla proponente come mappa a bolle su OpenStreetMap (D79); la card `map` non è ancora collegata all'assistente AI (vedi *Sperimentazione delle mappe geografiche*).
 - Confronto tra modelli e provider con T8, a partire da Anthropic.
 - Licenza di Simple Table da verificare nel file `LICENSE` della versione che si intende adottare.
 
@@ -354,10 +354,10 @@ Per altri indicatori, come la percentuale di reso, un aumento è sfavorevole: il
 ### Regole di calcolo
 
 1. **Dopo l'aggregazione.** Percentuali e conteggi distinti si calcolano sull'intero periodo, mai sommando o mediando i valori mensili.
-2. **Variazione.** % Delta = (AC − AP) / AP × 100, sui valori non arrotondati. Per gli indicatori già in percentuale si mostra la differenza AC − AP in punti percentuali.
+2. **Variazione.** % Delta = (AC − AP) / |AP| × 100, sui valori non arrotondati. Il valore assoluto al denominatore è stato indicato dalla proponente (VE 2026-12-23, D78): con AP negativo il segno della percentuale resta quello di AC − AP. Per gli indicatori già in percentuale si mostra la differenza AC − AP in punti percentuali.
 3. **Stessi mesi.** AP usa gli stessi filtri e gli stessi mesi di AC, un anno prima. I dati del 2026 arrivano a novembre: il confronto va fatto con gennaio–novembre 2025, altrimenti risulterebbe un calo falso.
 4. **Periodi oltre 12 mesi.** La variazione non si calcola, perché AC e AP si sovrapporrebbero.
-5. **Stato.** Dipende dal segno di AC − AP e dal verso dell'indicatore; è neutro se la differenza è zero. Non sono previste soglie.
+5. **Stato.** Dipende dal segno di AC − AP e dal verso dell'indicatore; è neutro se la differenza è zero. Non sono previste soglie inserite a mano (D78): vedi *Confronto con un obiettivo*, sotto.
 
 ### Casi limite
 
@@ -367,7 +367,7 @@ Per altri indicatori, come la percentuale di reso, un aumento è sfavorevole: il
 | Valore zero | Si mostra `0` con l'unità: è un dato valido |
 | Nessun dato nel periodo | Si mostra `—` con il testo "Nessun dato nel periodo", mai `0` |
 | AP assente o zero | Valore visibile, variazione sostituita da "Confronto non disponibile" |
-| AP negativo | Come sopra: la percentuale avrebbe un segno fuorviante. È una scelta aggiuntiva rispetto alla formula di Ergon |
+| AP negativo | Percentuale calcolata con il valore assoluto al denominatore (D78): con AC 5.000 € e AP −10.000 € la variazione è +150%, favorevole |
 | AP zero o negativo per un indicatore in percentuale | La differenza in punti percentuali resta valida e si mostra |
 | Denominatore zero (indicatori in percentuale) | Trattato come valore assente |
 | Valore molto grande | Da un milione in su forma abbreviata, con il valore completo nel tooltip e accessibile da tastiera e screen reader |
@@ -495,7 +495,7 @@ Il prototipo è accettato se supera tutte le verifiche. Va provato prima con dat
 | K3 | Confronto con l'anno precedente | % Delta uguale al calcolo fatto con una query separata; punti percentuali per gli indicatori in percentuale |
 | K4 | Periodo gennaio–novembre 2026 | Confronto con gennaio–novembre 2025, non con l'anno intero |
 | K5 | Valore negativo, zero, assente, oltre il miliardo | Comportamento della tabella *Casi limite*; "nessun dato" distinto da `0` |
-| K6 | AP assente, zero o negativo (per gli indicatori in percentuale solo assente) | "Confronto non disponibile", con il valore ancora visibile |
+| K6 | AP assente, zero o negativo (per gli indicatori in percentuale solo assente) | Con AP assente o zero "Confronto non disponibile", con il valore ancora visibile; con AP negativo la percentuale con \|AP\| al denominatore (D78) |
 | K7 | Trend con un mese vuoto e un mese isolato | Linea interrotta; mese isolato visibile come punto |
 | K8 | Taglie S, M, L e XL, su desktop e tablet | Contenuto previsto per la taglia, nessun testo tagliato o sovrapposto |
 | K9 | Cambio di tema senza ricaricare la pagina | Testi e sparkline adottano il tema; contrasto di almeno 4,5:1 per i testi (3:1 se grandi) e 3:1 per gli elementi grafici |
@@ -575,7 +575,7 @@ Prove svolte con Firefox 147 in modalità headless e con il database di Ergon, s
 | K3 | Superato | Test automatico su dati costruiti a mano: % Delta, punti percentuali per il margine, stato favorevole, sfavorevole e neutro |
 | K4 | Superato | Chiedendo gennaio–dicembre 2026 il backend restituisce gennaio–novembre 2026, confrontato con gennaio–novembre 2025. Novembre 2026 è però incompleto: vedi *Ultimo mese parziale*, sotto |
 | K5 | Superato | Test automatico e controllo visivo: `-12.450 €`, `0 €`, `—` con "Nessun dato nel periodo", `10,73 Mld €` con il valore completo `10.725.806.281 €` |
-| K6 | Superato | Test automatico: AP assente, zero o negativo danno "Confronto non disponibile"; con un indicatore in percentuale e AP negativo la differenza `+5,7 p.p.` resta visibile |
+| K6 | Superato | Test automatico: AP assente o zero danno "Confronto non disponibile"; con AP negativo la variazione usa \|AP\| al denominatore (AC 120, AP −50: +340%, favorevole; AC 5.000 €, AP −10.000 €: +150%), anche nel tooltip mese per mese; con un indicatore in percentuale e AP negativo la differenza `+5,7 p.p.` resta visibile. Aggiornato il 2026-12-26 dopo D78 |
 | K7 | Superato | Controllo visivo: linea interrotta nei mesi vuoti, mese isolato mostrato come punto; assi con mesi e valori, anno precedente in grigio tratteggiato con legenda; il tooltip mostra entrambi i mesi (es. "mar 2026" e "mar 2025"); riassunto testuale di entrambi gli andamenti per gli screen reader |
 | K8 | Superato | A 1366, 820 e 500 px di larghezza nessun testo esce dalla scheda e non c'è scorrimento orizzontale; i titoli lunghi sono troncati con "…" e il titolo completo è nel tooltip |
 | K9 | Superato | Cambio di tema senza ricaricare: i testi seguono il CSS, la sparkline cambia colore (`#2563eb` → `#60a5fa`). Test automatico dei contrasti: almeno 4,5:1 per i testi, 3:1 per le due linee del trend e per il focus, in entrambi i temi |
@@ -595,21 +595,37 @@ Con il database di Ergon una scheda con confronto e trend risponde in 35–70 ms
 - **Pannello `ai/ai.html`.** Le card KPI usano la stessa formattazione del prototipo (€, %, kg, conteggio) e mostrano la variazione; prima ogni KPI era mostrato in euro.
 - **Test.** 125 test Python superati (erano 112): operazioni e schema dell'assistente, pivot per mese, una card creata dall'assistente e calcolata da `widget-data`, e tre turni nuovi nello scenario (21–23: KPI del margine con confronto, aggiunta del trend, pivot su marzo–giugno). Il test oracolo verifica che lo scenario sia risolvibile; i turni nuovi non sono ancora stati provati con i modelli reali.
 
-Quattro scelte fatte nel prototipo, da confermare:
+Quattro scelte di presentazione fatte dal gruppo. Il prototipo che le contiene è stato mostrato alla proponente il 2026-12-23 (D78), senza chiedere modifiche:
 
-- **Andamento dell'anno precedente sullo sfondo, con la variazione del mese nel tooltip.** Permette di confrontare mese per mese senza leggere i numeri. È una scelta di presentazione basata sul confronto AC/AP già previsto dalla documentazione di Ergon: va mostrata alla proponente al prossimo incontro come proposta.
+- **Andamento dell'anno precedente sullo sfondo, con la variazione del mese nel tooltip.** Permette di confrontare mese per mese senza leggere i numeri. È una scelta di presentazione basata sul confronto AC/AP già previsto dalla documentazione di Ergon. Quando esiste un obiettivo, la linea grigia mostrerà l'obiettivo al posto dell'anno precedente (D78).
 - **Tema del sistema come predefinito**, con un pulsante per passare all'altro; i due temi hanno gli stessi controlli di contrasto.
 - **Separatore delle migliaia anche con 4 cifre** (`5.000 €`, `1.843`): con le impostazioni predefinite il formato italiano scrive `5000`, incoerente accanto a `12.450`.
 - **Freccia e stato separati:** la freccia indica la direzione della variazione, l'etichetta e il colore indicano se è favorevole. Con un indicatore come la percentuale di reso, una freccia verso l'alto è quindi rossa.
 
-### Punti da confermare
+### Decisioni della proponente
 
-- **Con la proponente** (domande inviate, in attesa di risposta):
-  - gli indicatori iniziali;
-  - se servono soglie o obiettivi oltre al confronto con l'anno precedente;
-  - se il confronto con il mese precedente è utile;
-  - il comportamento con AP negativo.
-- **Con il gruppo:** confermati il formato anno-mese, il calcolo in `POST /db/widget-data`, l'estensione di `periodo` alla pivot e l'aggiornamento dell'assistente AI (fatti, vedi sopra; collegati alla [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118)).
+All'incontro del 2026-12-23 la proponente ha visto il prototipo e ha risposto alle domande inviate (VE 2026-12-23, D78):
+
+| Domanda | Risposta | Effetto sul prototipo |
+|---|---|---|
+| Gli indicatori iniziali vanno bene? | Sì, sono i più usati; fatturato e margine sono i fondamentali | Catalogo confermato, nessun indicatore da aggiungere |
+| Servono soglie od obiettivi? | Un obiettivo (es. il budget mensile di fatturato) di norma è già nel gestionale e prende il posto dell'anno precedente; non serve inserirlo a mano | Nessuna soglia manuale; il contratto è predisposto per un obiettivo, vedi sotto |
+| È utile il confronto con il mese precedente? | Può interessare ma non è essenziale: il riferimento è l'anno precedente, anche per la stagionalità | Resta solo `anno_precedente`; altri periodi facoltativi, non realizzati |
+| Come trattare AP negativo? | Valore assoluto al denominatore | Fatto: `kpi.py`, esempi e test aggiornati |
+
+#### Confronto con un obiettivo
+
+Il dataset di prova non contiene budget né obiettivi (nessuna tabella o colonna in `raw` e `dwh`), quindi il confronto con l'obiettivo non è realizzato nella PoC. Il contratto lo accoglie senza modifiche alla scheda:
+
+- `confronto` accetterà un secondo valore, `obiettivo`, accanto ad `anno_precedente`;
+- la risposta mantiene la stessa forma: `confronto.valore` è l'obiettivo del periodo, `confronto.trend` l'obiettivo mese per mese, e variazione e stato si calcolano con le stesse regole;
+- il frontend cambia solo l'etichetta della linea grigia e della variazione ("rispetto all'obiettivo").
+
+Va definito, quando arriveranno i dati, da quale tabella del gestionale si legge l'obiettivo e a quale livello (mese, indicatore, eventuali filtri).
+
+### Decisioni del gruppo
+
+Confermati il formato anno-mese, il calcolo in `POST /db/widget-data`, l'estensione di `periodo` alla pivot e l'aggiornamento dell'assistente AI (fatti, vedi sopra; collegati alla [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118)).
 
 ## Requisito delle mappe geografiche
 
@@ -641,8 +657,8 @@ Nella documentazione del dataset il valore 0 indica coordinate sconosciute. Una 
 ### Limiti del dataset
 
 - **Coordinate approssimate.** Per anonimizzare i clienti, latitudine e longitudine sono spostate casualmente di alcuni km. Vanno bene per una vista nazionale o regionale, non per lo zoom a livello di strada.
-- **Niente dati di logistica.** Il fatto è aggregato per mese: non ci sono consegne giornaliere, date di consegna né mezzi. L'esempio di Ergon non si può riprodurre con questo dataset. Si può mostrare la distribuzione dei clienti sul territorio, con un indicatore come valore (fatturato netto, quantità).
-- **Coordinate mancanti.** Il 43% del fatturato 2025 viene da punti di consegna senza coordinate. Una mappa a marker deve dirlo, ad esempio con una nota "N punti senza posizione, X% del valore", per non far sembrare completi dati che non lo sono.
+- **Niente dati di logistica.** Il fatto è aggregato per mese: non ci sono consegne giornaliere, date di consegna né mezzi. L'esempio di Ergon non si può riprodurre con questo dataset. Si può mostrare la distribuzione dei clienti sul territorio, con un indicatore come valore (fatturato netto, quantità). Secondo la proponente questi dati potrebbero arrivare in futuro (D79): vedi *Predisposizione per la logistica*, sotto.
+- **Coordinate mancanti.** Il 43% del fatturato 2025 viene da punti di consegna senza coordinate. Può capitare anche nei dati reali (D79): i clienti senza coordinate sono un dato mancante, e la mappa lo dice con una nota "N punti senza posizione, X% del valore", per non far sembrare completi dati che non lo sono.
 - **Catalogo della PoC non aggiornato.** `dashboard_v2.py` e il prompt dell'assistente AI dicono che non esistono dimensioni geografiche e fanno rifiutare le mappe. Non è esatto: le coordinate ci sono, ma non sono ancora collegate al catalogo.
 
 ### Tipi di mappa
@@ -652,15 +668,15 @@ Nella documentazione del dataset il valore 0 indica coordinate sconosciute. Una 
 | Marker o bolle | Un punto per cliente; la dimensione o il colore della bolla dipende dal valore | Latitudine, longitudine, valore | È quella richiesta da Ergon |
 | Marker raggruppati (clustering) | I punti vicini si uniscono in un unico simbolo con il numero di punti, che si separa con lo zoom | Come sopra | Necessaria con centinaia di punti: 835 punti attivi nel 2025 si sovrappongono nella vista nazionale |
 | Mappa di densità (heatmap) | Dove si concentrano clienti o valore | Come sopra | Utile per la distribuzione sul territorio; non mostra i singoli clienti |
-| Coropletica per regione o provincia | Ogni area è colorata in base al valore | Codice di provincia o regione e i confini delle aree (GeoJSON) | Non richiesta da Ergon, ma copre l'89% del fatturato contro il 57% delle coordinate. Da proporre come complemento |
+| Coropletica per regione o provincia | Ogni area è colorata in base al valore | Codice di provincia o regione e i confini delle aree (GeoJSON) | Copre l'89% del fatturato contro il 57% delle coordinate, ma la proponente l'ha esclusa: gli utenti non la usano (D79). Non prevista |
 
-Una scelta da fare per tutte le mappe a marker è lo **sfondo** (le "tile" della cartina). OpenStreetMap è gratuito, ma chiede di citare la fonte e ha limiti d'uso sui propri server. Google Maps richiede una chiave API e, oltre una soglia, è a pagamento. Lo sfondo comporta anche richieste a un servizio esterno dal browser dell'utente.
+Per tutte le mappe a marker va scelto lo **sfondo** (le "tile" della cartina). OpenStreetMap è gratuito, ma chiede di citare la fonte e ha limiti d'uso sui propri server. Google Maps richiede una chiave API e, oltre una soglia, è a pagamento. Lo sfondo comporta anche richieste a un servizio esterno dal browser dell'utente. La proponente ha approvato OpenStreetMap (D79).
 
 ### Requisiti dei dati per la mappa
 
 Per la card della mappa nella specifica della dashboard servono:
 
-- la **posizione**: punto di consegna oppure intestatario, da confermare con Ergon;
+- la **posizione**: punto di consegna oppure intestatario, a scelta dell'utente (confermato con Ergon: servono entrambe);
 - il **valore**: uno degli indicatori del catalogo KPI (fatturato netto, quantità, …), aggregato per punto nel periodo scelto;
 - il **periodo**, nel formato anno-mese già usato dalle altre card;
 - il numero di punti esclusi perché senza coordinate, e la quota di valore che rappresentano.
@@ -711,10 +727,31 @@ Per Ergon:
 
    Cosa cambia: se dicono di sì, è una card in più da prevedere, ed è anche la più facile da realizzare, perché ECharts la supporta già. Se dicono di no, ci si concentra sui marker.
 
-Per il gruppo:
+### Risposte della proponente
 
-- se proporre a Ergon la mappa coropletica, che con questo dataset copre più dati;
-- quando collegare le coordinate al catalogo della PoC e all'assistente AI. Data la priorità bassa decisa nel SAL, si propone di farlo con la #117, solo per il prototipo.
+Le domande sono state poste all'incontro del 2026-12-23 (VE 2026-12-23, D79):
+
+| # | Domanda | Risposta | Effetto |
+|---|---|---|---|
+| 1 | Le coordinate ci sono per tutti i punti di consegna? | Può capitare che manchino anche nei dati reali | I clienti senza coordinate sono trattati come dato mancante: esclusi dalla mappa e segnalati con numero e quota di valore (già nel prototipo) |
+| 2 | Arriveranno dati di logistica? | Potrebbero arrivare in futuro, il gruppo ne deve tenere conto | La card va progettata per accoglierli, vedi sotto; per ora si mostra la distribuzione dei clienti |
+| 3 | Punto di consegna o intestatario? | Servono entrambi | Il campo `luogo` della card resta a scelta dell'utente (già nel prototipo) |
+| 4 | OpenStreetMap o Google Maps? | OpenStreetMap va bene; i clienti sono abituati a Google Maps, ma la scelta è adatta al progetto | Sfondo OpenStreetMap approvato |
+| 5 | Una mappa per provincia o regione è utile? | No: è presente in diversi strumenti di BI, ma gli utenti non la usano | Non prevista; la mappa ECharts resta solo come termine di confronto del prototipo |
+
+Decisione: la mappa a bolle con sfondo OpenStreetMap è approvata; i clienti senza coordinate sono un dato mancante; la mappa colorata per provincia o regione non è prevista.
+
+### Predisposizione per la logistica
+
+Con dati di consegna giornalieri la card resterebbe la stessa, con alcune aggiunte compatibili con il contratto attuale:
+
+- il **periodo per giorno**, oltre che per mese, per mostrare le consegne di una giornata;
+- un **attributo del punto** usato per il colore della bolla, ad esempio il mezzo, accanto al valore che ne decide la dimensione, con una legenda;
+- una **posizione per consegna** invece che per cliente, se le consegne avranno coordinate proprie.
+
+Con migliaia di consegne al giorno il raggruppamento dei punti resta necessario; oltre le decine di migliaia di punti va rivalutata MapLibre (vedi *Libreria consigliata*).
+
+Per il gruppo, ancora aperto: quando collegare la card `map` al catalogo della PoC e all'assistente AI. Data la priorità bassa decisa nel SAL, si propone di farlo quando si svilupperà il requisito.
 
 ## Sperimentazione delle mappe geografiche
 
@@ -734,7 +771,7 @@ Dati presi dal registro npm e dai file distribuiti dalla CDN jsDelivr il 2026-12
 
 Confini per la mappa ECharts: regioni ISTAT al 1° gennaio 2026, rielaborate da openpolis e distribuite con licenza CC-BY 4.0. La versione TopoJSON pesa circa 100 kB, quella GeoJSON 2,7 MB; la conversione usa `topojson-client` 3.1.0 (ISC).
 
-**ECharts copre i casi d'uso?** Solo in parte. Mostra punti, valori, tooltip e zoom sui confini delle regioni. Non ha uno sfondo stradale, quindi non è la mappa "in stile Google Maps" chiesta da Ergon, e non raggruppa i punti, che con centinaia di clienti si sovrappongono. È invece adatta alla mappa coropletica per regione o provincia, se verrà richiesta.
+**ECharts copre i casi d'uso?** Solo in parte. Mostra punti, valori, tooltip e zoom sui confini delle regioni. Non ha uno sfondo stradale, quindi non è la mappa "in stile Google Maps" chiesta da Ergon, e non raggruppa i punti, che con centinaia di clienti si sovrappongono. Sarebbe adatta alla mappa coropletica per regione o provincia, che però la proponente ha escluso (D79).
 
 ### Card `map` nel backend
 
@@ -756,6 +793,7 @@ Confini per la mappa ECharts: regioni ISTAT al 1° gennaio 2026, rielaborate da 
 ```
 
 - `esclusi` conta i clienti senza coordinate (0, 0 o fuori intervallo). `valore` e `quota_percentuale` ci sono solo per gli indicatori sommabili (fatturato, quantità); per percentuali e conteggi distinti sono `null`.
+- I clienti senza coordinate sono un dato mancante (D79): non compaiono tra i `punti` ma sono sempre contati in `esclusi`.
 - L'assistente AI continua a rifiutare le mappe: la card c'è nel backend, ma collegarla all'assistente è una decisione del gruppo (sezione precedente). Il messaggio di rifiuto non dice più che mancano i dati geografici.
 
 ### Prototipo
@@ -795,22 +833,22 @@ Il riassunto testuale, comune alle due mappe, indica il numero di punti, i tre v
 
 ### Limiti riscontrati
 
-- **Sfondo OpenStreetMap.** I server di OpenStreetMap vanno bene per un prototipo, ma la loro politica d'uso non ne consente un uso intenso: per un prodotto serve un fornitore di tile (a pagamento o ospitato in proprio). È anche una richiesta a un servizio esterno dal browser dell'utente.
+- **Sfondo OpenStreetMap.** Approvato dalla proponente (D79). I server di OpenStreetMap vanno bene per un prototipo, ma la loro politica d'uso non ne consente un uso intenso: per un prodotto serve un fornitore di tile (a pagamento o ospitato in proprio). È anche una richiesta a un servizio esterno dal browser dell'utente.
 - **Tema scuro.** OpenStreetMap ha solo tile chiare: il prototipo le inverte con un filtro CSS, soluzione provvisoria. Una mappa scura vera richiede tile scure da un fornitore oppure MapLibre con uno stile scuro. Anche i colori dei gruppi (verde, giallo, arancio) e i pulsanti dello zoom sono quelli predefiniti, non seguono il tema.
 - **Coordinate approssimate.** Lo zoom di Leaflet è limitato al livello 12, perché le coordinate sono spostate di alcuni km.
 - **Clienti esteri.** Alcuni clienti sono in altri paesi: nella mappa ECharts compaiono fuori dai confini disegnati, che sono solo quelli italiani.
-- **Mappa coropletica.** Le province del dataset si collegano ai confini ISTAT con la sigla (`cod_prov` = `prov_acr`). Le regioni no: i nomi sono scritti diversamente ("EMILIA ROMAGNA" contro "Emilia-Romagna", "TRENTINO ALTO ADIGE" contro "Trentino-Alto Adige/Südtirol") e serve una tabella di corrispondenza.
+- **Mappa coropletica** (non prevista, D79). Per memoria: le province del dataset si collegano ai confini ISTAT con la sigla (`cod_prov` = `prov_acr`); le regioni no, perché i nomi sono scritti diversamente ("EMILIA ROMAGNA" contro "Emilia-Romagna") e servirebbe una tabella di corrispondenza.
 - **MapLibre e OpenLayers** sono stati valutati solo sui dati, senza prototipo: con i volumi del dataset (meno di 2.500 clienti con coordinate) Leaflet basta, e pesano 5–8 volte di più.
 
 ### Libreria consigliata
 
-**Leaflet + Leaflet.markercluster** per la mappa a marker richiesta da Ergon:
+**Leaflet + Leaflet.markercluster** per la mappa a marker richiesta da Ergon. La proponente ha approvato la mappa a bolle con sfondo OpenStreetMap (D79):
 
 - è l'unica tra le provate con sfondo cartografico e raggruppamento dei punti, i due elementi necessari alla mappa "in stile Google Maps";
 - pesa circa 54 kB compressi, contro i 400 kB di MapLibre;
 - ha licenze permissive, nessuna dipendenza, e gruppi accessibili da tastiera;
 - regge 10.000 punti in circa 250 ms, quattro volte i clienti con coordinate dell'intero dataset.
 
-ECharts resta la libreria dei grafici e va riconsiderata per la mappa coropletica, se Ergon la vorrà. MapLibre va rivalutata se serviranno tile vettoriali, un tema scuro curato o molti più punti (ad esempio le consegne giornaliere della logistica).
+ECharts resta la libreria dei grafici, ma non serve per le mappe: la mappa coropletica, l'unico caso in cui sarebbe stata utile, non è prevista (D79). MapLibre va rivalutata se serviranno tile vettoriali, un tema scuro curato o molti più punti, ad esempio con l'arrivo delle consegne giornaliere della logistica (D79).
 
-Restano da decidere con Ergon il fornitore delle tile e la posizione da usare (domande della sezione precedente).
+Resta da scegliere, quando si svilupperà il requisito, il fornitore delle tile per il prodotto finale: i server pubblici di OpenStreetMap vanno bene solo per il prototipo.
