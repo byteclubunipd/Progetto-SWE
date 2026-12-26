@@ -16,7 +16,7 @@
 #show outline: set text(size: 8.7pt)
 #show: documento.with(
   titolo: "Analisi dei requisiti",
-  versione: "0.8.3",
+  versione: "0.8.4",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -28,6 +28,7 @@
   destinatari: gruppo + "\nErgon Informatica S.r.l.\nProf. Vardanega Tullio \nProf. Cardin Riccardo",
   indice: true,
   registroModifiche: (
+    ("0.8.4", "2026-12-26", "Aggiunto UC_16.3 e allineamento al verbale esterno del 2026-12-23.", MMO, BG),
     ("0.8.3", "2026-12-24", "Piccole correzioni al testo.", MMO, BG),
     ("0.8.2", "2026-12-23", "Aggiunta la sezione Dati persistiti, miglioria dei Grafici.", RP, BG),
     ("0.8.1", "2026-12-23", "Applicate le decisioni sui punti rimasti aperti dopo i verbali del 2026-12-23: intervallo temporale, visibilità delle dashboard tra amministratori, conflitto di modifica, indicatori KPI, valori di dettaglio e tempo di risposta dell'assistente AI, senza più un caso d'uso per il tempo massimo. Aggiunti RFDE2.1, UC_06.6 e UC_47. ", MMO, BG),
@@ -415,7 +416,7 @@ tabella, salvo i casi in cui uno specifico campo non risulti rilevante.
 ) <fig-gestione-piattaforma>
 #dettaglio("10", attori: (att-gest,), figli: ((id: "10.1"), (id: "10.2")))],
   "15": dettaglio("15", attori: (att-gest,), figli: ((id: "15.1"), (id: "15.2"))),
-  "16": dettaglio("16", attori: (att-gest,), figli: ((id: "16.1"), (id: "16.2"))),
+  "16": dettaglio("16", attori: (att-gest,), figli: ((id: "16.1"), (id: "16.2"), (id: "16.3"))),
   "47": dettaglio("47", attori: (att-gest,), figli: ((id: "47.1"), (id: "47.2"))),
   "17": dettaglio("17", attori: (att-gest,), figli: (
     (id: "17.1", specializza: true, attori: (att-email,)),
@@ -823,5 +824,7 @@ Per chiarimenti sulla nomenclatura utilizzata si rimanda al documento #link(link
 === Requisiti - casi d'uso
 #matrice-requisiti-uc()
 
+// La tabella finale resta intera, su una sola pagina.
+#pagebreak(weak: true)
 == Riepilogo dei requisiti
 #riepilogo-requisiti()

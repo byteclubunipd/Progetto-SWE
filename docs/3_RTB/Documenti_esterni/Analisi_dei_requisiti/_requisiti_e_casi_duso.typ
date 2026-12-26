@@ -403,7 +403,7 @@
   ),
   (
     codice: "RFOB4.8", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come mappa geografica, con marker posizionati per latitudine e longitudine e associati a un valore. Il livello di dettaglio dei dati varia con lo zoom. I dati privi di coordinate non vengono rappresentati sulla mappa.],
+    descrizione: [Il sistema deve consentire di rappresentare i dati di un widget come mappa geografica a bolle con sfondo OpenStreetMap, con bolle posizionate per latitudine e longitudine e associate a un valore. Il livello di dettaglio dei dati varia con lo zoom. I dati privi di coordinate non vengono rappresentati sulla mappa.],
     fonti: (c7("2.1"), ve1412("D40"), ve2312("D79")),
     uc: ("05", "06", "06.1", "27"),
   ),
@@ -451,7 +451,7 @@
   ),
   (
     codice: "RFOB4.16", tipo: "F", priorita: "OB",
-    descrizione: [Il sistema deve rendere disponibili, per le schede KPI, almeno gli indicatori Fatturato (netto), Margine, Numero clienti (intestatari distinti) e Numero articoli (articoli distinti).],
+    descrizione: [Il sistema deve rendere disponibili, per le schede KPI, almeno gli indicatori Fatturato netto, Margine medio ponderato, Quantità, Numero clienti (intestatari distinti) e Numero articoli (articoli distinti).],
     fonti: (fonteEmailErgon, ve2312("D78"), vi2312("D93")),
     uc: ("06.1", "23"),
   ),
@@ -674,7 +674,7 @@
 
   (
     codice: "RFDE4.1", tipo: "F", priorita: "DE",
-    descrizione: [Il sistema dovrebbe mostrare, tramite tooltip, il valore esatto degli elementi dei grafici e dei marker della mappa.],
+    descrizione: [Il sistema dovrebbe mostrare, tramite tooltip, il valore esatto degli elementi dei grafici e delle bolle della mappa.],
     fonti: (vi2312("D90"),),
     uc: ("24", "27"),
   ),
@@ -754,9 +754,9 @@
   ),
   (
     codice: "RFDE7.8", tipo: "F", priorita: "DE",
-    descrizione: [L'assistente AI dovrebbe poter proporre la rimozione di widget dalla dashboard, applicata solo dopo la conferma esplicita dell'amministratore.],
+    descrizione: [L'assistente AI dovrebbe poter proporre la rimozione di widget dalla dashboard. La rimozione di un widget e l'eliminazione di una dashboard tramite l'assistente AI richiedono la conferma esplicita dell'amministratore.],
     fonti: (ve2312("D70, D83"),),
-    uc: ("42",),
+    uc: ("40", "42"),
   ),
 
   (
@@ -860,7 +860,7 @@
     codice: "RQOB8", tipo: "Q", priorita: "OB",
     descrizione: [In caso di errore tecnico, ad esempio un salvataggio fallito o una base di dati irraggiungibile, il sistema deve informare l'utente che l'operazione non è stata registrata, senza perdere i dati inseriti.],
     fonti: (vi2312("D84"),),
-    uc: (),
+    uc: ("16.3",),
   ),
   (
     codice: "RQOB9", tipo: "Q", priorita: "OB",
@@ -1313,7 +1313,7 @@
   ),
   (
     id: "06.1.1",
-    titolo: [Visualizzazione errore di configurazione incompleta],
+    titolo: [Visualizzazione dell'errore di configurazione incompleta],
     errore-di: ("06.1", "06.2"),
     attori-primari: [Amministratore],
     precondizioni: [L'amministratore sta configurando un widget.],
@@ -1753,6 +1753,7 @@
     errori: (
       [*Nome del gruppo già in uso.* Le modifiche non vengono registrate (si veda @uc-16.1).],
       [*Gruppo senza membri.* Le modifiche non vengono registrate (si veda @uc-16.2).],
+      [*Errore di salvataggio.* Le modifiche non vengono registrate (si veda @uc-16.3).],
     ),
   ),
   (
@@ -1778,6 +1779,19 @@
     scenario: (
       [Il sistema segnala che il gruppo deve avere almeno un membro.],
       [L'amministratore di gestione visualizza il messaggio e può aggiungere i membri.],
+    ),
+    postcondizioni: [Le modifiche non vengono registrate.],
+  ),
+  (
+    id: "16.3",
+    titolo: [Visualizzazione dell'errore di salvataggio del gruppo],
+    errore-di: ("16",),
+    attori-primari: [Amministratore di gestione],
+    precondizioni: [L'amministratore di gestione ha confermato la creazione o la modifica di un gruppo e i dati inseriti sono validi.],
+    trigger: [La registrazione del gruppo nella persistenza non va a buon fine.],
+    scenario: (
+      [Il sistema segnala che il salvataggio non è riuscito e che le modifiche non sono state registrate, mantenendo i dati inseriti.],
+      [L'amministratore di gestione visualizza il messaggio e può riprovare.],
     ),
     postcondizioni: [Le modifiche non vengono registrate.],
   ),
@@ -2007,9 +2021,9 @@
     precondizioni: [L'utente sta consultando una dashboard che contiene una mappa geografica.],
     trigger: [L'utente richiede di consultare la mappa per analizzare la distribuzione dei dati sul territorio.],
     scenario: (
-      [Il sistema mostra sulla mappa i marker, posizionati per latitudine e longitudine e associati a un valore.],
+      [Il sistema mostra le bolle sulla mappa, con sfondo OpenStreetMap, posizionate per latitudine e longitudine e associate a un valore.],
       [L'utente legge i dati.],
-      [L'utente può indicare un marker. Il sistema mostra in un tooltip la posizione e il valore associati al marker.],
+      [L'utente può indicare una bolla. Il sistema mostra in un tooltip la posizione e il valore associati alla bolla.],
       [L'utente può cambiare il livello di zoom o trascinare la mappa. Il sistema mostra la nuova area e adegua il dettaglio dei dati allo zoom: più aggregati con uno zoom minore, più dettagliati con uno zoom maggiore.],
     ),
     postcondizioni: [L'utente ha consultato i dati geografici nell'area e al livello di dettaglio scelti. La configurazione salvata non cambia.],
@@ -2144,7 +2158,7 @@
     ),
     postcondizioni: [Il widget mostra un livello di maggiore dettaglio. Gli altri widget e i filtri della dashboard non cambiano.],
     note: (
-      ([Gerarchie], [Linea → Settore → Famiglia → Sottofamiglia → Articolo; Tipo articolo → Articolo; Gruppo acquisto → Insegna → Intestatario → Punto consegna; Paese → Regione → Provincia → Punto consegna; Anno → Trimestre → Mese, con il trimestre ricavato dal mese. Nei dati del gestionale la gerarchia dei clienti ha spesso valorizzati solo l'intestatario e il punto di consegna.]),
+      ([Gerarchie], [Tipo articolo → Linea → Settore → Famiglia → Sottofamiglia → Articolo; Gruppo d'acquisto → Gruppo → Intestatario → Insegna → Punto di consegna; Paese → Regione → Provincia → Punto di consegna; Anno → Trimestre → Mese, con il trimestre ricavato dal mese. Nei dati del gestionale la gerarchia dei clienti ha spesso valorizzati solo l'intestatario e il punto di consegna.]),
     ),
   ),
   (
@@ -2246,13 +2260,13 @@
     titolo: [Visualizzazione dell'avviso di limite di utilizzo raggiunto],
     errore-di: ("36", "38", "39", "42"),
     attori-primari: [Utente autenticato],
-    precondizioni: [L'utente ha inviato una domanda all'assistente AI.],
+    precondizioni: [L'utente ha inviato una richiesta all'assistente AI.],
     trigger: [Il sistema rileva che il limite di utilizzo dell'assistente AI è stato raggiunto.],
     scenario: (
       [Il sistema informa l'utente che il limite di utilizzo è stato raggiunto.],
       [L'utente visualizza il messaggio nel pannello della chat.],
     ),
-    postcondizioni: [La domanda non riceve risposta. Il resto della piattaforma resta utilizzabile.],
+    postcondizioni: [La richiesta non riceve risposta. Il resto della piattaforma resta utilizzabile.],
   ),
   (
     id: "36.2",
@@ -2395,6 +2409,7 @@
     postcondizioni: [La dashboard non esiste più e non è accessibile ad alcun utente.],
     alternativi: (
       [*Annullamento.* Se l'amministratore non conferma, la dashboard non viene eliminata.],
+      [*Richiesta tramite l'assistente AI.* Se l'eliminazione è richiesta tramite l'assistente AI, il sistema chiede comunque la conferma esplicita dell'amministratore prima di eliminare la dashboard.],
     ),
   ),
   (
