@@ -63,7 +63,7 @@ Con l'ambiente attivo, dalla cartella `PoC`:
 
 ```bash
 python crea_database.py
-pytest test_database.py
+pytest tests/db/test_database.py
 ```
 
 Lo script crea `acme.duckdb` con due schemi, uno per ciascun database di Ergon:
@@ -104,6 +104,7 @@ Il servizio risponde su `http://127.0.0.1:8000`. La pagina `http://127.0.0.1:800
 | `GET /salute` | stato del servizio, presenza del database e delle chiavi (senza mostrarle) | gratuito |
 | `GET /db/tabelle` | tabelle del database con il numero di righe | gratuito |
 | `GET /db/fatturato?anno=2025` | fatturato netto per canale calcolato sul DWH | gratuito |
+| `POST /db/pivot` | valida la specifica dashboard e restituisce pivot e dati aggregati per i chart | gratuito |
 | `GET /llm/anthropic/modelli` | modelli disponibili con la chiave Anthropic | gratuito |
 | `GET /llm/openai/modelli` | modelli disponibili con la chiave OpenAI | gratuito |
 | `POST /llm/anthropic/prova` | invia una domanda breve a Claude e restituisce risposta, tempo e token | consuma credito |
@@ -122,6 +123,24 @@ pytest
 ```
 
 `test_app.py` simula le risposte dei provider, quindi non consuma credito e funziona anche senza chiavi.
+
+## Frontend PoC: chart, pivot e layout
+
+Il frontend statico in `frontend/` confronta Apache ECharts e Plotly.js; Tabulator mostra i risultati pivot calcolati da DuckDB e GridStack rende le card trascinabili e ridimensionabili. Il file `dashboard/v2/dashboard-spec.json` definisce in modo statico e deterministico righe, colonne, misura, filtri, chart e layout iniziale. La stessa specifica viene validata con modelli Pydantic da `POST /db/pivot`; dimensioni e filtri sono allowlist e il browser riceve solo dati aggregati, mai la fact table.
+
+Avviare il server FastAPI dalla cartella `PoC`:
+
+```bash
+uvicorn app:app --reload
+```
+
+In un secondo terminale, dalla cartella `PoC`, servire la pagina statica:
+
+```bash
+python -m http.server 5173 
+```
+
+Aprire `http://127.0.0.1:5173/frontend/index.html`, connettersi a `http://127.0.0.1:8000` e usare il pulsante **Sposta** nell'intestazione delle card per modificarne la disposizione. Il JSON della specifica è consultabile in pagina; il layout aggiornato è mostrato come anteprima, senza persistenza sul server in questa PoC. Tabulator, GridStack, ECharts e Plotly.js sono caricati da CDN con versioni fissate in `frontend/index.html`.
 
 ### Risultati della prova del 2026-11-25
 
@@ -155,3 +174,141 @@ Formato dei CSV: codifica UTF-8, separatore `;`, punto decimale, intestazione in
 7. **Token di ragionamento di OpenAI.** Per una risposta di una sola parola, `gpt-5-mini` ha conteggiato 109 token in uscita e ha impiegato quasi 5 secondi, perché i token del ragionamento interno sono fatturati come output. Nel progetto andrà valutato il compromesso tra costo, tempi di risposta e qualità dei due provider.
 8. **Ragionamento sempre attivo su Claude Opus 5.5.** Su questo modello il ragionamento non si può disattivare: la prova usa il livello di impegno più basso (`effort: low`) per contenere costi e tempi. Le richieste usano anche il fallback automatico lato server (`fallbacks: "default"`), che in caso di rifiuto ripete la richiesta su un altro modello.
 9. **Nessuna autenticazione.** Gli endpoint `prova` consumano il credito messo a disposizione da Ergon e non richiedono login: il servizio va avviato solo in locale e non va esposto in rete.
+
+## Test 8: modifica della dashboard con AI
+
+Due LLM (OpenAI e Anthropic) ricevono lo stesso prompt, lo stesso schema e le stesse regole, e modificano una dashboard tipizzata (spec v2: sezioni per azienda e card `kpi`, `bar`, `line`, `pie`, `gauge`, `table`, `pivot`). Il modello sceglie tipo, parametri, dimensione (S, M, L, XL) e posizione semantica; le coordinate le calcola il server con un packer deterministico (12 colonne, nessuna sovrapposizione). La sezione `acme` è protetta (variabile `PROTECTED_SECTIONS`).
+
+| File | Ruolo |
+|---|---|
+| ` tests/ai/dashboard_v2.py` | modelli Pydantic, operazioni, packer, invarianti, sezioni protette |
+| `ai_edit.py` | prompt di sistema, schema strict, adapter OpenAI/Anthropic, un solo retry |
+| `app.py` | `GET /dashboard/v2/seed`, `POST /ai/edit`, `POST /db/widget-data` |
+| `files/config.yaml` | assunzioni A1-A4, catalogo reale, prezzi dei token (vuoti) |
+| `tests/ai/` | `scenario.yaml` (20 turni), `run_test8.py`, test "oracolo" |
+| `ai/ai.html`, `ai.js` | pannello di prova con rendering per sezione |
+
+Nel `.env` servono anche `OPENAI_MODEL` e `ANTHROPIC_MODEL` per il test automatico (nessun modello è scelto nel codice del test); scegliere due modelli di fascia equivalente.
+
+```bash
+pip install -r requirements.txt
+pytest  tests/ai/test_dashboard_v2.py          # senza chiamare LLM né consumare credito
+python tests/ai/run_test8.py --providers mock --repeats 1   # collauda harness e report, senza chiavi
+python tests/ai/run_test8.py --providers openai,anthropic --repeats 5   # consuma credito
+```
+
+Il report finisce in `out/test8/<data-ora>/` (`report.md`, `summary.csv`, `results.jsonl`). I turni sono sequenziali (un errore iniziale può propagarsi). Il DWH ha solo le dimensioni `anno` e `canale` e nessuna colonna azienda né geografica: `azienda` è un'etichetta di sezione e la richiesta di una mappa deve essere rifiutata. Per provare a mano il pannello: avviare FastAPI, servire come sopra e aprire `http://127.0.0.1:5173/ai/ai.html`.
+
+## Valutazione delle librerie di charting, tabelle pivot e layout
+
+Documento di valutazione per le issue [#99](https://github.com/byteclubunipd/Progetto-SWE/issues/99) (librerie di layout) e [#100](https://github.com/byteclubunipd/Progetto-SWE/issues/100) (librerie di charting), con i test delle issue [#103](https://github.com/byteclubunipd/Progetto-SWE/issues/103) e [#105](https://github.com/byteclubunipd/Progetto-SWE/issues/105). Librerie confrontate: Apache ECharts e Plotly.js (grafici e gauge), PivotSpec con Tabulator e Simple Table (tabelle e pivot), GridStack.js (layout; react-grid-layout è discusso ma non testato). Il codice di prova è in `frontend/` (`index.html`, `app.js`, `tests.js`); il test dell'assistente AI è in `tests/ai/`.
+
+### Metodo e limiti
+
+- **Ambiente di prova.** Backend FastAPI con DuckDB sul dataset Acme (10.250.000 righe in `fact_fatturato`); frontend statico con ECharts 6.1.0, Plotly.js 4.3.1, Tabulator 6.7.1, Simple Table (`simple-table-core` 4.3.4) e GridStack 14.1.0, caricati da CDN con versioni fissate. Tutte le librerie ricevono gli stessi dati aggregati dallo stesso endpoint.
+- **Come riprodurre.** Avviare FastAPI e il server statico (sezione *Frontend PoC*), aprire la pagina, premere **Connetti e carica**, aprire **Test di valutazione** e premere **Esegui tutti i test**. Il pulsante **Scarica risultati (JSON)** salva gli esiti insieme a data, versioni e ambiente (browser, core, memoria); il file va conservato nel repository.
+- **Limiti.** Gli esiti sotto riportati vengono da un solo computer e da una sola esecuzione: i tempi sono un ordine di grandezza, non un benchmark (la latenza mediana di una richiesta singola in T7 è stata di 271, 760 e 1.100 ms in tre esecuzioni diverse). I tempi di avvio dell'esportazione non verificano il contenuto dei file. La qualità visiva non è misurata da un test automatico: il giudizio è qualitativo, basato sulle funzionalità e sulle card realizzate nella PoC.
+
+### Criteri di valutazione
+
+| Ambito | Criteri |
+|---|---|
+| Grafici standard (RFOB4.1–4.3) | Disponibilità di barre, linee e torta; personalizzazione; valori coerenti con l'API (T6); cambio tema senza ricaricare (T3) |
+| Gauge (RFOB4.5) | Valore, target e soglie colorate; adattamento al tema |
+| Tabelle e pivot (RFOB4.6–4.7) | Totali corretti rispetto ai dati (T1a, T1b); comportamento al crescere delle righe (T2); esportazione (T4); integrazione con la specifica JSON e con DuckDB |
+| Layout (#99) | Salvataggio e ripristino delle coordinate; ridimensionamento; responsività |
+| Trasversali | Licenza e maturità; integrazione con un framework (non ancora scelto); supporto all'assistente AI (T8) |
+
+### Esiti dei test T0–T7
+
+| Test | Cosa verifica | Esito | Risultato |
+|---|---|---|---|
+| T0 | Versioni caricate | Info | ECharts 6.1.0, Plotly 4.3.1, Simple Table disponibile |
+| T1a | Pivot DuckDB uguale a `/db/fatturato` (anno 2025) | Superato | 8 canali coincidenti |
+| T1b | Totale generale della pivot di Simple Table | Superato | Pivot attiva con 9 righe (coerenti con 8 canali più i totali); il totale atteso 10.725.806.281,29 compare tra i valori delle righe pivot, non è stato rilevato nel testo disegnato |
+| T2 | Pivot client-side di Simple Table al crescere delle righe | Superato fino a 100.000 | 10.000 righe: 169 ms; 100.000 righe: 779 ms (blocco massimo del thread 888 ms); 500.000 righe (solo stress): 3.300 ms (blocco massimo 3.606 ms). Soglia proposta: 2.000 ms |
+| T3 | Cambio tema senza ricaricare | Superato | 452 ms andata e ritorno; resta da controllare a occhio che i quattro componenti cambino aspetto |
+| T4a | Esportazione CSV di Simple Table | Superato | Avviata con `getAPI().exportToCSV()`; XLSX e PDF non risultano documentati |
+| T4b | Esportazione di Tabulator | Superato | Avvio di CSV in 8 ms, XLSX in 67 ms, PDF in 67 ms (richiedono SheetJS e jsPDF) |
+| T5 | Layout completo dopo uno spostamento | Superato | 4 widget su 4, con il tipo corretto per `simple-table` |
+| T6 | ECharts e Plotly mostrano gli stessi valori | Superato | 8 punti per libreria; somma 2.835.208.827,21, uguale al totale dell'API |
+| T7 | Latenza di `/db/fatturato` in parallelo (informativo) | Info | Vedi tabella sotto |
+
+| Richieste parallele | Richieste | p50 | p95 | Tempo totale |
+|---|---|---|---|---|
+| 1 | 5 | 1.100 ms | 1.609 ms | 6.128 ms |
+| 5 | 25 | 807 ms | 1.465 ms | 6.864 ms |
+| 20 | 100 | 2.876 ms | 5.389 ms | 26.786 ms |
+
+Con 20 richieste in parallelo la latenza cresce in modo evidente. Il dato riguarda il backend e non le librerie, ma pesa sull'architettura complessiva.
+
+### Grafici standard e gauge: ECharts e Plotly.js
+
+Entrambe le librerie realizzano barre, linee e torta con gli stessi dati (T6) e supportano personalizzazione di colori, assi, legende e tooltip. Per la gauge ECharts offre una serie dedicata con lancetta, intervalli colorati e valore; Plotly usa la traccia `indicator` in modalità `gauge+number`, con scale e soglie. In Plotly le soglie colorate di partenza erano pastello e poco leggibili sullo sfondo scuro, quindi sono state rese dipendenti dal tema. Il cambio di tema a caldo è possibile in entrambe (T3): ECharts richiede di ricreare l'istanza, Plotly aggiorna il layout.
+
+I test non hanno evidenziato differenze funzionali rilevanti per i requisiti RFOB4.1–4.3 e RFOB4.5. Restano non misurati il peso del bundle e il supporto alle mappe (RFOB4.8), su cui ECharts ha un supporto documentato.
+
+### Tabelle e pivot: Tabulator e Simple Table
+
+| Aspetto | PivotSpec + Tabulator | Simple Table |
+|---|---|---|
+| Calcolo della pivot | DuckDB, lato server: il browser riceve solo dati aggregati | Nel browser, su righe già aggregate (pivot dalla versione 4.0) |
+| Correttezza | T1a superato su 8 canali | T1b superato; totali di riga e di colonna integrati |
+| Volumi | La query resta in DuckDB; il numero di righe inviate è controllato dalla specifica (`limite`) | Adatta fino a 100.000 righe (T2: 779 ms); a 500.000 il thread si blocca 3,6 s |
+| Misure non additive | Corrette, perché calcolate in SQL | Da gestire: sul cubo già aggregato media e conteggi distinti non sono ricalcolabili |
+| Esportazione | CSV, XLSX e PDF (avvio verificato, contenuto da verificare) | Solo CSV |
+| Interfaccia pivot | Da costruire (modulo di configurazione o assistente AI) | Pannello per spostare i campi tra righe, colonne e valori, non verificato nei test |
+| Tema | Cambio del foglio di stile | Temi chiaro e scuro integrati |
+| Maturità e licenza | MIT, progetto consolidato | MIT dalla 4.3.2; la licenza è cambiata più volte nel 2026 e le opzioni sono state rinominate in una versione patch: servono versioni fissate e verifica del file di licenza |
+
+La stessa pivot è descritta dalla specifica JSON `dashboard-spec.json`, validata dal backend con Pydantic prima di interrogare DuckDB; nessuna delle due librerie calcola la pivot sul fatto.
+
+### Layout: GridStack.js
+
+| Verifica | Esito | Come |
+|---|---|---|
+| Salvataggio e ripristino delle coordinate | Superato: 4 widget su 4 mantenuti | Automatico (T5 di `tests.js`) e manuale, con un riquadro «Sposta» sulla card |
+| Ridimensionamento di larghezza e altezza | Superato | Manuale, con un riquadro di ridimensionamento sulla card |
+| Responsività su desktop, tablet e smartphone | Superato | Manuale |
+
+Ridimensionamento e responsività non hanno un test automatico, e i loro esiti non sono salvati da uno script: conviene allegare alla issue gli screenshot delle tre dimensioni di schermo. GridStack lavora su una griglia a 12 colonne, la stessa usata dalla specifica v2 dell'assistente AI (x, y, larghezza, altezza). Il pannello `ai/ai.html` però disegna le sezioni con una griglia CSS e non con GridStack: l'integrazione tra specifica v2 e GridStack non è ancora provata. react-grid-layout non è stato testato perché il framework non è ancora stato scelto: è la scelta naturale se si adotterà React, mentre GridStack è indipendente dal framework.
+
+### Test T8: integrazione con l'assistente AI
+
+T8 non valuta le librerie di rendering, ma verifica che la specifica tipizzata (sezioni per azienda e card `kpi`, `bar`, `line`, `pie`, `gauge`, `table`, `pivot`) possa essere modificata da un modello in linguaggio naturale. Il pannello `ai/ai.html` disegna tutte le tipologie di card con ECharts e Tabulator. Il test è automatico (`tests/ai/run_test8.py`): 20 turni per ripetizione, sezioni protette, rifiuti e chiarimenti, e produce un report in `out/test8/`.
+
+Esito con `gpt-6.1-terra` (OpenAI), 5 ripetizioni da 20 turni, per un totale di 100 turni:
+
+| Metrica | Valore |
+|---|---|
+| Turni superati | 99 su 100 |
+| Risposte valide al primo tentativo | 99% (1 retry in tutto) |
+| Errori di schema, layout non validi, violazioni delle sezioni protette | 0 |
+| Latenza mediana / 95° percentile | 3.876 ms / 7.591 ms |
+| Token in ingresso / in uscita | 214.594 / 18.639 |
+| Stati finali distinti sulle 5 ripetizioni | 4 |
+
+Per categoria, ogni categoria ha pass-rate 1,0 tranne l'eliminazione (0,8): l'unico turno non superato (turno 17, prima ripetizione) è un'eliminazione in cui il modello ha indicato due volte un identificatore inesistente, e lo stato è rimasto invariato. Gli stati finali variano perché a parità di richiesta il modello sceglie titoli e identificatori diversi: le verifiche del test riguardano quindi la struttura e non il testo esatto.
+
+Il test è parziale: ha coinvolto un solo provider e un solo modello, e il costo non è stato calcolato (i prezzi in `config.yaml` sono vuoti). È strutturato per essere ampliato: `--providers openai,anthropic` confronta più provider con lo stesso scenario, e per confrontare due modelli dello stesso provider si lancia il test due volte cambiando `OPENAI_MODEL` o `ANTHROPIC_MODEL` nel `.env`, ottenendo due report separati.
+
+### Scelta motivata
+
+| Ambito | Scelta | Alternativa | Motivazione |
+|---|---|---|---|
+| Grafici e gauge | **Apache ECharts** | Plotly.js | Copre barre, linee, torta e gauge con gli stessi valori di Plotly (T6). Con una sola libreria si evita di duplicare temi, esportazioni e manutenzione; Plotly non offre, per i requisiti attuali, un vantaggio concreto che giustifichi due motori grafici |
+| Tabelle e pivot | **PivotSpec + Tabulator**, con la pivot calcolata da DuckDB | Simple Table | La pivot è calcolata dove stanno i 10,25 milioni di righe ed è verificata (T1a); Tabulator esporta in CSV, XLSX e PDF e ha licenza e storia stabili. Simple Table è un'alternativa credibile (pivot corretta e veloce fino a 100.000 righe, temi e CSV integrati), ma lavora solo su un cubo già aggregato, non esporta in XLSX e PDF e ha un percorso di licenza e API meno stabile |
+| Layout | **GridStack.js** | react-grid-layout | Indipendente dal framework, già verificato su coordinate, ridimensionamento e responsività. Con React react-grid-layout sarebbe da valutare |
+
+Due considerazioni completano la scelta delle tabelle:
+
+- **Esportazione.** L'esportazione dell'intera dashboard in PDF (RFOB6.1) non è fornita da nessuna delle librerie: servirà comunque una soluzione dedicata, per esempio lato server. Il vantaggio di Tabulator riguarda quindi soltanto l'esportazione delle singole tabelle.
+- **Volumi.** Il limite osservato a 500.000 righe è rilevante solo in parte, perché l'obiettivo della dashboard è presentare dati aggregati e non tabelle di quella dimensione. Il criterio di accettazione resta quello dei 100.000 righe di T2.
+
+Simple Table va rivalutata se Ergon richiederà che l'utente scelga i campi della pivot direttamente nell'interfaccia, su dati pre-aggregati di dimensioni contenute.
+
+### Limiti e prossimi passi
+
+- Mappe geografiche (RFOB4.8) non testate; il catalogo usato dalla PoC non ha dimensioni geografiche.
+- Confronto tra modelli e provider con T8, a partire da Anthropic.
+- Licenza di Simple Table da verificare nel file `LICENSE` della versione che si intende adottare.

@@ -1,0 +1,72 @@
+{
+  "versione": 1,
+  "pivot": {
+    "righe": ["canale"],
+    "colonne": ["anno"],
+    "misura": "fatturato_netto",
+    "aggregazione": "sum",
+    "filtri": [
+      {
+        "campo": "anno",
+        "operatore": "between",
+        "valore": [2024, 2025]
+      }
+    ],
+    "limite": 100
+  },
+  "grafici": [
+    {
+      "id": "echarts-chart",
+      "renderer": "echarts",
+      "tipo": "bar",
+      "x": "canale",
+      "y": "fatturato_netto",
+      "titolo": "Fatturato netto per canale — ECharts"
+    },
+    {
+      "id": "plotly-chart",
+      "renderer": "plotly",
+      "tipo": "bar",
+      "x": "canale",
+      "y": "fatturato_netto",
+      "titolo": "Fatturato netto per canale — Plotly.js"
+    }
+  ],
+  "layout": {
+    "colonne": 12,
+    "widget": [
+      {
+        "id": "pivot-table",
+        "tipo": "table",
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      {
+        "id": "simple-table",
+        "tipo": "table",
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      {
+        "id": "echarts-chart",
+        "tipo": "chart",
+        "x": 0,
+        "y": 5,
+        "w": 6,
+        "h": 5
+      },
+      {
+        "id": "plotly-chart",
+        "tipo": "chart",
+        "x": 6,
+        "y": 5,
+        "w": 6,
+        "h": 5
+      }
+    ]
+  }
+}

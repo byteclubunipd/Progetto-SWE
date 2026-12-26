@@ -10,7 +10,7 @@
   titolo: "Verbale riunione",
   data: "2026-12-14",
   versione: false,
-  firma: false,
+  firma: true,
   daFirmare: true,
   mostraRegistro: false,
   // INFORMAZIONI SUL DOCUMENTO
@@ -18,7 +18,7 @@
   redattore: EH,
   verificatore: BG,
   uso: "Esterno",
-  stato: "Da approvare",
+  stato: "Approvato",
 
 
   // DETTAGLI DELLA RIUNIONE
