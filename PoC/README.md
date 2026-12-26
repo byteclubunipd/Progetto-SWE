@@ -199,6 +199,8 @@ python tests/ai/run_test8.py --providers openai,anthropic --repeats 5   # consum
 
 Il report finisce in `out/test8/<data-ora>/` (`report.md`, `summary.csv`, `results.jsonl`). I turni sono sequenziali (un errore iniziale può propagarsi). Il DWH ha solo le dimensioni `anno` e `canale` e nessuna colonna azienda né geografica: `azienda` è un'etichetta di sezione e la richiesta di una mappa deve essere rifiutata. Per provare a mano il pannello: avviare FastAPI, servire come sopra e aprire `http://127.0.0.1:5173/ai/ai.html`.
 
+Ruoli, permessi e controlli sulle operazioni dell'assistente AI (#121) sono progettati in [`RUOLI_E_PERMESSI.md`](RUOLI_E_PERMESSI.md). Oggi `POST /ai/edit` non ha né utenti né permessi: l'unico controllo indipendente dal modello sono le sezioni protette.
+
 ## Valutazione delle librerie di charting, tabelle pivot e layout
 
 Documento di valutazione per le issue [#99](https://github.com/byteclubunipd/Progetto-SWE/issues/99) (librerie di layout) e [#100](https://github.com/byteclubunipd/Progetto-SWE/issues/100) (librerie di charting), con i test delle issue [#103](https://github.com/byteclubunipd/Progetto-SWE/issues/103) e [#105](https://github.com/byteclubunipd/Progetto-SWE/issues/105). Librerie confrontate: Apache ECharts e Plotly.js (grafici e gauge), PivotSpec con Tabulator e Simple Table (tabelle e pivot), GridStack.js (layout; react-grid-layout è discusso ma non testato). Il codice di prova è in `frontend/` (`index.html`, `app.js`, `tests.js`); il test dell'assistente AI è in `tests/ai/`.
