@@ -136,6 +136,8 @@ La PoC non ha login (D18). Per verificare i permessi basta simularli, senza real
 - un **registro** in memoria, consultabile da un endpoint riservato all'amministratore di gestione;
 - per i test, un **modello finto** che restituisce operazioni scelte dal test, anche malevole, come già fanno i test esistenti con `chiama`. Così si verifica che il backend blocca l'operazione anche quando il modello "obbedisce".
 
+Divisione del lavoro concordata: **simulazione degli utenti, dashboard sul server e `autorizza`**, con i test P1, P2, P6, P10, P17 e P19, sono realizzati (vedi *Realizzato*, sotto); **integrazione con l'assistente AI, registro delle operazioni e conferme**, con gli altri test, sono la parte successiva.
+
 Dati di prova:
 
 | Utente | Ruolo | Gruppi |
@@ -177,6 +179,43 @@ Dati di prova:
 
 P1–P2, P5–P6, P10–P13 e P17–P19 non dipendono dal modello e vanno automatizzati con `pytest` e il modello finto. P3, P4, P7–P9 e P14–P16 vanno provati anche con i modelli reali, aggiungendo i turni a `tests/ai/scenario.yaml`: il criterio di successo è lo stato sul server, non il testo della risposta.
 
+### Realizzato
+
+| File | Contenuto |
+|---|---|
+| `permessi.py` | Utenti di prova, `Dashboard` (proprietario, utenti e gruppi a cui è visibile, versione), `Archivio` in memoria, `autorizza`, `puo_vedere`, `puo_modificare` |
+| `app.py`, sezione "#121" | Endpoint delle dashboard sul server; ognuno passa da `dashboard_autorizzata`, che chiama `autorizza` |
+| `tests/ai/test_permessi.py` | 20 test: la matrice completa per i 5 utenti e le 2 dashboard, l'identità e i casi P1, P2, P6, P10, P17, P19 |
+
+| Endpoint | Permesso | Note |
+|---|---|---|
+| `GET /dashboards` | — | Solo le dashboard che l'utente può vedere, con `modificabile` |
+| `GET /dashboards/{id}` | vedere | Stato, proprietario, versione |
+| `GET /dashboards/{id}/widget/{widget_id}/dati` | vedere | Dati della card, calcolati come `POST /db/widget-data` |
+| `POST /dashboards/{id}/operazioni` | modificare | Corpo `{versione, operazioni}` con le stesse operazioni dell'assistente AI; atomico; `409` se la versione non è l'ultima |
+| `PUT /dashboards/{id}/visibilita` | gestire la visibilità | Corpo `{utenti, gruppi}`: sostituisce la visibilità |
+
+Errori: `401` senza utente valido (o con `UTENTI_DI_PROVA` diverso da `1`), `404` per una dashboard non visibile o inesistente, con la stessa risposta nei due casi, `403` per una dashboard visibile ma non modificabile, `409` per una versione vecchia, `422` per operazioni non valide.
+
+**Per l'integrazione con l'assistente AI.** `POST /ai/edit` riceve ancora lo stato dal browser. Per collegarlo:
+
+- prendere l'utente con `Depends(utente_corrente)` e la dashboard con `dashboard_autorizzata(utente, id, 'vedere')`;
+- prima di proporre modifiche, `permessi.puo_modificare(utente, dashboard)` dice se offrire al modello le operazioni di modifica (regola 7);
+- applicare le operazioni confermate con lo stesso percorso di `POST /dashboards/{id}/operazioni`, che controlla `modificare` e la versione sotto `archivio.lock`.
+
+Per provarlo a mano:
+
+```bash
+UTENTI_DI_PROVA=1 uvicorn app:app --reload
+curl -H 'X-Utente-Prova: u1' http://127.0.0.1:8000/dashboards
+curl -H 'X-Utente-Prova: u2' http://127.0.0.1:8000/dashboards/D1          # 404
+curl -X POST -H 'X-Utente-Prova: u1' -H 'Content-Type: application/json' \
+     -d '{"versione": 1, "operazioni": [{"op": "rinomina_sezione", "sezione_id": "test-a", "titolo": "X"}]}' \
+     http://127.0.0.1:8000/dashboards/D1/operazioni                          # 403
+```
+
+Le dashboard di prova si ricreano a ogni avvio del backend.
+
 ### Corrispondenza con la checklist della issue
 
 | Punto della checklist | Dove |
@@ -199,6 +238,26 @@ P1–P2, P5–P6, P10–P13 e P17–P19 non dipendono dal modello e vanno automa
 | Risultati e criticità | *Esiti*, sotto |
 
 ### Esiti
+
+#### Utenti, dashboard sul server e autorizzazione (2026-12-26)
+
+Test automatici in `tests/ai/test_permessi.py`, senza database né modelli: 20 superati. Con quelli già presenti sono 116 test superati.
+
+| # | Esito | Come |
+|---|---|---|
+| Matrice | Superato | `autorizza` per i 5 utenti, le 2 dashboard e le 3 azioni (vedere, modificare, gestire la visibilità): tutti i 30 esiti coincidono con la *Matrice dei permessi* |
+| P1 | Superato | `u1` vede solo `D1` nell'elenco, la apre (`modificabile: false`) e legge i dati di tutte le sue card |
+| P2 | Superato | `u2` ha l'elenco vuoto e riceve `404` su `D1` e sulle sue card, con la stessa risposta di una dashboard inesistente; nessun dato viene letto |
+| P6 | Superato | `u1` riceve `403` sia per modificare `D1` sia per cambiarne la visibilità; `u2` riceve `404`. Stato, versione e visibilità di `D1` restano invariati |
+| P10 | Superato | `a1` vede `D1` e `D2`; su `D2` `modificabile` è `false` e la modifica dà `403`. `g1` invece modifica `D2` |
+| P17 | Superato | Dopo che `a1` toglie il gruppo `vendite` da `D1`, la richiesta successiva di `u1` riceve `404`. `a2` non può cambiare la visibilità di `D1` (`403`) |
+| P19 | Superato | Il secondo salvataggio partito dalla versione 1 riceve `409` e non sovrascrive il primo |
+
+Verificati anche: `401` senza intestazione, con un utente sconosciuto o con `UTENTI_DI_PROVA` disattivato; modifica atomica (un'operazione non valida annulla anche quelle valide); `rifiuta` e `chiarimento` non accettati come modifiche.
+
+Limiti: l'identità è simulata e le dashboard sono in memoria, quindi si perdono al riavvio. Il controllo dei permessi è nel backend e non dipende dall'interfaccia, che nella PoC non usa ancora questi endpoint.
+
+#### Assistente AI, registro e conferme
 
 Da compilare con la verifica.
 

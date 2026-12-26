@@ -9,12 +9,13 @@ import anthropic
 import duckdb
 import openai
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 import filtri_dwh
+import permessi
 import ai_edit
 import dashboard_v2 as v2
 
@@ -545,3 +546,107 @@ def opzioni_filtri():
         return filtri_dwh.opzioni(con)
     finally:
         con.close()
+
+
+# ---------------------------------------------------------------- #121: ruoli e permessi (utenti di prova)
+# Specifica in RUOLI_E_PERMESSI.md. Le dashboard stanno sul server; l'utente arriva dall'intestazione
+# X-Utente-Prova, accettata solo con UTENTI_DI_PROVA=1. Ogni endpoint passa da permessi.autorizza.
+archivio = permessi.archivio_di_prova()
+
+
+def utente_corrente(request: Request):
+    utente = permessi.utente_da_intestazione(request.headers.get(permessi.INTESTAZIONE))
+    if utente is None:
+        raise HTTPException(401, 'Utente non autenticato.')
+    return utente
+
+
+def dashboard_autorizzata(utente, dashboard_id, azione):
+    dashboard = archivio.trova(dashboard_id)
+    try:
+        permessi.autorizza(utente, azione, dashboard)
+    except permessi.Negato as negato:
+        raise HTTPException(negato.codice, str(negato))
+    return dashboard
+
+
+def descrivi_dashboard(dashboard, utente):
+    return {
+        'id': dashboard.id,
+        'proprietario': dashboard.proprietario,
+        'versione': dashboard.versione,
+        'modificabile': permessi.puo_modificare(utente, dashboard),
+    }
+
+
+class RichiestaOperazioni(ModelloStrict):
+    versione: int = Field(ge=1)
+    operazioni: list[v2.Operazione] = Field(min_length=1, max_length=20)
+
+
+class RichiestaVisibilita(ModelloStrict):
+    utenti: list[str] = []
+    gruppi: list[str] = []
+
+
+@app.get('/dashboards')
+def elenco_dashboard(utente: permessi.Utente = Depends(utente_corrente)):
+    return [descrivi_dashboard(d, utente) for d in archivio.tutte() if permessi.puo_vedere(utente, d)]
+
+
+@app.get('/dashboards/{dashboard_id}')
+def leggi_dashboard(dashboard_id: str, utente: permessi.Utente = Depends(utente_corrente)):
+    with archivio.lock:
+        dashboard = dashboard_autorizzata(utente, dashboard_id, 'vedere')
+        return {**descrivi_dashboard(dashboard, utente),
+                'stato': dashboard.stato.model_dump(mode='json', exclude_none=True)}
+
+
+@app.get('/dashboards/{dashboard_id}/widget/{widget_id}/dati')
+def dati_widget_dashboard(dashboard_id: str, widget_id: str, utente: permessi.Utente = Depends(utente_corrente)):
+    with archivio.lock:
+        dashboard = dashboard_autorizzata(utente, dashboard_id, 'vedere')
+        widget = next((w for s in dashboard.stato.sezioni for w in s.widget if w.id == widget_id), None)
+    if widget is None:
+        raise HTTPException(404, 'Card non trovata.')
+    con = connessione()
+    try:
+        return dati_widget(con, widget)
+    finally:
+        con.close()
+
+
+@app.post('/dashboards/{dashboard_id}/operazioni')
+def modifica_dashboard(dashboard_id: str, richiesta: RichiestaOperazioni,
+                       utente: permessi.Utente = Depends(utente_corrente)):
+    """Modifica manuale, con le stesse operazioni dell'assistente AI. Atomica: tutte o nessuna."""
+    if any(o.op in ('rifiuta', 'chiarimento') for o in richiesta.operazioni):
+        raise HTTPException(422, 'rifiuta e chiarimento non sono operazioni di modifica.')
+    with archivio.lock:
+        dashboard = dashboard_autorizzata(utente, dashboard_id, 'modificare')
+        if richiesta.versione != dashboard.versione:
+            raise HTTPException(409, f'La dashboard è stata modificata nel frattempo (versione attuale '
+                                     f'{dashboard.versione}): ricaricarla prima di salvare.')
+        try:
+            nuovo, _ = v2.applica_ops(dashboard.stato, richiesta.operazioni)
+        except (v2.ErroreOperazione, ValueError, KeyError) as errore:
+            raise HTTPException(422, str(errore))
+        dashboard.stato = nuovo
+        dashboard.versione += 1
+        return {**descrivi_dashboard(dashboard, utente),
+                'stato': dashboard.stato.model_dump(mode='json', exclude_none=True)}
+
+
+@app.put('/dashboards/{dashboard_id}/visibilita')
+def imposta_visibilita(dashboard_id: str, richiesta: RichiestaVisibilita,
+                       utente: permessi.Utente = Depends(utente_corrente)):
+    """Sostituisce gli utenti e i gruppi a cui la dashboard è visibile (UC 07)."""
+    sconosciuti = sorted(set(richiesta.utenti) - set(permessi.UTENTI))
+    if sconosciuti:
+        raise HTTPException(422, f'Utenti sconosciuti: {", ".join(sconosciuti)}')
+    with archivio.lock:
+        dashboard = dashboard_autorizzata(utente, dashboard_id, 'gestire_visibilita')
+        dashboard.utenti = set(richiesta.utenti)
+        dashboard.gruppi = set(richiesta.gruppi)
+        return {**descrivi_dashboard(dashboard, utente),
+                'utenti': sorted(dashboard.utenti), 'gruppi': sorted(dashboard.gruppi)}
