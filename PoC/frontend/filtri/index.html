@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartDashboard · Filtri</title>
+<style>
+*{box-sizing:border-box}body{background:#eff3f7;color:#16334a;font:15px system-ui;margin:4% auto;padding:0 4%;max-width:1280px}small{color:#096b63;font-weight:700;letter-spacing:2px}h1{margin:8px 0 24px}section,form{background:white;border:1px solid #dae3ea;border-radius:15px;padding:20px;overflow:auto}form,header{display:flex;align-items:end;gap:12px;flex-wrap:wrap}label{display:grid;gap:6px;font-size:13px;font-weight:600}select,input,button{font:inherit;padding:9px;border:1px solid #bacad5;border-radius:7px;background:white;color:inherit;min-height:40px}button{background:#145a59;color:white;cursor:pointer}main{display:grid;grid-template-columns:2fr 3fr;gap:16px;margin-top:16px}h2{font-size:17px;margin:0 0 16px}strong{font-size:clamp(26px,3vw,42px);display:block;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px;text-align:right;border-bottom:1px solid #e5edf2;white-space:nowrap}th:first-child,td:first-child{text-align:left}header{justify-content:space-between;align-items:center}article{display:grid;grid-template-columns:100px 1fr 110px;align-items:center;margin:10px 0;text-align:right}i{background:#13847a;border-radius:4px;height:14px}p{color:#48637b}#status{font-weight:600} @media(max-width:850px){main{grid-template-columns:1fr}section{padding:12px}article{font-size:12px}}
+</style>
+<small>BYTECLUB / SMARTDASHBOARD</small><h1>Analisi delle vendite</h1>
+<form id="filters"><label>Dal<input type="date" id="from"></label><label>Al<input type="date" id="to"></label><label>Area<select id="area"></select></label><label>Linea di prodotto<select id="linea"></select></label><label>Agente<select id="agente"></select></label><button type="reset">Azzera tutti</button></form>
+<p role="status" id="status"></p>
+<main>
+<section><h2>Fatturato totale</h2><strong id="total"></strong><span id="count"></span></section>
+<section><h2>Fatturato per area</h2><div id="chart"></div></section>
+<section><h2>Pivot · Fatturato (€)</h2><div id="pivot"></div></section>
+<section><header><h2>Dettaglio vendite</h2><label>Solo tabella · Agente<select id="local"></select></label></header><p id="subtotal"></p><div id="detail"></div></section>
+</main><p>Dati simulati · 2026 · Le date sono incluse. Scegli “Tutti” o cancella una data per rimuovere il singolo filtro.</p>
+<script>
+const el=id=>document.getElementById(id);
+const missing='Assente';
+const rows=Array.from({length:36},(_,i)=>({
+ data:'2026-'+String(1+Math.floor(i/3)).padStart(2,'0')+'-'+[10,15,20][i%3],
+ area:['Nord','Centro','Sud'][i%3],
+ linea:['Hardware','Software'][i%2],
+ agente:i%11===0?null:['Rossi','Verdi','Bianchi','Neri'][i%4],
+ fatturato:100+(i*73)%850
+}));
+const fields=['area','linea','agente'];
+const unique=(data,key)=>[...new Set(data.map(r=>r[key]??missing))].sort();
+for(const key of [...fields,'local']){
+ el(key).add(new Option('Tutti',''));
+ for(const value of unique(rows,key==='local'?'agente':key)) el(key).add(new Option(value,value));
+}
+const sum=data=>data.reduce((s,r)=>s+r.fatturato,0);
+const money=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+function filter(data,f){
+ return data.filter(r=>(!f.from||r.data>=f.from)&&(!f.to||r.data<=f.to)&&
+ fields.every(k=>!f[k]||(r[k]??missing)===f[k]));
+}
+function table(id,columns,values){
+ const target=el(id);
+ target.replaceChildren();
+ if(!values.length){target.textContent='Nessun risultato';return}
+ const t=document.createElement('table');
+ for(const [i,row] of [columns,...values].entries()){
+  const tr=t.insertRow();
+  for(const v of row){
+   const cell=document.createElement(i?'td':'th');
+   cell.textContent=v??missing;
+   tr.append(cell);
+  }
+ }
+ target.append(t);
+}
+function render(){
+ const f=Object.fromEntries(['from','to',...fields].map(k=>[k,el(k).value]));
+ const data=filter(rows,f);
+ const local=filter(data,{agente:el('local').value});
+ el('status').textContent=f.from&&f.to&&f.from>f.to?'Intervallo non valido. Correggi le date.':
+ data.length?data.length+' di '+rows.length+' vendite · Filtri globali applicati a tutti i widget':'Nessun risultato. Modifica i filtri.';
+ el('total').textContent=data.length?money(sum(data)):'—';
+ el('count').textContent=data.length+' vendite';
+ const groups=unique(data,'area').map(a=>[a,data.filter(r=>r.area===a)]);
+ const max=Math.max(1,...groups.map(([,g])=>sum(g)));
+ el('chart').textContent=data.length?'':'Nessun risultato';
+ for(const [a,g] of groups){
+  const bar=document.createElement('article');
+  const track=document.createElement('div');
+  const fill=document.createElement('i');
+  fill.style.display='block';
+  fill.style.width=100*sum(g)/max+'%';
+  track.append(fill);
+  bar.append(a,track,money(sum(g)));
+  el('chart').append(bar);
+ }
+ const lines=unique(data,'linea');
+ table('pivot',['Area',...lines,'Totale'],groups.map(([a,g])=>
+ [a,...lines.map(l=>money(sum(g.filter(r=>r.linea===l)))),money(sum(g))]));
+ el('subtotal').textContent=local.length+' vendite · '+money(sum(local));
+ table('detail',['Data','Area','Linea','Agente','Importo'],local.map(r=>
+ [r.data,r.area,r.linea,r.agente,money(r.fatturato)]));
+}
+document.addEventListener('input',render);
+el('filters').onreset=()=>{el('local').value='';setTimeout(render,0)};
+el('filters').onsubmit=e=>e.preventDefault();
+render();
+</script></html>

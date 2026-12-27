@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+import filtri_dwh
 import ai_edit
 import dashboard_v2 as v2
 import kpi
@@ -167,8 +168,8 @@ def connessione():
     return duckdb.connect(str(DATABASE), read_only=True)
 
 
-def risultato_pivot(con, spec, mesi=None):
-    """Pivot sul fatturato netto. Con `mesi` (AAAAMM iniziale e finale) filtra per mese, altrimenti per anni."""
+def risultato_pivot(con, spec, *, provincia=None, linea=None, agente=None):
+    extra, valori = filtri_dwh.condizioni(provincia, linea, agente)
     dimensioni_sql = {'anno': 'cal.anno', 'canale': 'cn.des_cod'}
     dimensioni = spec.righe + spec.colonne
     select_dimensioni = ', '.join(
@@ -184,14 +185,14 @@ def risultato_pivot(con, spec, mesi=None):
         FROM dwh.fact_fatturato f
         JOIN dwh.dim_calendario_custom cal ON f.id_anno_mese = cal.id
         JOIN dwh.dim_tabgen cn ON f.sk_id_canale = cn.sk_id AND cn.tipo_tab = 'CN'
-        WHERE {filtro}
+        WHERE {filtro} {extra}
         GROUP BY {group_by}
         ORDER BY {group_by}
         LIMIT ?
     '''
     righe = con.execute(
         query,
-        [*intervallo, LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT + 1],
+        [*intervallo, *valori, LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT + 1],
     ).fetchall()
     if len(righe) > LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT:
         raise HTTPException(422, 'Risultato pivot troppo ampio; restringere il filtro.')
@@ -352,10 +353,11 @@ def fatturato(anno: int = Query(2025, ge=2010, le=2026)):
 
 
 @app.post('/db/pivot')
-def pivot(dashboard: DashboardSpec):
+def pivot(dashboard: DashboardSpec, provincia: Optional[int] = None,
+          linea: Optional[int] = None, agente: Optional[int] = None):
     con = connessione()
     try:
-        risultato = risultato_pivot(con, dashboard.pivot)
+        risultato = risultato_pivot(con, dashboard.pivot, provincia=provincia, linea=linea, agente=agente)
     finally:
         con.close()
     return {
@@ -536,5 +538,14 @@ def widget_data(widget: v2.Widget):
     con = connessione()
     try:
         return dati_widget(con, widget)
+    finally:
+        con.close()
+
+
+@app.get('/db/filtri')
+def opzioni_filtri():
+    con = connessione()
+    try:
+        return filtri_dwh.opzioni(con)
     finally:
         con.close()

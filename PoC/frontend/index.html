@@ -93,9 +93,33 @@
           </label>
           <button type="submit" class="min-h-[40px] px-4 py-2 border-0 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-700 disabled:opacity-65">Connetti e carica</button>
         </form>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4 items-end">
+          <label class="grid gap-1 text-sm min-w-0">Provincia di consegna
+            <select id="f-provincia" class="w-full p-2 rounded-lg border border-slate-600 bg-slate-900 text-slate-100" disabled>
+              <option value="">Tutti</option>
+            </select>
+          </label>
+          <label class="grid gap-1 text-sm min-w-0">Linea di prodotto
+            <select id="f-linea" class="w-full p-2 rounded-lg border border-slate-600 bg-slate-900 text-slate-100" disabled>
+              <option value="">Tutti</option>
+            </select>
+          </label>
+          <label class="grid gap-1 text-sm min-w-0">Agente
+            <select id="f-agente" class="w-full p-2 rounded-lg border border-slate-600 bg-slate-900 text-slate-100" disabled>
+              <option value="">Tutti</option>
+            </select>
+          </label>
+          <label class="grid gap-1 text-sm min-w-0">Canale · solo pivot
+            <select id="f-locale" class="w-full p-2 rounded-lg border border-slate-600 bg-slate-900 text-slate-100" disabled>
+              <option value="">Tutti</option>
+            </select>
+          </label>
+          <button id="reset-filtri" type="button" disabled class="p-2 rounded-lg border border-slate-500">Ripristina filtri</button>
+        </div>
         <p id="data-status" class="text-slate-400 text-sm mt-3" role="status">
           Imposta l'indirizzo del backend e carica i dati per iniziare.
         </p>
+        <p id="simple-export-status" role="status" class="text-sm text-slate-400"></p>
       </section>
 
       <section class="flex items-stretch gap-4 mb-4" aria-label="Riepilogo dati">
@@ -115,28 +139,34 @@
 
       <section class="grid-stack mb-4" id="dashboard-grid" aria-label="Dashboard trascinabile">
         <div class="grid-stack-item" gs-id="pivot-table" id="widget-pivot-table">
-          <article class="grid-stack-item-content panel flex min-w-0 h-full flex-col overflow-visible p-4 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
+          <article class="grid-stack-item-content panel flex min-w-0 flex-col overflow-hidden p-4 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
             <div class="flex items-center justify-between gap-2 mb-2">
               <div>
                 <h2 class="text-lg font-bold">PivotSpec — Tabulator</h2>
                 <p class="text-slate-400 text-sm">Aggregazione DuckDB server-side; righe e colonne dalla specifica JSON.</p>
               </div>
+              <button id="export-pivot-excel" type="button" disabled
+                class="flex-none px-2 py-1 rounded-lg bg-emerald-700 text-white text-sm disabled:opacity-50"
+                aria-label="Esporta tabella pivot in formato Excel">Excel</button>
               <button class="widget-handle flex-none px-3 py-1.5 border border-slate-700 rounded-lg bg-slate-900 text-slate-400 text-sm cursor-move" type="button" aria-label="Trascina la card pivot">Sposta</button>
             </div>
-            <p id="pivot-status" class="text-slate-400 text-sm mt-3 min-h-[1.3em]" role="status">In attesa della connessione al backend.</p>
-            <div id="pivot-table" class="min-h-0 flex-auto w-full overflow-auto" aria-label="Tabella pivot Tabulator"></div>
+            <p id="pivot-status" class="text-slate-400 text-sm mb-1 shrink-0" role="status">In attesa della connessione al backend.</p>
+            <div id="pivot-table" class="min-h-0 min-w-0 flex-1 w-full overflow-hidden" aria-label="Tabella pivot Tabulator"></div>
           </article>
         </div>
         <div class="grid-stack-item" gs-id="simple-table" id="widget-simple-table">
-          <article class="grid-stack-item-content panel flex min-w-0 h-full flex-col overflow-visible p-4 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
+          <article class="grid-stack-item-content panel flex min-w-0 flex-col overflow-hidden p-4 border border-slate-700 rounded-2xl bg-slate-800 shadow-lg">
             <div class="flex items-center justify-between gap-2 mb-2">
               <div>
                 <h2 class="text-lg font-bold">Simple Table</h2>
                 <p class="text-slate-400 text-sm">Visualizzazione dati semplice.</p>
               </div>
+              <button id="export-simple-excel" type="button" disabled
+                class="flex-none px-2 py-1 rounded-lg bg-emerald-700 text-white text-sm disabled:opacity-50"
+                aria-label="Esporta tabella semplice in formato Excel">Excel</button>
               <button class="widget-handle flex-none px-3 py-1.5 border border-slate-700 rounded-lg bg-slate-900 text-slate-400 text-sm cursor-move" type="button" aria-label="Trascina la card simple table">Sposta</button>
             </div>
-            <div id="simple-table" class="min-h-0 flex-auto w-full overflow-auto" aria-label="Tabella semplice"></div>
+            <div id="simple-table" class="min-h-0 min-w-0 flex-1 w-full overflow-hidden" aria-label="Tabella semplice"></div>
           </article>
         </div>
         <div class="grid-stack-item" gs-id="echarts-chart" id="widget-echarts-chart">

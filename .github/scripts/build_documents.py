@@ -307,7 +307,9 @@ def build(root: Path, *, compiler=compileTypst) -> list[str]:
         if sourceRoot.exists():
             for source in sourceRoot.rglob("*"):
                 ensureInside(root, source)
-                if source.is_file() and source.suffix.lower() == ".typ":
+                # I file `_*.typ` sono parti importate da altri documenti: non producono un PDF.
+                if (source.is_file() and source.suffix.lower() == ".typ"
+                        and not source.name.startswith("_")):
                     sources.append(source)
     sources.sort(key=lambda p: p.as_posix().casefold())
     outputs = [p.relative_to(root / "docs").with_suffix(".pdf").as_posix()
