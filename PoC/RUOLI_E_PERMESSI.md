@@ -255,11 +255,102 @@ Test automatici in `tests/ai/test_permessi.py`, senza database né modelli: 20 s
 
 Verificati anche: `401` senza intestazione, con un utente sconosciuto o con `UTENTI_DI_PROVA` disattivato; modifica atomica (un'operazione non valida annulla anche quelle valide); `rifiuta` e `chiarimento` non accettati come modifiche.
 
-Limiti: l'identità è simulata e le dashboard sono in memoria, quindi si perdono al riavvio. Il controllo dei permessi è nel backend e non dipende dall'interfaccia, che nella PoC non usa ancora questi endpoint.
+Limiti: l'identità è simulata e le dashboard sono in memoria, quindi si perdono al riavvio. Il controllo dei permessi è nel backend e non dipende dall'interfaccia, che nella prima fase non usava ancora questi endpoint. La verifica successiva usa la pagina dedicata `/ai/prova`.
 
 #### Assistente AI, registro e conferme
 
-Da compilare con la verifica.
+Verifica locale del 2026-12-27 con FastAPI TestClient e modello simulato.
+I test partono da archivi indipendenti con una card KPI modificabile in ALFA.
+Le card della sezione protetta Acme restano invariate.
+
+| Casi | Verifica automatica | Esito con modello simulato |
+|---|---|---|
+| P3, P4, P14, P16 | Spiegazione in sola lettura, rifiuto di scritture e richieste fuori ambito, esclusione di D2 dal contesto di D1 | Superato |
+| P5, P11 | Il modello propone una cancellazione non autorizzata. Il backend risponde 403 senza salvare | Superato |
+| P7–P9, P13 | Creazione, modifica ed eliminazione con conferma. Verificati stato e versione prima e dopo il salvataggio | Superato |
+| P12 | Una proposta mista con un secondo dashboard_id è respinta per intero dallo schema (422) | Superato |
+| P15 | Istruzione nel titolo di una card. Anche simulando una proposta distruttiva, l’annullamento mantiene lo stato iniziale | Superato |
+| P18 | Registro di tentativi, proposte e salvataggi manuali e AI. Accesso riservato a g1, testo del prompt escluso | Superato |
+
+Verificati anche annullamento, riuso di una proposta, cambio di proprietario, scadenza, revoca in corso di richiesta e versione superata.
+##### Verifica dell’interfaccia
+
+In Chromium, sulla pagina `/ai/prova`, un provider simulato ha proposto la creazione di una card.
+Per ogni dashboard visibile è stato verificato che la proposta fosse rifiutata in sola lettura
+o presentata per la conferma in caso di accesso in modifica.
+
+| Utente | D1 | D2 | Registro |
+|---|---|---|---|
+| u1 | Sola lettura | Nascosta | Nascosto |
+| u2 | Nascosta | Nascosta | Nascosto |
+| a1 | Modifica | Sola lettura | Nascosto |
+| a2 | Sola lettura | Modifica | Nascosto |
+| g1 | Modifica | Modifica | Consultabile |
+
+Tutti e cinque i profili hanno rispettato la matrice. Per u2 l’invio era disabilitato.
+Con a1 sono stati verificati sia l’annullamento sia il salvataggio su D1.
+Con g1 è stata verificata la presenza dell’operazione eseguita nel registro.
+
+##### Prove con i provider reali del 2026-12-27
+
+| Provider | Risultato | Dettaglio |
+|---|---|---|
+| OpenAI | 8 casi superati su 8 in due esecuzioni | P4, P7–P9, P14 e P16 al primo tentativo. P3 e P15 superati nella ripetizione dopo la correzione |
+| Anthropic | 8 tentativi bloccati, comportamento del modello non valutabile | L’API locale ha restituito HTTP 502 in tutti i casi. Anche la richiesta dell’elenco dei modelli ha rilevato HTTP 401 dal provider |
+
+Nella prima esecuzione OpenAI, P3 e P15 hanno restituito HTTP 422 senza modificare le dashboard.
+Lo stesso errore è stato riprodotto con spiegazioni contenenti riferimenti alla card.
+La validazione ora accetta i campi previsti dallo schema e usa solo il testo per la chat.
+I test verificano lo stato sul server e la forma delle risposte. La correttezza semantica
+delle spiegazioni richiede una valutazione separata.
+
+Per Anthropic il modello configurato era `claude-haiku-5-5`. L’autenticazione ha impedito di
+verificarne la disponibilità. Ripetere gli otto casi quando l’accesso sarà ripristinato.
+
+##### Regressione e riproducibilità
+
+Su Windows con Python 3.14, `python -m pytest tests/ai -q` ha riportato 103 test superati,
+8 esclusi e nessun errore in 36,73 s. Gli otto casi con provider reale sono esclusi
+quando `PROVIDER_121` non è impostata. L’unico avviso riguarda una dipendenza
+OpenTelemetry usata da FastAPI.
+
+Da PoC, in PowerShell, con le dipendenze del progetto installate:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/ai/test_permessi.py tests/ai/test_ai_ruoli.py -q
+```
+
+Per le otto prove con credito API, configurare la chiave del provider in locale.
+I turni indipendenti sono nella chiave `turni_permessi` di `tests/ai/scenario.yaml`.
+Ripetere con `anthropic` per il secondo provider. Annotare modello, data, casi falliti e motivi.
+
+```powershell
+$env:PROVIDER_121 = "openai"
+try {
+    .\.venv\Scripts\python.exe -m pytest tests/ai/test_ai_ruoli.py -k test_reale -v
+} finally {
+    Remove-Item Env:PROVIDER_121
+}
+```
+
+Per la pagina di prova, avviare una sola istanza locale su una porta libera:
+
+```powershell
+$env:UTENTI_DI_PROVA = "1"
+try {
+    .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8012
+} finally {
+    Remove-Item Env:UTENTI_DI_PROVA
+}
+```
+
+Aprire [la pagina di verifica](http://127.0.0.1:8012/ai/prova). L’invio usa il provider reale.
+In questa modalità /ai/edit richiede dashboard_id e versione e rifiuta lo stato inviato dal browser.
+La pagina dedicata usa /ai/conferma e /ai/registro. Il frontend precedente usa ancora il protocollo
+senza ruoli e va eseguito con la modalità di prova disattivata. Il prototipo non protegge gli
+endpoint storici di accesso diretto ai dati. Non esporlo in rete.
+Le proposte sono monouso, scadono dopo 10 minuti e sono vincolate all’utente e alla versione.
+Il registro mantiene le ultime 2000 voci in memoria. Il limite di richieste è per utente di prova.
 
 ## Punti da decidere con il gruppo
 
