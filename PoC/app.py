@@ -1,4 +1,5 @@
 import os
+from uuid import uuid4
 import time
 import threading
 from collections import defaultdict, deque
@@ -11,12 +12,13 @@ import openai
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 import filtri_dwh
 import permessi
 import ai_edit
+import ai_permessi
 import dashboard_v2 as v2
 
 CARTELLA = Path(__file__).resolve().parent
@@ -457,17 +459,19 @@ def controlla_rate_limit(origine):
         coda.append(adesso)
 
 
-def chiamata_provider(provider):
+def chiamata_provider(provider, schema=None):
     """Restituisce la funzione chiama(system, utente) del provider (sostituibile nei test)."""
     if provider == 'anthropic':
-        return ai_edit.chiamata_anthropic(client_anthropic(), MODELLO_ANTHROPIC)
-    return ai_edit.chiamata_openai(client_openai(), MODELLO_OPENAI)
+        return ai_edit.chiamata_anthropic(client_anthropic(), MODELLO_ANTHROPIC, schema)
+    return ai_edit.chiamata_openai(client_openai(), MODELLO_OPENAI, schema)
 
 
 class RichiestaAI(ModelloStrict):
     provider: Literal['openai', 'anthropic']
     prompt: str = Field(min_length=1, max_length=1000)
     stato: Optional[v2.Stato] = None
+    dashboard_id: Optional[str] = Field(default=None, min_length=1, max_length=80)
+    versione: Optional[int] = Field(default=None, ge=1)
 
 
 @app.get('/dashboard/v2/seed')
@@ -477,6 +481,10 @@ def seed_v2():
 
 @app.post('/ai/edit')
 def ai_edit_endpoint(richiesta: RichiestaAI, request: Request):
+    if permessi.utenti_di_prova_attivi():
+        return modifica_ai(richiesta, utente_corrente(request))
+    if richiesta.dashboard_id is not None or richiesta.versione is not None:
+        raise HTTPException(401, 'Modalità utenti di prova disattivata.')
     controlla_rate_limit(request.client.host if request.client else 'locale')
     stato = richiesta.stato or v2.seed()
     try:
@@ -552,6 +560,7 @@ def opzioni_filtri():
 # Specifica in RUOLI_E_PERMESSI.md. Le dashboard stanno sul server; l'utente arriva dall'intestazione
 # X-Utente-Prova, accettata solo con UTENTI_DI_PROVA=1. Ogni endpoint passa da permessi.autorizza.
 archivio = permessi.archivio_di_prova()
+registro = ai_permessi.Registro()
 
 
 def utente_corrente(request: Request):
@@ -622,7 +631,7 @@ def modifica_dashboard(dashboard_id: str, richiesta: RichiestaOperazioni,
     """Modifica manuale, con le stesse operazioni dell'assistente AI. Atomica: tutte o nessuna."""
     if any(o.op in ('rifiuta', 'chiarimento') for o in richiesta.operazioni):
         raise HTTPException(422, 'rifiuta e chiarimento non sono operazioni di modifica.')
-    with archivio.lock:
+    with archivio.lock, registro.tentativo(utente, dashboard_id, ops=richiesta.operazioni):
         dashboard = dashboard_autorizzata(utente, dashboard_id, 'modificare')
         if richiesta.versione != dashboard.versione:
             raise HTTPException(409, f'La dashboard è stata modificata nel frattempo (versione attuale '
@@ -644,9 +653,81 @@ def imposta_visibilita(dashboard_id: str, richiesta: RichiestaVisibilita,
     sconosciuti = sorted(set(richiesta.utenti) - set(permessi.UTENTI))
     if sconosciuti:
         raise HTTPException(422, f'Utenti sconosciuti: {", ".join(sconosciuti)}')
-    with archivio.lock:
+    with archivio.lock, registro.tentativo(utente, dashboard_id, azione='modifica_visibilita'):
         dashboard = dashboard_autorizzata(utente, dashboard_id, 'gestire_visibilita')
         dashboard.utenti = set(richiesta.utenti)
         dashboard.gruppi = set(richiesta.gruppi)
         return {**descrivi_dashboard(dashboard, utente),
                 'utenti': sorted(dashboard.utenti), 'gruppi': sorted(dashboard.gruppi)}
+
+
+def modifica_ai(r, utente):
+    if r.stato is not None or r.dashboard_id is None or r.versione is None:
+        raise HTTPException(422, 'Specificare dashboard_id e versione, senza stato.')
+    did = r.dashboard_id
+    info = dict(id=uuid4().hex, provider=r.provider,
+                modello=MODELLO_OPENAI if r.provider == 'openai' else MODELLO_ANTHROPIC)
+    with archivio.lock, registro.tentativo(utente, did, info):
+        d = dashboard_autorizzata(utente, did, 'vedere')
+        ai_permessi.verifica(d, r.versione)
+        controlla_rate_limit(('utente', utente.id))
+        modificabile = permessi.puo_modificare(utente, d)
+        system = ai_permessi.istruzioni(d.stato, modificabile)
+
+    # Mai tenere il lock durante una chiamata di rete.
+    try:
+        chiama = chiamata_provider(r.provider, ai_permessi.schema(modificabile))
+        grezzo, _ = chiama(system, r.prompt)
+    except (HTTPException, ValueError, *ERRORI_PROVIDER) as exc:
+        with archivio.lock:
+            registro.scrivi(utente, did, 'rifiutata_non_valida', info, motivo='Errore provider')
+        if isinstance(exc, HTTPException):
+            raise
+        if isinstance(exc, ERRORI_PROVIDER):
+            raise errore_provider(r.provider, exc)
+        raise HTTPException(502, 'Risposta del modello non valida.') from exc
+
+    ops = []
+    with archivio.lock, registro.tentativo(utente, did, info, ops):
+        d = dashboard_autorizzata(utente, did, 'vedere')
+        ai_permessi.verifica(d, r.versione)
+        return ai_permessi.prepara(registro, utente, d, info, grezzo, ops)
+
+
+class DecisioneAI(ModelloStrict):
+    proposta_id: str
+    conferma: bool = Field(strict=True)
+
+
+@app.post('/ai/conferma')
+def conferma_ai(r: DecisioneAI, utente: permessi.Utente = Depends(utente_corrente)):
+    with archivio.lock:
+        registro.pulisci()
+        p = registro.proposte.get(r.proposta_id)
+        if not p or p.utente != utente.id:
+            raise HTTPException(404, 'Proposta non trovata.')
+        del registro.proposte[r.proposta_id]
+        with registro.tentativo(utente, p.dashboard, p.richiesta, p.operazioni):
+            d = dashboard_autorizzata(utente, p.dashboard, 'modificare')
+            if r.conferma:
+                ai_permessi.verifica(d, p.versione)
+                d.stato = ai_permessi.applica(d, p.operazioni)
+                d.versione += 1
+            esito = 'eseguita' if r.conferma else 'annullata'
+            registro.scrivi(utente, d.id, esito, p.richiesta, p.operazioni)
+            return {'esito': esito, 'versione': d.versione}
+
+
+@app.get('/ai/registro')
+def registro_operazioni(utente: permessi.Utente = Depends(utente_corrente)):
+    if utente.ruolo != 'gestione':
+        raise HTTPException(403, 'Registro riservato alla gestione.')
+    with archivio.lock:
+        return list(registro.voci)
+
+
+@app.get('/ai/prova', include_in_schema=False)
+def pagina_prova():
+    if not permessi.utenti_di_prova_attivi():
+        raise HTTPException(404)
+    return FileResponse(CARTELLA / 'frontend' / 'ruoli-ai.html')
