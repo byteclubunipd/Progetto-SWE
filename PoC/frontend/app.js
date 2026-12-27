@@ -1,3 +1,5 @@
+import { exportTabulatorExcel, exportSimpleTableExcel } from "./export-excel.js";
+
 const STORAGE_KEY = "smartdashboard.backend-url";
 const backendInput = document.querySelector("#backend-url");
 const form = document.querySelector("#connection-form");
@@ -112,6 +114,19 @@ function chartValues(chartSpec) {
     };
 }
 
+// Solo le etichette degli assi sono abbreviate. Tooltip e PDF usano i nomi originali.
+function channelTick(name) {
+    const full = String(name);
+    const short = {
+        "GRANDE DISTRIBUZIONE ORGANIZZATA": "GDO",
+        "INDUSTRIA ALIMENTARE": "Ind. alim.",
+        "INDUSTRIA CASEARIA - COPACKING": "Casearia",
+        "RISTORAZIONE COLLETTIVA": "Ristoraz.",
+        "CASH & CARRY": "Cash & C."
+    };
+    return short[full.trim().toUpperCase()] ?? (full.length > 10 ? full.slice(0, 9) + "…" : full);
+}
+
 function echartsOption(response, chartType, chartSpec) {
     const { labels, values } = chartValues(chartSpec);
     const commonText = color("--muted", "#64748b");
@@ -153,13 +168,13 @@ function echartsOption(response, chartType, chartSpec) {
         backgroundColor: 'transparent',
         title: { text: chartSpec.titolo, left: "center", textStyle: { color: pal().text } },
         tooltip: { trigger: "axis", valueFormatter: formatCurrency },
-        grid: { left: 72, right: 24, top: 28, bottom: 72 },
+        grid: { left: 8, right: 20, top: 18, bottom: 6, containLabel: true },
         xAxis: {
             type: "category",
             data: labels,
-            axisLabel: { color: pal().sub, rotate: labels.length > 6 ? 25 : 0 },
+            axisLabel: { color: pal().sub, rotate: 38, fontSize: 11, formatter: channelTick, hideOverlap: true },
         },
-        yAxis: { type: "value", axisLabel: { color: pal().sub, formatter: (value) => formatCurrency(value) } },
+        yAxis: { type: "value", splitNumber: 4, axisLabel: { color: pal().sub, fontSize: 11, formatter: value => formatCurrency(value) } },
         series: [{
             name: "Fatturato netto",
             type: line ? "line" : "bar",
@@ -177,7 +192,7 @@ function plotlyFigure(response, chartType, chartSpec) {
     const layout = {
         autosize: true,
         title: { text: chartSpec.titolo, x: 0.02, xanchor: "left", font: { color: pal().text } },
-        margin: { l: 76, r: 24, t: 28, b: 72 },
+        margin: { l: 65, r: 18, t: 18, b: 65 },
         paper_bgcolor: "rgba(0,0,0,0)",
         plot_bgcolor: "rgba(0,0,0,0)",
         font: { color: pal().sub, family: "Inter, system-ui, sans-serif" },
@@ -223,8 +238,11 @@ function plotlyFigure(response, chartType, chartSpec) {
             line: { color: "#4263d8", width: 3 },
             hovertemplate: "%{x}<br>%{y:,.2f} €<extra></extra>",
         }];
-        layout.xaxis = { automargin: true, tickangle: labels.length > 6 ? -25 : 0 };
-        layout.yaxis = { automargin: true, tickformat: ",.0f", separatethousands: true };
+        layout.xaxis = {
+            automargin: true, tickangle: -38, tickmode: "array",
+            tickvals: labels, ticktext: labels.map(channelTick), tickfont: { size: 11 }
+        };
+        layout.yaxis = { automargin: true, nticks: 5, tickfont: { size: 11 }, tickformat: ",.0f", separatethousands: true };
     }
 
     return { traces, layout };
@@ -240,6 +258,14 @@ async function renderCharts() {
     }
     const echartsData = echartsOption(lastResponse, type, echartsSpec);
     const plotlyData = plotlyFigure(lastResponse, type, plotlySpec);
+    // Il titolo occupa spazio nel DOM, senza sovrapporsi agli assi.
+    for (const [node, spec] of [[echartsElement, echartsSpec], [plotlyElement, plotlySpec]]) {
+        const subtitle = node.closest(".grid-stack-item").querySelector("h2 + p");
+        subtitle.textContent = spec.titolo.replace(/\s*[—–-]\s*(ECharts|Plotly(?:\.js)?)$/i, "");
+        Object.assign(node.style, { minHeight: "0", flex: "1 1 0", minWidth: "0" });
+    }
+    delete echartsData.title;
+    delete plotlyData.layout.title;
     echartsChart.setOption(echartsData, { notMerge: true });
     await window.Plotly.react(
         plotlyElement,
@@ -317,27 +343,72 @@ async function loadDashboardDefinition() {
     return dashboardDefinitionPromise;
 }
 
-async function loadPivot(baseUrl) {
-    setStatus(pivotStatus, "Calcolo della pivot in DuckDB…");
-    const response = await fetch(`${baseUrl}/db/pivot`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(dashboardDefinition),
-    });
-    if (!response.ok) {
-        const detail = await response.json().catch(() => null);
-        const reason = detail?.detail || `HTTP ${response.status}`;
-        throw new Error(typeof reason === "string" ? reason : JSON.stringify(reason));
-    }
-    const result = await response.json();
-    await pivotTable.setColumns(result.columns);
-    await pivotTable.setData(result.rows);
+const globalKeys = ["provincia", "linea", "agente"];
+const control = key => document.getElementById("f-" + key);
+const localChannel = control("locale");
+const resetFilters = document.getElementById("reset-filtri");
+let connectedUrl;
+let revision = 0;
+let pendingRequest;
+let tableError = "";
 
+function options(select, values) {
+    const previous = select.value;
+    select.replaceChildren(new Option("Tutti", ""));
+    for (const {nome, id} of values) select.add(new Option(nome, String(id)));
+    if ([...select.options].some(o => o.value === previous)) select.value = previous;
+}
+
+async function loadFilters(baseUrl) {
+    const response = await fetch(baseUrl + "/db/filtri");
+    if (!response.ok) throw new Error("Filtri non disponibili. Riavvia il backend.");
+    const data = await response.json();
+    for (const key of globalKeys) {
+        options(control(key), data[key]);
+        control(key).disabled = false;
+    }
+    connectedUrl = baseUrl;
+    resetFilters.disabled = false;
+}
+
+function updatePivotStatus() {
+    if (!lastPivot) return;
+    const total = lastPivot.rows.length;
+    const visible = localChannel.value
+        ? lastPivot.rows.filter(row => row.canale === localChannel.value).length
+        : total;
+    const text = visible === 1 ? "1 riga visibile" : visible + " righe visibili";
+    setStatus(pivotStatus, text + " su " + total + tableError, tableError ? "error" : "ok");
+}
+pivotTable.on("dataFiltered", updatePivotStatus);
+
+function applyLocal() {
+    if (localChannel.value) {
+        pivotTable.setFilter("canale", "=", localChannel.value);
+    } else {
+        pivotTable.clearFilter();
+    }
+
+    updatePivotStatus();
+}
+
+localChannel.addEventListener("change", applyLocal);
+
+async function renderFilteredTables(result, token) {
+    options(localChannel, result.rows.map(r => ({nome:r.canale, id:r.canale})));
+    localChannel.disabled = !result.rows.length;
+    await pivotTable.setColumns(result.columns);
+    if (token !== revision) return;
+    await pivotTable.setData(result.rows);
+    if (token !== revision) return;
     lastPivot = result;
+    tableError = "";
+    applyLocal();
+    updatePivotStatus();
     const simpleHeaders = flattenCols(result.columns).map((col) => ({
         accessor: col.field,
         label: col.title,
-        width: col.field === "canale" ? 180 : 140,
+        width: col.field === "canale" ? 235 : 145,
         type: typeof result.rows[0]?.[col.field] === "number" ? "number" : "string",
         sortable: true,
         filterable: true,
@@ -345,18 +416,21 @@ async function loadPivot(baseUrl) {
     }));
 
     if (simpleTableInstance?.destroy) simpleTableInstance.destroy();
+    simpleTableInstance = undefined;
 
-    requestAnimationFrame(() => {
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    if (token === revision) {
         try {
             simpleTableElement.innerHTML = "";
-            const height = simpleTableElement.clientHeight > 100 ? simpleTableElement.clientHeight : 360;
+            const height = Math.max(1, simpleTableElement.clientHeight - 2);
             // FIX: simple-table-core 4.x usa `columns` (non `defaultHeaders`) e ha i temi integrati.
             simpleTableInstance = new window.SimpleTableVanilla(simpleTableElement, {
                 columns: simpleHeaders,
-                rows: result.rows,
+                rows: result.rows.map(row => ({...row})),
                 height: `${height}px`,
                 theme: pal().st,
                 enablePagination: true,
+                onFilterChange: () => requestAnimationFrame(updateSimpleExportButton),
                 rowsPerPage: 10,
                 columnResizing: true,
                 columnReordering: true,
@@ -368,54 +442,120 @@ async function loadPivot(baseUrl) {
                     console.info("SimpleTable edit (solo locale):", { accessor, newValue, row });
                 },
             });
+            requestAnimationFrame(updateSimpleExportButton);
             simpleTableInstance.mount(); // Quick Start (vanilla): dopo il costruttore serve sempre mount()
         } catch (error) {
             console.error("SimpleTable initialization failed:", error);
-            setStatus(pivotStatus, `Pivot caricata, Simple Table non disponibile: ${error.message}`, "error");
+            simpleTableInstance = undefined;
+            tableError = " · Simple Table non disponibile: " + error.message;
+            updatePivotStatus();
         }
-    });
-
-    setStatus(
-        pivotStatus,
-        `Pivot caricata: ${result.rows.length} righe e ${result.columns.length} colonne.`,
-        "ok",
-    );
+    }
 }
 
-async function loadAggregates(baseUrl) {
-    const url = new URL(`${baseUrl}/db/fatturato`);
-    url.searchParams.set("anno", yearSelect.value);
+// Un solo livello di scorrimento anche dopo il ridimensionamento della card.
+const tableResize = new ResizeObserver(() => {
+    const height = simpleTableElement.clientHeight;
+    if (height > 2 && simpleTableInstance) {
+        simpleTableInstance.updateConfig?.({height: (height - 2) + "px"});
+    }
+});
+tableResize.observe(simpleTableElement);
+
+async function clearDashboard(message) {
+    lastResponse = lastPivot = undefined;
+    for (const id of ["total-value", "category-count", "api-time"]) {
+        document.getElementById(id).textContent = "—";
+    }
+    echartsChart.clear();
+    window.Plotly.purge(plotlyElement);
+    simpleTableInstance?.destroy?.();
+    simpleTableInstance = undefined;
+    simpleTableElement.textContent = message;
+    options(localChannel, []);
+    localChannel.disabled = true;
+    pivotTable.clearFilter();
+    setStatus(pivotStatus, message);
+    await pivotTable.setData([]);
+}
+
+async function refreshFiltered() {
+    if (!connectedUrl) return;
+    const token = ++revision;
+    pendingRequest?.abort();
+    pendingRequest = new AbortController();
+    localChannel.disabled = true;
     const started = performance.now();
-    const response = await fetch(url);
-    if (!response.ok) {
-        const detail = await response.json().catch(() => null);
-        const reason = detail?.detail || `HTTP ${response.status}`;
-        throw new Error(typeof reason === "string" ? reason : JSON.stringify(reason));
+    const year = Number(yearSelect.value);
+    const spec = structuredClone(dashboardDefinition);
+    spec.pivot.filtri[0].valore = [year, year];
+    const url = new URL(connectedUrl + "/db/pivot");
+    for (const key of globalKeys) {
+        if (control(key).value) url.searchParams.set(key, control(key).value);
     }
-
-    lastResponse = await response.json();
-    if (!Array.isArray(lastResponse.canali) || lastResponse.canali.length === 0) {
-        throw new Error("Il backend non ha restituito categorie da visualizzare.");
+    setStatus(dataStatus, "Aggiornamento dati…");
+    try {
+        const response = await fetch(url, {
+            method: "POST", headers: {"Content-Type":"application/json"},
+            signal: pendingRequest.signal,
+            body: JSON.stringify(spec)
+        });
+        if (token !== revision) return;
+        if (!response.ok) throw new Error("Errore pivot HTTP " + response.status);
+        const result = await response.json();
+        if (token !== revision) return;
+        if (!result.rows.length) {
+            const message = "Nessun risultato per i filtri selezionati.";
+            setStatus(dataStatus, message);
+            await clearDashboard(message);
+            return;
+        }
+        const elapsed = Math.round(performance.now() - started);
+        const canali = result.rows.map(r => ({
+            canale: r.canale, fatturato_netto: Number(r[year])
+        })).sort((a,b) => b.fatturato_netto - a.fatturato_netto);
+        const totale = canali.reduce((n,r) => n + Math.round(r.fatturato_netto * 100), 0) / 100;
+        lastResponse = {anno: year, canali, totale};
+        document.querySelector("#total-value").textContent = formatCurrency(totale);
+        document.querySelector("#category-count").textContent = String(canali.length);
+        document.querySelector("#api-time").textContent = elapsed + " ms";
+        if (!targetInput.value) targetInput.value = Math.max(1, Math.ceil(totale * 1.1));
+        targetControl.hidden = chartTypeSelect.value !== "gauge";
+        // Il totale coincide con il valore annuale solo nella vista monoanno.
+        const years = result.columns.filter(c => /^\d{4}$/.test(c.field));
+        if (years.length === 1) {
+            result.columns = result.columns.filter(c => c.field !== "totale");
+            result.rows = result.rows.map(({totale, ...row}) => row);
+        }
+        await renderFilteredTables(result, token);
+        if (token !== revision) return;
+        await renderCharts();
+        if (token === revision) setStatus(dataStatus, year + " · " + canali.length + " canali", "ok");
+    } catch (error) {
+        if (token !== revision) return;
+        setStatus(dataStatus, error.message, "error");
+        await clearDashboard("Dati non disponibili.");
     }
-    const elapsed = performance.now() - started;
-    document.querySelector("#total-value").textContent = formatCurrency(lastResponse.totale);
-    document.querySelector("#category-count").textContent = String(lastResponse.canali.length);
-    document.querySelector("#api-time").textContent = `${elapsed.toFixed(0)} ms`;
-    if (!targetInput.value) {
-        targetInput.value = Math.max(1, Math.ceil(lastResponse.totale * 1.1));
-    }
-    targetControl.hidden = chartTypeSelect.value !== "gauge";
-    await renderCharts();
-    setStatus(
-        dataStatus,
-        `Anno ${lastResponse.anno}: ${lastResponse.canali.length} categorie caricate in ${elapsed.toFixed(0)} ms.`,
-        "ok",
-    );
 }
+
+for (const input of [yearSelect, ...globalKeys.map(control)]) {
+    input.addEventListener("change", refreshFiltered);
+}
+resetFilters.addEventListener("click", () => {
+    yearSelect.value = "2025";
+    for (const key of globalKeys) control(key).value = "";
+    localChannel.value = "";
+    void refreshFiltered();
+});
 
 async function connectBackend() {
     const button = form.querySelector("button[type='submit']");
     button.disabled = true;
+    ++revision;
+    pendingRequest?.abort();
+    connectedUrl = undefined;
+    for (const key of globalKeys) control(key).disabled = true;
+    resetFilters.disabled = localChannel.disabled = true;
     try {
         await loadDashboardDefinition();
         const baseUrl = backendBaseUrl();
@@ -430,33 +570,127 @@ async function connectBackend() {
             throw new Error("Backend raggiunto, ma il database DuckDB non è disponibile.");
         }
         setStatus(connectionStatus, "Backend connesso", "ok");
-        await loadAggregates(baseUrl);
-        try {
-            await loadPivot(baseUrl);
-        } catch (error) {
-            setStatus(pivotStatus, `Pivot non disponibile: ${error.message}`, "error");
-            console.error("Calcolo pivot non riuscito:", error);
-        }
+        await loadFilters(baseUrl);
+        await refreshFiltered();
     } catch (error) {
         setStatus(connectionStatus, `Errore: ${error.message}`, "error");
         setStatus(dataStatus, "Impossibile caricare i dati. Controlla URL, database e CORS.", "error");
+        await clearDashboard("Connessione non disponibile.");
         console.error("Connessione backend non riuscita:", error);
     } finally {
         button.disabled = false;
     }
 }
 
+// Esportazione Excel della tabella pivot
+
+const exportPivotButton =
+    document.querySelector("#export-pivot-excel");
+
+function updatePivotExportButton() {
+    exportPivotButton.disabled =
+        pivotTable.getRows("active").length === 0;
+}
+
+pivotTable.on("dataProcessed", updatePivotExportButton);
+
+pivotTable.on("dataFiltered", (filters, rows) => {
+    exportPivotButton.disabled = rows.length === 0;
+});
+
+exportPivotButton.addEventListener("click", () => {
+    try {
+        exportTabulatorExcel(pivotTable);
+    } catch (error) {
+        console.error("Errore esportazione Excel:", error);
+
+        setStatus(
+            simpleExportStatus,
+            "Impossibile esportare la tabella in Excel.",
+            "error"
+        );
+    }
+});
+
+// Esportazione Excel di Simple Table - Issue #120
+
+const exportSimpleButton =
+    document.querySelector("#export-simple-excel");
+
+const simpleExportStatus =
+    document.querySelector("#simple-export-status");
+
+function updateSimpleExportButton() {
+    const api = simpleTableInstance?.getAPI?.();
+    const hasData = (api?.getAllRows().length ?? 0) > 0;
+
+    exportSimpleButton.disabled = !hasData;
+
+    simpleExportStatus.textContent = hasData
+        ? ""
+        : "Nessun dato disponibile per l'esportazione.";
+}
+
+exportSimpleButton.addEventListener("click", () => {
+    try {
+        updateSimpleExportButton();
+
+        if (exportSimpleButton.disabled) {
+            return;
+        }
+
+        exportSimpleTableExcel(simpleTableInstance);
+
+    } catch (error) {
+        console.error("Errore esportazione Excel:", error);
+
+        setStatus(
+            simpleExportStatus,
+            error.message,
+            "error"
+        );
+    }
+});
+// Blocca i download durante il caricamento e in caso di risposta vuota.
+function refreshExcelButtons() {
+    const loading = dataStatus.dataset.state !== "ok" || pivotStatus.dataset.state !== "ok";
+    if (loading) {
+        exportPivotButton.disabled = exportSimpleButton.disabled = true;
+        return;
+    }
+    updatePivotExportButton();
+    updateSimpleExportButton();
+}
+
+const excelObserver = new MutationObserver(refreshExcelButtons);
+for (const element of [dataStatus, pivotStatus]) {
+    excelObserver.observe(element, { attributes: true, attributeFilter: ["data-state"] });
+}
+
+if (new URLSearchParams(location.search).get("testExcel") === "true") {
+    import("./excel-test-data.js").then(async ({excelTestData}) => {
+        const {columns, rows} = excelTestData;
+        await pivotTable.setColumns(columns);
+        await pivotTable.setData(rows);
+        simpleTableInstance = new window.SimpleTableVanilla(simpleTableElement, {
+            columns: columns.map(({title,field}) => ({
+                label: title, accessor: field, width: 140, sortable: true, filterable: true,
+                type: typeof rows[0][field] === "number" ? "number" : "string"
+            })),
+            rows, height: "100%", theme: pal().st, enablePagination: true, rowsPerPage: 10,
+            columnReordering: true, enableColumnEditor: true,
+            onFilterChange: () => requestAnimationFrame(updateSimpleExportButton)
+        });
+        simpleTableInstance.mount();
+        setStatus(pivotStatus, "Test Excel · 25 righe simulate", "ok");
+        setStatus(dataStatus, "Dati simulati per il test Excel", "ok");
+        requestAnimationFrame(refreshExcelButtons);
+    }).catch(error => setStatus(pivotStatus, error.message, "error"));
+}
+
 form.addEventListener("submit", (event) => {
     event.preventDefault();
     void connectBackend();
-});
-
-yearSelect.addEventListener("change", () => {
-    if (lastResponse) {
-        void loadAggregates(backendBaseUrl()).catch((error) => {
-            setStatus(dataStatus, `Errore caricamento dati: ${error.message}`, "error");
-        });
-    }
 });
 
 chartTypeSelect.addEventListener("change", () => {
@@ -497,3 +731,6 @@ window.__dash = {
     get themeMode() { return themeMode; },
     pivotTable, plotlyElement, yearSelect, chartTypeSelect, flattenCols, applyTheme, backendBaseUrl,
 };
+
+import { installPdfExport } from "./pdf/dashboard.mjs";
+installPdfExport(window.__dash);

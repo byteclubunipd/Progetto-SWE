@@ -15,6 +15,7 @@
 
 #let mese-numero(nome) = if nome == "Jan" or nome == "January" {
   1
+  
 } else if nome == "Feb" or nome == "February" {
   2
 } else if nome == "Mar" or nome == "March" {
@@ -83,6 +84,42 @@
   }
 }
 
+// Ultima domenica del mese indicato (weekday: lunedì = 1, domenica = 7).
+#let ultima-domenica(anno, mese) = {
+  let ultimo = datetime(year: anno, month: mese, day: giorni-mese(anno, mese))
+  ultimo.day() - calc.rem(ultimo.weekday(), 7)
+}
+
+// Converte un timestamp UTC di GitHub ("2026-12-12T19:46:45Z", campo Created)
+// nella data del fuso italiano: UTC+1, UTC+2 con l'ora legale europea (dalle
+// 01:00 UTC dell'ultima domenica di marzo alle 01:00 UTC dell'ultima domenica
+// di ottobre). Un valore senza orario viene interpretato come una data normale.
+#let parse-timestamp(testo, origine: "timestamp") = {
+  if testo == none or testo.trim() == "" {
+    none
+  } else if not testo.contains("T") {
+    parse-data(testo, origine: origine)
+  } else {
+    let parti = testo.trim().replace("Z", "").split("T")
+    let data = parse-data(parti.at(0), origine: origine)
+    let orario = parti.at(1).split(":")
+    let utc = datetime(
+      year: data.year(),
+      month: data.month(),
+      day: data.day(),
+      hour: int(orario.at(0)),
+      minute: int(orario.at(1)),
+      second: 0,
+    )
+    let anno = data.year()
+    let inizio-legale = datetime(year: anno, month: 3, day: ultima-domenica(anno, 3), hour: 1, minute: 0, second: 0)
+    let fine-legale = datetime(year: anno, month: 10, day: ultima-domenica(anno, 10), hour: 1, minute: 0, second: 0)
+    let ore = if utc >= inizio-legale and utc < fine-legale { 2 } else { 1 }
+    let locale = utc + duration(hours: ore)
+    datetime(year: locale.year(), month: locale.month(), day: locale.day())
+  }
+}
+
 #let milestone(nome, data) = {
   let valore = parse-data(data, origine: "milestone " + nome)
   if valore == none { panic("La milestone " + nome + " richiede una data") }
@@ -104,6 +141,7 @@
     data-inizio: inizio,
     data-fine: fine,
     milestones: milestone-sprint,
+    milestones-progetto: milestones,
     gantt: (giorni: giorni, etichette: etichette),
   )
 }
@@ -168,6 +206,11 @@
   let indice = indice-colonna(nome)
   if indice < colonne.len() { colonne.at(indice).trim() } else { "" }
 }
+// Come cella-colonna, ma restituisce una stringa vuota se la colonna non è
+// presente nell'export (es. Created nei TSV esportati senza quel campo).
+#let cella-colonna-opzionale(colonne, nome) = {
+  if tsv-intestazioni.contains(nome) { cella-colonna(colonne, nome) } else { "" }
+}
 
 #let id-url(url) = {
   let parti = url.split("/")
@@ -193,6 +236,7 @@
   let ruolo = cella-colonna(colonne, "Ruolo")
   let inizio-data = parse-data(inizio, origine: "Inizio issue " + titolo)
   let fine-data = parse-data(fine, origine: "Fine issue " + titolo)
+  let creazione-data = parse-timestamp(cella-colonna-opzionale(colonne, "Created"), origine: "Created issue " + titolo)
   (
     id: id-url(url),
     titolo: titolo,
@@ -205,6 +249,7 @@
     fine: fine,
     inizio-data: inizio-data,
     fine-data: fine-data,
+    creazione-data: creazione-data,
     sprint: if sprint == "" { 1 } else { int(sprint) },
     ruolo: if ruolo == "" { "-" } else { ruolo },
     conteggio: conteggio,
@@ -217,6 +262,18 @@
 }
 
 #let issue-records = tsv-righe.map(tsv-record)
+// Stima della data dell'export del TSV: l'evento più recente registrato, cioè
+// la creazione più recente, l'ultima Fine di una card completata o l'ultimo
+// Inizio di una card già avviata. Le date pianificate di card non ancora
+// avviate non vengono considerate.
+#let data-export = issue-records.map(record => (
+  record.creazione-data,
+  if record.stato == "Done" { record.fine-data } else { none },
+  if record.stato == "Done" or record.stato == "In Progress" { record.inizio-data } else { none },
+)).flatten().filter(data => data != none).fold(
+  datetime(year: 1970, month: 1, day: 1),
+  (ultima, data) => if data > ultima { data } else { ultima },
+)
 #let records-sprint(numero) = issue-records.filter(record => record.sprint == numero)
 #let records-sprint-calcolati(dati) = records-sprint(dati.numero).map(record => adatta-record-sprint(record, dati))
 #let persone-record(record) = {
@@ -275,6 +332,27 @@
 #let fine-reale-sprint(dati) = {
   let date = records-sprint-calcolati(dati).filter(record => record.stato == "Done" and record.fine-data != none).map(record => record.fine-data)
   if date.len() == 0 { none } else { date.slice(1).fold(date.at(0), (ultimo, valore) => if valore > ultimo { valore } else { ultimo }) }
+}
+
+// Estende l'asse temporale fino alla fine reale dello Sprint, se successiva
+// alla fine prevista. Senza ritardo restituisce lo Sprint invariato.
+#let estendi-sprint(dati) = {
+  let giorni-previsti = int((dati.data-fine - dati.data-inizio).days()) + 1
+  let fine-reale = fine-reale-sprint(dati)
+  if fine-reale == none or fine-reale <= dati.data-fine {
+    return (..dati, gantt: (..dati.gantt, giorni-previsti: giorni-previsti))
+  }
+  let giorni = int((fine-reale - dati.data-inizio).days()) + 1
+  let etichette = range(0, giorni).map(offset => str((dati.data-inizio + duration(days: offset)).day()))
+  let milestone-sprint = dati.milestones-progetto
+    .filter(item => item.data >= dati.data-inizio and item.data <= fine-reale)
+    .map(item => (..item, giorno: int((item.data - dati.data-inizio).days()) + 1))
+  let fine-prevista = (nome: "Fine prevista", data: dati.data-fine, giorno: giorni-previsti)
+  (
+    ..dati,
+    milestones: (fine-prevista,) + milestone-sprint,
+    gantt: (giorni: giorni, giorni-previsti: giorni-previsti, etichette: etichette),
+  )
 }
 #let due-cifre(valore) = if valore < 10 { "0" + str(valore) } else { str(valore) }
 #let data-testo(data) = if data == none { "—" } else { str(data.year()) + "-" + due-cifre(data.month()) + "-" + due-cifre(data.day()) }
@@ -422,23 +500,23 @@
   ore-preventivate,
   abbreviazioni-ruolo,
   rgb("#0F9D8A"),
-  [Preventivo ore per ruolo dello @sprint:cap #dati.numero],
+  [@sprint:cap #dati.numero - Preventivo ore necessarie per ruolo],
 )
 
 #let mostra-consuntivo-ruoli(dati) = grafico-colonne(
   ore-per-ruolo(records-sprint-calcolati(dati)),
   abbreviazioni-ruolo,
   rgb("#8651FF"),
-  [Consuntivo ore per ruolo dello @sprint:cap #dati.numero],
+  [@sprint:cap #dati.numero - Consuntivo ore consumate per ruolo],
 )
 
-#let mostra-tabella-preventivo-ruoli(ore-per-componente) = {
+#let mostra-tabella-preventivo-ruoli(dati, ore-per-componente) = {
   let allocazioni = valida-ore-per-componente(ore-per-componente)
   let righe = componenti-report.enumerate().map(((indice, componente)) =>
     (componente,) + allocazioni.at(indice).map(cella-ore)
   )
   tabella-report(
-    "Preventivo della suddivisione oraria per ruolo",
+    [@sprint:cap #dati.numero - Preventivo delle ore necessarie per ruolo a testa],
     (1.5fr, 0.8fr, 0.8fr, 0.8fr, 0.8fr, 0.9fr, 0.8fr),
     ("Componente",) + abbreviazioni-ruolo,
     righe,
@@ -454,7 +532,7 @@
     (componente,) + valori
   })
   tabella-report(
-    "Consuntivo della suddivisione oraria per ruolo",
+    [@sprint:cap #dati.numero - Consuntivo della suddivisione oraria per ruolo],
     (1.5fr, 0.8fr, 0.8fr, 0.8fr, 0.8fr, 0.9fr, 0.8fr),
     ("Componente",) + abbreviazioni-ruolo,
     righe,
@@ -465,7 +543,7 @@
   let fine-reale = fine-reale-sprint(dati)
   let ritardo = if fine-reale == none { "—" } else { numero-testo(calc.max(0, int((fine-reale - dati.data-fine).days()))) }
   tabella-report(
-    [@sprint:cap #dati.numero: periodo e avanzamento],
+    [@sprint:cap #dati.numero - periodo e avanzamento],
     (1.5fr, 1fr, 1fr, 1fr),
     ("Inizio", "Fine prevista", "Fine reale", "Giorni di ritardo"),
     ((data-testo(dati.data-inizio), data-testo(dati.data-fine), data-testo(fine-reale), ritardo),),
@@ -493,7 +571,7 @@
     (componente,) + valori
   })
   tabella-report(
-    [@sprint:cap #dati.numero: Aggiornamento delle risorse rimanenti (ore)],
+    [@sprint:cap #dati.numero - Aggiornamento delle ore rimanenti per ruolo a testa per @rtb],
     (1.5fr, 0.8fr, 0.8fr, 0.8fr, 0.8fr, 0.9fr, 0.8fr),
     ("Componente",) + abbreviazioni-ruolo,
     righe,
@@ -537,7 +615,7 @@
     text(fill: colori-risorse)[(-#numero-testo(costo-sprint.sum()))]
   }
   tabella-report(
-    [@sprint:cap #dati.numero: Aggiornamento delle risorse rimanenti],
+    [@sprint:cap #dati.numero - Aggiornamento delle risorse rimanenti per @rtb],
     (1.2fr, 0.7fr, 0.65fr, 1fr, 0.95fr, 1.15fr, 1.2fr),
     ("Ruolo", "Costo orario (€/h)", "Ore (h)", [Costo @sprint:cap preventivo (€)], [Costo @sprint:cap consuntivo (€)], "Ore rimanenti (h)", "Budget rimanente (€)"),
     righe-costo + ((
@@ -575,7 +653,7 @@
     numero-testo(budget-rtb-ruolo.at(indice) * costi-ruolo.at(indice) - costi.at(indice)),
   ))
   tabella-report(
-    [Riepilogo @rtb: consuntivo e budget massimo],
+    [Riepilogo @rtb - consuntivo e budget massimo],
     (1.3fr, 0.8fr, 1fr, 1fr, 1fr),
     ("Ruolo", "Ore consuntive (h)", "Costo consuntivo (€)", [Budget @rtb (€)], "Saldo (€)"),
     righe-riepilogo + ((
@@ -598,6 +676,7 @@
 #let burndown-altezza = 5cm
 #let burndown-fucsia = rgb("#D946EF")
 #let burndown-viola-scuro = rgb("#4C1D95")
+#let burndown-fine-prevista = rgb("#94A3B8")
 #let burndown-testo = rgb("#07051C")
 #let burndown-testo-secondario = rgb("#526071")
 
@@ -606,36 +685,57 @@
   y: altezza - punto.valore / scala * altezza,
 )
 
-#let mostra-burndown(dati) = {
+#let mostra-burndown(dati-sprint) = {
+  let dati = estendi-sprint(dati-sprint)
   // Il burndown misura le issue di lavoro, non le PR collegate o registrate
   // come righe autonome nel TSV. Le PR restano invece disponibili per il Gantt
   // e per il conteggio delle ore dei verificatori.
   let records = records-sprint-calcolati(dati).filter(record => record.is-pull-request == false)
-  // Il valore viene ricalcolato per ogni giorno dello Sprint usando le date
-  // di inizio e di completamento effettivo delle issue.
-  let valore-giorno = giorno => records.filter(record => {
-    let giorno-inizio = if record.inizio-data == none {
-      1
-    } else {
-      int((record.inizio-data - dati.data-inizio).days()) + 1
-    }
-    let giorno-fine = if record.stato == "Done" and record.fine-data != none {
-      int((record.fine-data - dati.data-inizio).days()) + 1
-    } else {
-      dati.gantt.giorni + 1
-    }
-    giorno-inizio <= giorno and giorno < giorno-fine
-  }).len()
+  // Burndown con variazioni di scope: il lavoro rimanente al termine del
+  // giorno g è il numero di issue dello Sprint create (campo Created) entro g
+  // meno quelle completate (campo Fine) entro g. Quando vengono aggiunte issue
+  // la curva risale, quando vengono completate scende. Il giorno 0 rappresenta
+  // l'inizio dello Sprint (issue create prima dello Sprint), il giorno g la
+  // fine del g-esimo giorno di calendario.
+  let giorno-relativo = data => int((data - dati.data-inizio).days()) + 1
+  let giorno-creazione = record => {
+    // Senza Created si ripiega sulla data di inizio e, se manca anche quella,
+    // si considera la issue presente dall'inizio dello Sprint.
+    let data = if record.creazione-data != none { record.creazione-data } else { record.inizio-data }
+    if data == none { 0 } else { calc.max(0, giorno-relativo(data)) }
+  }
+  let giorno-completamento = (record, creazione) => if record.stato != "Done" {
+    // Issue non completata: resta nel lavoro rimanente per tutto lo Sprint.
+    none
+  } else if record.fine-data == none {
+    // Issue completata senza data di fine: si assume chiusa a fine Sprint.
+    calc.max(creazione, dati.gantt.giorni)
+  } else {
+    // Una issue non può essere chiusa prima di esistere: se Fine precede
+    // Created viene chiusa il giorno stesso della creazione.
+    calc.max(creazione, giorno-relativo(record.fine-data))
+  }
+  let eventi = records.map(record => {
+    let creazione = giorno-creazione(record)
+    (creazione: creazione, completamento: giorno-completamento(record, creazione))
+  })
+  let valore-giorno = giorno => eventi.filter(evento => evento.creazione <= giorno).len() - eventi.filter(
+    evento => evento.completamento != none and evento.completamento <= giorno
+  ).len()
+  let totale-iniziale = valore-giorno(0)
+  // La retta ideale parte dallo scope complessivo dello Sprint, cioè da tutte
+  // le issue lavorabili nello Sprint (escluse quelle già completate prima del
+  // suo inizio), e arriva a zero alla fine prevista.
+  let totale-ideale = eventi.filter(evento => evento.completamento == none or evento.completamento > 0).len()
 
-  let totale-iniziale = if dati.gantt.giorni == 0 { 0 } else { valore-giorno(1) }
-  let totale-ideale = records.len()
-  // Le osservazioni effettive sono costruite solo nei giorni in cui una o più
-  // card vengono chiuse. La coordinata conserva comunque la distanza reale
-  // tra i giorni, quindi le etichette non comprimono la timeline.
+  // La curva effettiva si ferma alla data dell'export: per uno Sprint in corso
+  // i giorni futuri non hanno ancora osservazioni reali. La data di
+  // compilazione non è usabile perché la build è deterministica.
+  let ultimo-giorno = calc.min(dati.gantt.giorni, calc.max(0, giorno-relativo(data-export)))
   let punti = if records.len() == 0 or dati.gantt.giorni == 0 {
     ()
   } else {
-    ((giorno: 0, valore: totale-iniziale),) + range(1, dati.gantt.giorni + 1).map(giorno => (
+    ((giorno: 0, valore: totale-iniziale),) + range(1, ultimo-giorno + 1).map(giorno => (
       giorno: giorno,
       valore: valore-giorno(giorno),
     ))
@@ -648,7 +748,7 @@
   let scala = calc.max(1, calc.max(massimo, totale-ideale))
   let ideali = (
     (giorno: 0, valore: totale-ideale),
-    (giorno: dati.gantt.giorni, valore: 0),
+    (giorno: dati.gantt.giorni-previsti, valore: 0),
   )
   let altezza = burndown-altezza
   let larghezza = burndown-larghezza
@@ -704,6 +804,14 @@
         end: (0pt, altezza),
         stroke: 1pt + luma(35%),
       ))
+      #if dati.gantt.giorni > dati.gantt.giorni-previsti {
+        let x = dati.gantt.giorni-previsti / dati.gantt.giorni * larghezza
+        place(left + top, line(
+          start: (x, 0pt),
+          end: (x, altezza),
+          stroke: (paint: burndown-fine-prevista, thickness: 1pt, dash: "dashed"),
+        ))
+      }
       #for segmento in range(0, teorici.len() - 1).map(i => (teorici.at(i), teorici.at(i + 1))) {
         place(left + top, line(
           start: (segmento.at(0).x, segmento.at(0).y),
@@ -731,16 +839,20 @@
       ]
       #place(left + top, dx: 3.2cm, dy: altezza + 1.25cm)[
         #grid(
-          columns: (auto, auto, auto, auto),
+          columns: (auto, auto, auto, auto, auto, auto),
           column-gutter: 5pt,
           box(width: 0.45cm, height: 2pt, fill: burndown-fucsia)[],
           [Burndown ideale],
           box(width: 0.45cm, height: 2pt, fill: burndown-viola-scuro)[],
           [@issue:pl:cap rimanenti],
+          ..if dati.gantt.giorni > dati.gantt.giorni-previsti {(
+            line(length: 0.45cm, stroke: (paint: burndown-fine-prevista, thickness: 1pt, dash: "dashed")),
+            [Fine prevista],
+          )} else { () },
         )
       ]
     ],
-    caption: [Diagramma di Burndown dello @sprint:cap #dati.numero],
+    caption: [@sprint:cap #dati.numero - Diagramma di Burndown],
   )
 }
 
@@ -762,7 +874,9 @@
 #let gantt-corallo = rgb("#E45756")
 #let gantt-grigio = rgb("#94A3B8")
 
-#let colore-milestone(milestone) = if milestone.nome == "M2" {
+#let colore-milestone(milestone) = if milestone.nome == "Fine prevista" {
+  gantt-grigio
+} else if milestone.nome == "M2" {
   gantt-ambra
 } else if milestone.nome == "M3" {
   gantt-corallo
@@ -931,7 +1045,8 @@
 )
 
 #let barra-gantt(record, giorni, primo: false, milestones: ()) = layout(size => {
-  let durata = calc.min(record.durata_prevista, giorni)
+  let durata-record = if record.stato == "Done" { record.durata_effettiva } else { record.durata_prevista }
+  let durata = calc.min(durata-record, giorni)
   let inizio = calc.min(record.previsto_inizio, giorni - durata + 1)
   let larghezza-giorno = size.width / giorni
   let larghezza = durata * larghezza-giorno
@@ -1072,7 +1187,8 @@
 
 #show figure.where(kind: image): set block(breakable: true)
 
-#let mostra-gantt(dati) = {
+#let mostra-gantt(dati-sprint) = {
+  let dati = estendi-sprint(dati-sprint)
   let records = records-sprint-calcolati(dati)
   let prima-pagina = records.slice(0, calc.min(gantt-righe-prima-pagina, records.len()))
   let seconda-pagina = if records.len() > gantt-righe-prima-pagina {
@@ -1084,7 +1200,7 @@
     figure(
       kind: image,
       pagina-gantt(dati, prima-pagina),
-      caption: [Diagramma di Gantt dello @sprint:cap #dati.numero],
+      caption: [@sprint:cap #dati.numero - Diagramma di Gantt],
     )
   } else {
     // Il salto è al livello del documento, fuori dalla figura/contenitore.
@@ -1096,7 +1212,7 @@
       #figure(
         kind: image,
         pagina-gantt(dati, seconda-pagina),
-        caption: [Diagramma di Gantt dello @sprint:cap #dati.numero],
+        caption: [@sprint:cap #dati.numero - Diagramma di Gantt],
       )
     ]
   }

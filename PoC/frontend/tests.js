@@ -61,12 +61,22 @@ async function t1() {
         for (const c of cols) flat.push({ canale: r.canale, anno: String(c.title), fatturato_netto: Number(r[c.field]) || 0 });
     }
     const year = d.yearSelect.value;
-    const api = Object.fromEntries(d.lastResponse.canali.map((x) => [x.canale, x.fatturato_netto]));
-    const cube = {};
-    for (const f of flat) if (f.anno === year) cube[f.canale] = (cube[f.canale] || 0) + f.fatturato_netto;
-    const diffs = Object.keys(api).filter((k) => Math.abs((cube[k] || 0) - api[k]) > 0.01);
-    rec(`T1a pivot DuckDB vs /db/fatturato (anno ${year})`, diffs.length === 0,
-        diffs.length ? `differenze su: ${diffs.join(", ")}` : `${Object.keys(api).length} canali coincidenti`);
+    const filtered = ["provincia", "linea", "agente"].some(key =>
+        document.getElementById("f-" + key).value !== "");
+    if (filtered) {
+        rec("T1a", null, "Ripristinare i filtri globali per il confronto con /db/fatturato.");
+    } else {
+        const response = await fetch(d.backendBaseUrl() + "/db/fatturato?anno=" + year);
+        if (!response.ok) throw new Error("Errore verifica fatturato: HTTP " + response.status);
+        const reference = (await response.json()).canali;
+        const api = new Map(reference.map(r => [r.canale, r.fatturato_netto]));
+        const cube = new Map(flat.filter(r => r.anno === year).map(r => [r.canale, r.fatturato_netto]));
+        const keys = new Set([...api.keys(), ...cube.keys()]);
+        const diffs = [...keys].filter(k => !cube.has(k) || !api.has(k) ||
+            Math.round(cube.get(k) * 100) !== Math.round(api.get(k) * 100));
+        rec("T1a pivot DuckDB vs /db/fatturato (" + year + ")", diffs.length === 0,
+            diffs.length ? "Differenze: " + diffs.join(", ") : api.size + " canali coincidenti");
+    }
 
     // FIX: servono id riga (getRowId) e un'attesa: la pivot si calcola in modo asincrono.
     const withIds = flat.map((r, i) => ({ id: `r${i}`, ...r }));
@@ -183,7 +193,11 @@ async function t6() {
     const trace = d.plotlyElement.data?.[0];
     const p = trace?.y ?? trace?.values ?? [];
     const sum = (arr) => arr.reduce((s, v) => s + Number(v), 0);
-    rec("T6 ECharts e Plotly mostrano gli stessi valori", e.length === p.length && Math.abs(sum(e) - sum(p)) < 0.01,
+    const expected = d.lastResponse.canali.map(row => row.fatturato_netto);
+    const matches = values => values.length === expected.length &&
+        values.every((v,i) => Math.round(Number(v)*100) === Math.round(expected[i]*100)) &&
+        Math.abs(sum(values) - total) < 0.01;
+    rec("T6 Coerenza dei grafici con i canali e il KPI", matches(e) && matches(p),
         `punti ECharts ${e.length}, Plotly ${p.length}, somma ${sum(e).toFixed(2)} vs API ${Number(total).toFixed(2)}`);
 }
 
