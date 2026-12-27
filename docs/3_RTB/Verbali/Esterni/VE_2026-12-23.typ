@@ -9,11 +9,11 @@
   firma: false,
   daFirmare: true,
   mostraRegistro: false,
-  autori: (EH,),
+  autori: (BG,),
   redattore: BG,
   verificatore: RP,
   uso: "Esterno",
-  stato: "Da approvare",
+  stato: "Approvato",
 
 
   // DETTAGLI DELLA RIUNIONE
