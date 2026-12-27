@@ -67,8 +67,8 @@ STATO ATTUALE
 
 
 # ---------------------------------------------------------------- adapter provider
-def chiamata_openai(client, modello):
-    schema = schema_operazioni()
+def chiamata_openai(client, modello, schema=None):
+    schema = schema or schema_operazioni()
 
     def chiama(system, utente):
         r = client.responses.create(
@@ -79,8 +79,8 @@ def chiamata_openai(client, modello):
     return chiama
 
 
-def chiamata_anthropic(client, modello):
-    schema = schema_operazioni()
+def chiamata_anthropic(client, modello, schema=None):
+    schema = schema or schema_operazioni()
     # Con il ragionamento sempre attivo di Opus 5.5 un tool_choice forzato potrebbe non essere accettato:
     # uso "auto" e istruzioni esplicite; l'assenza del tool_use conta come risposta non valida (e va in retry).
     strumento = {'name': NOME_STRUMENTO, 'description': 'Applica la lista di operazioni alla dashboard.',
