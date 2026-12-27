@@ -24,7 +24,7 @@ Tipo = Literal['kpi', 'bar', 'line', 'pie', 'gauge', 'table', 'pivot', 'map']
 Taglia = Literal['S', 'M', 'L', 'XL']
 Dim = Literal['anno', 'canale']
 # Indicatori del catalogo KPI (kpi.py); le altre card usano solo il fatturato netto.
-Misura = Literal['fatturato_netto', 'margine_medio_perc', 'quantita_peso', 'nr_intestatari']
+Misura = Literal['fatturato_netto', 'margine_medio_perc', 'quantita_peso', 'nr_intestatari', 'nr_articoli']
 MESE = re.compile(r'^(\d{4})-(0[1-9]|1[0-2])$')
 GRUPPO = {'kpi': 'kpi', 'bar': 'grafico', 'line': 'grafico', 'pie': 'grafico', 'gauge': 'grafico',
           'map': 'grafico', 'table': 'tabella', 'pivot': 'tabella'}

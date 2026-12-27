@@ -35,13 +35,14 @@ function simulaErrore() {
 }
 simulaErrore();
 
-// K2-K4: lo stesso componente con i dati di POST /db/widget-data, senza modifiche.
+// K2-K4: i cinque indicatori di RFOB4.16, con lo stesso componente con i dati di POST /db/widget-data, senza modifiche.
 const BACKEND = new URLSearchParams(location.search).get("backend") || "http://127.0.0.1:8000";
 const RICHIESTE_BACKEND = [
   ["Fatturato netto", "fatturato_netto"],
   ["% margine medio ponderato", "margine_medio_perc"],
   ["Quantità (peso)", "quantita_peso"],
   ["Numero di intestatari", "nr_intestatari"],
+  ["Numero di articoli", "nr_articoli"],
 ];
 
 async function caricaDalBackend(scheda, widget) {

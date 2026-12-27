@@ -167,7 +167,7 @@ def connessione():
     return duckdb.connect(str(DATABASE), read_only=True)
 
 
-def risultato_pivot(con, spec, *, provincia=None, linea=None, agente=None):
+def risultato_pivot(con, spec, mesi=None, *, provincia=None, linea=None, agente=None):
     extra, valori = filtri_dwh.condizioni(provincia, linea, agente)
     dimensioni_sql = {'anno': 'cal.anno', 'canale': 'cn.des_cod'}
     dimensioni = spec.righe + spec.colonne

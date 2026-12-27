@@ -317,7 +317,7 @@ Simple Table va rivalutata se Ergon richiederà che l'utente scelga i campi dell
 
 **Bozza** per la issue [#115](https://github.com/byteclubunipd/Progetto-SWE/issues/115). Questa parte definisce il contenuto e il comportamento della scheda (requisiti), la divisione dei compiti tra backend e frontend (architettura), la soluzione tecnica proposta, i criteri di accettazione e gli esiti del prototipo.
 
-Riferimenti: RFOB4.4 (indicatori KPI), RFOB4.9 (configurazione dei widget), RQOB1 (desktop e tablet), RQDE1 (coerenza dei valori), RQDE3 (tema chiaro e scuro), RVOB3 (livello dati non esposto al frontend). Le formule degli indicatori sono quelle di Ergon, nella sezione *Indicatori calcolati* di `data/docs/documentazione_dataset.html`.
+Riferimenti: RFOB4.4 (indicatori KPI), RFOB4.16 (indicatori minimi delle schede KPI), RFOB4.9 (configurazione dei widget), RQOB1 (desktop e tablet), RQDE1 (coerenza dei valori), RQDE3 (tema chiaro e scuro), RVOB3 (livello dati non esposto al frontend). Le formule degli indicatori sono quelle di Ergon, nella sezione *Indicatori calcolati* di `data/docs/documentazione_dataset.html`.
 
 ### Situazione di partenza
 
@@ -340,7 +340,7 @@ Prima di questa issue la specifica v2 prevedeva la card `kpi` in forma minima:
 | Stato | No | Variazione favorevole, sfavorevole o neutra |
 | Trend | No | Andamento mensile dell'indicatore nel periodo, con assi; se è richiesto anche il confronto, sullo sfondo in grigio tratteggiato l'andamento dello stesso periodo dell'anno precedente |
 
-Per iniziare si propongono quattro indicatori, uno per tipo di unità:
+Gli indicatori sono i cinque richiesti da RFOB4.16, che coprono tutti i tipi di unità:
 
 | Indicatore | Formula di Ergon | Unità | Un aumento è |
 |---|---|---|---|
@@ -348,6 +348,9 @@ Per iniziare si propongono quattro indicatori, uno per tipo di unità:
 | % margine medio ponderato | (Fatturato netto − costo medio ponderato) / fatturato netto × 100 | % | favorevole |
 | Quantità (peso) | Venduto − reso + omaggio, in peso | kg | favorevole |
 | Numero di intestatari | Conteggio distinto degli intestatari | conteggio | favorevole |
+| Numero di articoli | Conteggio distinto degli articoli venduti | conteggio | favorevole |
+
+I primi quattro sono stati scelti all'inizio della sperimentazione e confermati dalla proponente (D78). Il numero di articoli è stato aggiunto dopo, perché RFOB4.16 lo richiede: sul database di Ergon vale 294 a gennaio–ottobre 2026, +14,0% rispetto ai 258 dello stesso periodo del 2025.
 
 Per altri indicatori, come la percentuale di reso, un aumento è sfavorevole: il verso va quindi definito nel catalogo per ciascun indicatore. I costi del dataset sono sintetici, perciò il margine serve a provare la scheda e non ha valore di analisi.
 
@@ -555,7 +558,7 @@ Prerequisiti: ambiente Python e database creati come nelle sezioni *Preparazione
    ```
 
 4. Aprire `http://127.0.0.1:5173/frontend/kpi/index.html` e controllare:
-   - *K1–K4 · I quattro indicatori, con i dati reali*: i quattro indicatori su gennaio–ottobre 2026, confrontati con gennaio–ottobre 2025. Novembre è escluso perché incompleto (vedi *Ultimo mese parziale*);
+   - *K1–K4 · I cinque indicatori, con i dati reali*: i cinque indicatori su gennaio–ottobre 2026, confrontati con gennaio–ottobre 2025. Novembre è escluso perché incompleto (vedi *Ultimo mese parziale*);
    - le altre sezioni, con dati di esempio inventati, per i casi che il dataset non contiene: valori negativi, mesi senza dati, taglie, caricamento ed errore;
    - il passaggio del mouse su un mese del grafico, che mostra il valore dei due anni e la variazione di quel mese;
    - il tema: la pagina parte con quello del sistema operativo e lo segue se cambia; il pulsante in alto a destra passa all'altro tema senza ricaricare la pagina;
@@ -572,7 +575,7 @@ Prove svolte con Firefox 147 in modalità headless e con il database di Ergon, s
 |---|---|---|
 | K1 | Superato | Test automatico: `1,25 Mln €`, `23,4%`, `482.350 kg`, `1.843`; nella pagina i quattro indicatori sono mostrati con i dati reali (la sezione con dati di esempio è stata tolta perché duplicava quella con i dati reali) |
 | K2 | Superato | Test automatico; sul database di Ergon il fatturato netto del 2024 e del 2025 coincide con il `totale` di `/db/fatturato` (differenza massima 0,01 € di arrotondamento). Il componente mostra i dati del backend senza modifiche |
-| K3 | Superato | Test automatico su dati costruiti a mano: % Delta, punti percentuali per il margine, stato favorevole, sfavorevole e neutro |
+| K3 | Superato | Test automatico su dati costruiti a mano: % Delta, punti percentuali per il margine, stato favorevole, sfavorevole e neutro. Una variazione che arrotondata a un decimale vale 0,0 (es. +0,04%) è mostrata come "Invariato", non come favorevole |
 | K4 | Superato | Chiedendo gennaio–dicembre 2026 il backend restituisce gennaio–novembre 2026, confrontato con gennaio–novembre 2025. Novembre 2026 è però incompleto: vedi *Ultimo mese parziale*, sotto |
 | K5 | Superato | Test automatico e controllo visivo: `-12.450 €`, `0 €`, `—` con "Nessun dato nel periodo", `10,73 Mld €` con il valore completo `10.725.806.281 €` |
 | K6 | Superato | Test automatico: AP assente o zero danno "Confronto non disponibile"; con AP negativo la variazione usa \|AP\| al denominatore (AC 120, AP −50: +340%, favorevole; AC 5.000 €, AP −10.000 €: +150%), anche nel tooltip mese per mese; con un indicatore in percentuale e AP negativo la differenza `+5,7 p.p.` resta visibile. Aggiornato il 2026-12-26 dopo D78 |
@@ -582,7 +585,7 @@ Prove svolte con Firefox 147 in modalità headless e con il database di Ergon, s
 | K10 | Superato | axe-core 4.14.1 (WCAG 2.2 AA e best practice) a 1366 e 820 px, nei due temi: 0 violazioni. Restano da controllare a mano le frecce ▲▼■, che axe non valuta: hanno lo stesso colore del testo accanto. Il valore abbreviato è raggiungibile con il tasto Tab e mostra il valore completo; lo stato è scritto anche come testo ("Favorevole", "Sfavorevole", "Invariato") |
 | K11 | Superato | Stati di caricamento, errore con "Riprova" e nessun dato distinti tra loro |
 | K12 | Superato | 30 schede L con trend, anno precedente e assi: 223–324 ms in cinque misure (la prima è la più lenta). Con la sola linea del periodo corrente erano 116–216 ms |
-| K13 | Superato | I 95 test esistenti passano (125 con i nuovi); sul database di Ergon barre, linee, torta, tabella e pivot rispondono come prima. La gauge restituisce `null` senza dati e il pannello `ai/ai.html` mostra "Nessun dato nel periodo" |
+| K13 | Superato | I test che c'erano prima della #115 passano tutti (vedi *Test*, sotto); sul database di Ergon barre, linee, torta, tabella e pivot rispondono come prima. La gauge restituisce `null` senza dati e il pannello `ai/ai.html` mostra "Nessun dato nel periodo" |
 
 Con il database di Ergon una scheda con confronto e trend risponde in 35–70 ms.
 
@@ -591,9 +594,9 @@ Con il database di Ergon una scheda con confronto e trend risponde in 35–70 ms
 **Estensioni concordate con il gruppo**, tutte retrocompatibili (le richieste con `anni` funzionano come prima):
 
 - **Pivot con `periodo`.** Anche la pivot accetta l'intervallo di mesi; serve `anni` oppure `periodo`. Il vecchio endpoint `POST /db/pivot` non cambia. Un test controlla che `anni` e il `periodo` sugli stessi anni interi diano lo stesso risultato.
-- **Assistente AI.** Lo schema delle operazioni (`dashboard_v2.py`) e il prompt (`ai_edit.py`) conoscono `periodo`, le quattro misure, `confronto` e `trend`. Una richiesta come "aggiungi un KPI del margine rispetto all'anno scorso" diventa una card valida, mentre le misure fuori catalogo (es. margine lordo) restano rifiutate. Quando un'operazione indica `periodo` sostituisce `anni` (e viceversa); cambiando tipo da kpi a un'altra card, i campi solo-kpi vengono tolti. Un test controlla che le misure elencate nel prompt coincidano con il catalogo.
-- **Pannello `ai/ai.html`.** Le card KPI usano la stessa formattazione del prototipo (€, %, kg, conteggio) e mostrano la variazione; prima ogni KPI era mostrato in euro.
-- **Test.** 125 test Python superati (erano 112): operazioni e schema dell'assistente, pivot per mese, una card creata dall'assistente e calcolata da `widget-data`, e tre turni nuovi nello scenario (21–23: KPI del margine con confronto, aggiunta del trend, pivot su marzo–giugno). Il test oracolo verifica che lo scenario sia risolvibile; i turni nuovi non sono ancora stati provati con i modelli reali.
+- **Assistente AI.** Lo schema delle operazioni (`dashboard_v2.py`) e il prompt (`ai_edit.py`) conoscono `periodo`, le cinque misure, `confronto` e `trend`. Il prompt chiede di usare la taglia L quando attiva il trend, anche su una card esistente, perché l'andamento si vede solo nelle taglie L e XL; il turno 22 dello scenario lo verifica. Una richiesta come "aggiungi un KPI del margine rispetto all'anno scorso" diventa una card valida, mentre le misure fuori catalogo (es. margine lordo) restano rifiutate. Quando un'operazione indica `periodo` sostituisce `anni` (e viceversa); cambiando tipo da kpi a un'altra card, i campi solo-kpi vengono tolti. Un test controlla che le misure elencate nel prompt coincidano con il catalogo.
+- **Pannello `ai/ai.html`.** Le card KPI usano lo stesso componente del prototipo (`creaSchedaKpi`), con gli stessi colori e lo stesso tema del sistema: valore, variazione e, nelle taglie L e XL, il grafico dell'andamento con l'anno precedente. Prima ogni KPI era mostrato come un numero in euro.
+- **Test.** Test Python superati: 95 prima della #115; 112 con la prima versione della scheda; 125 con queste estensioni; 127 dopo l'unione con `develop`, che ha portato il test dei filtri, e con il test del numero di articoli. Le estensioni aggiungono operazioni e schema dell'assistente, pivot per mese, una card creata dall'assistente e calcolata da `widget-data`, e tre turni nuovi nello scenario (21–23: KPI del margine con confronto, aggiunta del trend, pivot su marzo–giugno). Il test oracolo verifica che lo scenario sia risolvibile; i turni nuovi non sono ancora stati provati con i modelli reali.
 
 Quattro scelte di presentazione fatte dal gruppo. Il prototipo che le contiene è stato mostrato alla proponente il 2026-12-23 (D78), senza chiedere modifiche:
 
@@ -608,7 +611,7 @@ All'incontro del 2026-12-23 la proponente ha visto il prototipo e ha risposto al
 
 | Domanda | Risposta | Effetto sul prototipo |
 |---|---|---|
-| Gli indicatori iniziali vanno bene? | Sì, sono i più usati; fatturato e margine sono i fondamentali | Catalogo confermato, nessun indicatore da aggiungere |
+| Gli indicatori iniziali vanno bene? | Sì, sono i più usati; fatturato e margine sono i fondamentali | Catalogo confermato. In seguito l'Analisi dei Requisiti ha fissato gli indicatori minimi in RFOB4.16, che comprende anche il numero di articoli: aggiunto |
 | Servono soglie od obiettivi? | Un obiettivo (es. il budget mensile di fatturato) di norma è già nel gestionale e prende il posto dell'anno precedente; non serve inserirlo a mano | Nessuna soglia manuale; il contratto è predisposto per un obiettivo, vedi sotto |
 | È utile il confronto con il mese precedente? | Può interessare ma non è essenziale: il riferimento è l'anno precedente, anche per la stagionalità | Resta solo `anno_precedente`; altri periodi facoltativi, non realizzati |
 | Come trattare AP negativo? | Valore assoluto al denominatore | Fatto: `kpi.py`, esempi e test aggiornati |
