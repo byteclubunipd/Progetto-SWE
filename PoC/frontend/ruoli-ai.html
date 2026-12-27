@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartDashboard · Verifica permessi</title>
+<style>
+*{box-sizing:border-box}body{background:#101828;color:#eff6ff;font:16px/1.5 system-ui;margin:4vh auto;padding:0 20px;max-width:900px}
+section,form{background:#1d293b;border:1px solid #38465c;border-radius:14px;padding:20px;margin:16px 0}
+label{display:inline-grid;gap:5px;margin:4px 12px 8px 0}select,button,textarea{font:inherit;background:#101828;color:inherit;border:1px solid #52617b;padding:9px;border-radius:7px}
+button{cursor:pointer;background:#2158bc}button:disabled{opacity:.5;cursor:default}textarea{width:100%;margin:10px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-height:330px;overflow:auto}
+#rimozioni{color:#ffbda6}#messaggio{color:#99e5dd}h1,h2{margin:0}small{color:#acc8ef}
+</style>
+<small>SMARTDASHBOARD · AMBIENTE DI PROVA</small>
+<h1>Permessi dell’assistente</h1>
+<p>Identità simulata. L’invio di una richiesta usa il provider selezionato e può consumare credito.</p>
+<section>
+<label>Utente<select id="utente"><option>u1</option><option>u2</option><option>a1</option><option>a2</option><option>g1</option></select></label>
+<label>Dashboard<select id="dashboard"></select></label>
+<label>Provider<select id="provider"><option>openai</option><option>anthropic</option></select></label>
+<button id="registro" hidden>Registro</button>
+<div id="accesso"></div><pre id="scheda"></pre>
+</section>
+<form id="chat">
+<label for="prompt">Richiesta</label>
+<textarea id="prompt" required maxlength="1000" placeholder="Spiegami il grafico del fatturato per canale"></textarea>
+<button id="invia">Invia</button>
+</form>
+<p id="messaggio" role="status"></p>
+<section id="anteprima" hidden>
+<h2>Modifiche proposte</h2>
+<pre id="rimozioni"></pre><pre id="operazioni"></pre>
+<button id="salva">Conferma e salva</button> <button id="annulla">Annulla</button>
+</section>
+<pre id="voci"></pre>
+<script type="module">
+const el = id => document.getElementById(id);
+let corrente, proposta;
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body ? 'POST' : 'GET',
+    headers: {'Content-Type':'application/json','X-Utente-Prova':el('utente').value},
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) throw Error(typeof data.detail === 'string' ? data.detail : 'Richiesta non valida');
+  return data;
+}
+async function esegui(fn) {
+  const controlli = document.querySelectorAll('button,select,textarea');
+  controlli.forEach(x => x.disabled = true);
+  el('messaggio').textContent = 'Attendere…';
+  try { el('messaggio').textContent = await fn() || ''; }
+  catch (e) { el('messaggio').textContent = e.message; }
+  finally {
+    controlli.forEach(x => x.disabled = false);
+    el('invia').disabled = !corrente || !!proposta;
+    el('anteprima').hidden = !proposta;
+    el('salva').disabled = !corrente?.modificabile;
+    for (const id of ['utente','dashboard','provider']) el(id).disabled = !!proposta;
+  }
+}
+async function carica() {
+  corrente = null;
+  el('scheda').textContent = el('accesso').textContent = '';
+  if (!el('dashboard').value) return 'Nessuna dashboard visibile.';
+  corrente = await api('/dashboards/' + el('dashboard').value);
+  el('accesso').textContent = (corrente.modificabile ? 'Modifica consentita' : 'Sola lettura') + ' · versione ' + corrente.versione;
+  el('scheda').textContent = corrente.stato.sezioni.map(s =>
+    s.titolo + ' — ' + (s.widget.map(w => w.titolo).join(', ') || 'nessuna card')).join('\n');
+}
+async function cambia() {
+  corrente = null;
+  for (const id of ['voci','scheda','accesso','operazioni','rimozioni']) el(id).textContent = '';
+  el('prompt').value = '';
+  el('registro').hidden = el('utente').value !== 'g1';
+  el('dashboard').replaceChildren();
+  for (const d of await api('/dashboards')) el('dashboard').add(new Option(d.id,d.id));
+  return carica();
+}
+el('utente').onchange = () => esegui(cambia);
+el('dashboard').onchange = () => esegui(carica);
+el('registro').onclick = () => esegui(async () => {
+  el('voci').textContent = JSON.stringify(await api('/ai/registro'), null, 2);
+});
+el('chat').onsubmit = event => {
+  event.preventDefault();
+  esegui(async () => {
+    const r = await api('/ai/edit', {provider:el('provider').value, prompt:el('prompt').value,
+      dashboard_id:corrente.id, versione:corrente.versione});
+    if (!r.richiede_conferma) return r.risposta || r.chiarimento || r.rifiuto;
+    proposta = r.proposta_id;
+    el('operazioni').textContent = JSON.stringify(r.operazioni,null,2);
+    el('rimozioni').textContent = r.eliminazioni.map(x => 'Eliminazione · ' + x).join('\n');
+    return 'Nessuna modifica salvata.';
+  });
+};
+function decidi(conferma) {
+  esegui(async () => {
+    const proposta_id = proposta;
+    proposta = null;
+    try {
+      const r = await api('/ai/conferma', {proposta_id, conferma});
+      return 'Proposta ' + r.esito + '.';
+    } finally { await carica(); }
+  });
+}
+el('salva').onclick = () => decidi(true);
+el('annulla').onclick = () => decidi(false);
+esegui(cambia);
+</script>
+</html>
