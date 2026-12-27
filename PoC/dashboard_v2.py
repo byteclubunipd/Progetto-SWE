@@ -24,7 +24,7 @@ Tipo = Literal['kpi', 'bar', 'line', 'pie', 'gauge', 'table', 'pivot', 'map']
 Taglia = Literal['S', 'M', 'L', 'XL']
 Dim = Literal['anno', 'canale']
 # Indicatori del catalogo KPI (kpi.py); le altre card usano solo il fatturato netto.
-Misura = Literal['fatturato_netto', 'margine_medio_perc', 'quantita_peso', 'nr_intestatari']
+Misura = Literal['fatturato_netto', 'margine_medio_perc', 'quantita_peso', 'nr_intestatari', 'nr_articoli']
 # Posizione dei punti della mappa: punto di consegna (dove va la merce) o intestatario (chi è fatturato).
 Luogo = Literal['punto_consegna', 'intestatario']
 MESE = re.compile(r'^(\d{4})-(0[1-9]|1[0-2])$')

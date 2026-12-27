@@ -12,6 +12,7 @@ MISURE_KPI = {
     'margine_medio_perc': '% margine medio ponderato',
     'quantita_peso': 'quantità venduta in peso, kg',
     'nr_intestatari': 'numero di intestatari, cioè clienti distinti',
+    'nr_articoli': 'numero di articoli distinti venduti',
 }
 # Ultimo mese del dataset di prova: Ergon l'ha inviato a novembre 2026, quindi novembre è incompleto.
 ULTIMO_MESE_DATI = '2026-11 (novembre 2026 è incompleto)'
@@ -56,7 +57,9 @@ queste (ad esempio margine lordo, margine in euro, numero di fatture): vanno rif
 (es. "da gennaio a marzo 2025" → {{"da": "2025-01", "a": "2025-03"}}). Mai entrambi nella stessa card. I dati arrivano \
 fino a {ULTIMO_MESE_DATI}.
 - Solo per kpi: confronto "anno_precedente" (variazione rispetto allo stesso periodo dell'anno prima, es. "rispetto \
-all'anno scorso") e trend true (andamento mensile nel periodo).
+all'anno scorso") e trend true (andamento mensile nel periodo). Il grafico dell'andamento si vede \
+solo con dimensione L o XL: con trend true usa L, anche quando aggiungi il trend a una card esistente, salvo \
+una diversa richiesta dell'utente.
 - Tipi di card: kpi, bar, line, pie, gauge (richiede target > 0), table (1-2 dimensioni in righe), pivot (righe: 1 \
 dimensione, colonne: 0-1 dimensioni diverse, anni o periodo obbligatori). limite massimo {LIMITE_MAX}.
 

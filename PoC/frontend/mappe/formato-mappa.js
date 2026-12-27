@@ -30,10 +30,14 @@ export function testoEsclusi(risposta) {
   return `${numero} ${nomeLuogo(risposta.luogo, punti)} senza posizione non ${punti === 1 ? "è" : "sono"} sulla mappa${parte}.`;
 }
 
-/** Testo del tooltip di un punto. */
+/** Provincia tra parentesi, oppure "" se manca o è "ZZ" (non disponibile, ad esempio per i clienti esteri). */
+export function testoProvincia(punto) {
+  return punto.provincia && punto.provincia !== "ZZ" ? ` (${punto.provincia})` : "";
+}
+
+/** Testo del tooltip di un punto. È testo semplice: chi lo mostra non deve interpretarlo come HTML. */
 export function testoPunto(punto, risposta) {
-  const provincia = punto.provincia && punto.provincia !== "ZZ" ? ` (${punto.provincia})` : "";
-  return `${punto.nome}${provincia}: ${formattaValoreCompleto(punto.valore, risposta.unita, risposta.decimali)}`;
+  return `${punto.nome}${testoProvincia(punto)}: ${formattaValoreCompleto(punto.valore, risposta.unita, risposta.decimali)}`;
 }
 
 /** Riassunto per i lettori di schermo: la mappa non è leggibile senza vista. */
@@ -42,7 +46,7 @@ export function riassunto(risposta, quanti = 3) {
   if (!totale) return "Nessun punto da mostrare nel periodo.";
   const primi = risposta.punti
     .slice(0, quanti)
-    .map((punto) => `${punto.nome}${punto.provincia ? ` (${punto.provincia})` : ""}, ${formattaValore(punto.valore, risposta.unita, risposta.decimali)}`)
+    .map((punto) => `${punto.nome}${testoProvincia(punto)}, ${formattaValore(punto.valore, risposta.unita, risposta.decimali)}`)
     .join("; ");
   const esclusi = testoEsclusi(risposta);
   return `${totale} ${nomeLuogo(risposta.luogo, totale)} sulla mappa. Valori più alti: ${primi}.${esclusi ? ` ${esclusi}` : ""}`;

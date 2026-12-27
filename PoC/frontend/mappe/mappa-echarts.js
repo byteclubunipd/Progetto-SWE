@@ -3,7 +3,8 @@
 import { raggio, testoPunto, valoreMassimo } from "./formato-mappa.js";
 
 // Confini delle regioni al 1° gennaio 2026, ISTAT, rielaborati da openpolis (CC-BY 4.0), in TopoJSON (~100 kB).
-const CONFINI = "https://cdn.jsdelivr.net/gh/guglielmo/geojson-italy@main/topojson/limits_IT_regions.topo.json";
+// Versione fissata a un commit (16 agosto 2026), così il file non cambia senza che ce ne accorgiamo.
+const CONFINI = "https://cdn.jsdelivr.net/gh/guglielmo/geojson-italy@ba3347df3a53352891109f8198c597a0273684c0/topojson/limits_IT_regions.topo.json";
 let confiniCaricati = null;
 
 function coloreTema(nome) {
@@ -37,7 +38,10 @@ export async function creaMappaEcharts(contenitore) {
         backgroundColor: coloreTema("--kpi-sfondo"),
         borderColor: coloreTema("--kpi-bordo"),
         textStyle: { color: coloreTema("--kpi-testo"), fontSize: 12 },
-        formatter: (elemento) => (elemento.seriesType === "scatter" ? testoPunto(risposta.punti[elemento.dataIndex], risposta) : elemento.name),
+        // Il formatter restituisce HTML: i testi che vengono dai dati vanno codificati.
+        formatter: (elemento) => window.echarts.format.encodeHTML(
+          elemento.seriesType === "scatter" ? testoPunto(risposta.punti[elemento.dataIndex], risposta) : elemento.name,
+        ),
       },
       geo: {
         map: "italia",

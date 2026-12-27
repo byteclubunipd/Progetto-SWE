@@ -113,13 +113,15 @@ export function descriviVariazione(confronto, unita) {
   });
   const arrotondato = Number(numero.toFixed(1));
   const direzione = arrotondato > 0 ? "aumento" : arrotondato < 0 ? "diminuzione" : "invariato";
+  // Una variazione che a schermo vale 0,0 non è né favorevole né sfavorevole (es. +0,04%).
+  const stato = direzione === "invariato" ? "neutro" : confronto.stato;
   return {
     disponibile: true,
     testo: inPunti ? `${formato.format(numero)} p.p.` : `${formato.format(numero)}%`,
     freccia: { aumento: "▲", diminuzione: "▼", invariato: "■" }[direzione],
     direzione,
-    stato: confronto.stato,
-    testoStato: TESTO_STATO[confronto.stato],
+    stato,
+    testoStato: TESTO_STATO[stato],
     periodo: formattaPeriodo(confronto.periodo),
   };
 }

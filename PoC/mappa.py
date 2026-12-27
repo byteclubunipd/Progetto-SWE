@@ -45,7 +45,7 @@ def dati_mappa(con, widget, da, a, ultimo_mese):
         'unita': indicatore.unita,
         'decimali': indicatore.decimali,
         'luogo': luogo,
-        'periodo': {'da': kpi.mese_in_testo(da), 'a': kpi.mese_in_testo(a)},
+        'periodo': {'da': kpi.mese_in_testo(da), 'a': kpi.mese_in_testo(max(a, da))},  # come in kpi.py
         'punti': punti,
         # I clienti senza coordinate non compaiono sulla mappa: la card deve dirlo.
         'esclusi': {

@@ -40,6 +40,7 @@ CATALOGO = {
         'KG', 0, 1,
     ),
     'nr_intestatari': Indicatore('COUNT(DISTINCT f.sk_id_intestatario)', 'CONTEGGIO', 0, 1),
+    'nr_articoli': Indicatore('COUNT(DISTINCT f.sk_id_articolo)', 'CONTEGGIO', 0, 1),  # RFOB4.16
 }
 
 # Mese come intero AAAAMM. Nel database di Ergon `anno` è SMALLINT: senza CAST anno * 100 va in overflow.

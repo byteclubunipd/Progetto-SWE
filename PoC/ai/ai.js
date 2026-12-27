@@ -56,7 +56,7 @@ async function disegna() {
     for (const w of s.widget) {
       const l = w.layout;
       const card = document.createElement("article");
-      card.className = "card";
+      card.className = w.tipo === "kpi" ? "card card-kpi" : "card";
       card.style.gridColumn = `${l.x + 1} / span ${l.w}`;
       card.style.gridRow = `${l.y + 1} / span ${l.h}`;
       card.innerHTML = '<h3></h3><div class="corpo"></div>';
@@ -73,21 +73,14 @@ async function riempi(w, el) {
     const d = await r.json();
     if (!r.ok) throw new Error(JSON.stringify(d.detail ?? d));
     // valore null = nessun dato nel periodo (diverso da 0)
-    if ((w.tipo === "kpi" || w.tipo === "gauge") && d.valore === null) { el.innerHTML = '<p class="vuota">Nessun dato nel periodo</p>'; return; }
+    if (w.tipo === "gauge" && d.valore === null) { el.innerHTML = '<p class="vuota">Nessun dato nel periodo</p>'; return; }
     if (w.tipo === "kpi") {
-      // Stessa formattazione del prototipo della scheda KPI: unità della misura (€, %, kg, conteggio) e variazione.
-      const { formattaValore, descriviVariazione } = await import("../frontend/kpi/formato.js");
-      const valore = document.createElement("div");
-      valore.className = "kpi";
-      valore.textContent = formattaValore(d.valore, d.unita, d.decimali);
-      el.replaceChildren(valore);
-      if (d.confronto) {
-        const v = descriviVariazione(d.confronto, d.unita);
-        const riga = document.createElement("p");
-        riga.className = "vuota";
-        riga.textContent = v.disponibile ? `${v.freccia} ${v.testo} ${v.testoStato.toLowerCase()} rispetto all'anno precedente` : v.testo;
-        valore.append(riga);
-      }
+      // Stesso componente del prototipo della scheda KPI (frontend/kpi): valore, variazione e, nelle taglie L e XL, andamento.
+      const { creaSchedaKpi } = await import("../frontend/kpi/kpi.js");
+      el.replaceChildren();
+      const scheda = creaSchedaKpi(el, { titolo: w.titolo, taglia: w.dimensione });
+      scheda.mostra(d);
+      grafici.push({ dispose: scheda.distruggi });
       return;
     }
     if (w.tipo === "pivot") { grafici.push(new Tabulator(el, { data: d.rows, columns: d.columns, layout: "fitDataStretch", height: "100%" })); return; }

@@ -4,6 +4,13 @@ import { nomeLuogo, raggio, testoPunto, valoreMassimo } from "./formato-mappa.js
 
 const CENTRO_ITALIA = [42.3, 12.6];
 
+// Il nome del cliente viene dai dati: con una stringa Leaflet lo inserirebbe come HTML.
+function tooltipTesto(testo) {
+  const elemento = document.createElement("span");
+  elemento.textContent = testo;
+  return elemento;
+}
+
 function coloreTema(nome) {
   return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
 }
@@ -32,7 +39,7 @@ export function creaMappaLeaflet(contenitore) {
         weight: 1,
         fillColor: colore,
         fillOpacity: 0.45,
-      }).bindTooltip(testoPunto(punto, risposta)));
+      }).bindTooltip(tooltipTesto(testoPunto(punto, risposta))));
     livello = raggruppa
       ? new L.MarkerClusterGroup({
         chunkedLoading: true,

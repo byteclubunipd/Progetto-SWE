@@ -41,12 +41,12 @@
   <header>
     <h1>Prototipo della scheda KPI</h1>
     <button type="button" class="comando" id="tema">Tema</button>
-    <p class="descrizione" style="flex-basis: 100%">La sezione K1–K4 usa i dati reali del database di Ergon, calcolati da <code>POST /db/widget-data</code>. Le altre sezioni usano dati di esempio inventati, nello stesso formato, per provare casi che il dataset non contiene (valori negativi, mesi senza dati, errori). Specifica e criteri K1–K13 nel README della PoC.</p>
+    <p class="descrizione" style="flex-basis: 100%">La sezione K1–K4 (cinque indicatori) usa i dati reali del database di Ergon, calcolati da <code>POST /db/widget-data</code>. Le altre sezioni usano dati di esempio inventati, nello stesso formato, per provare casi che il dataset non contiene (valori negativi, mesi senza dati, errori). Specifica e criteri K1–K13 nel README della PoC.</p>
   </header>
 
   <main>
     <section aria-labelledby="t-backend">
-      <h2 id="t-backend">K1–K4 · I quattro indicatori, con i dati reali del database di Ergon</h2>
+      <h2 id="t-backend">K1–K4 · I cinque indicatori, con i dati reali del database di Ergon</h2>
       <p class="descrizione">Periodo gennaio–ottobre 2026, confrontato con gennaio–ottobre 2025. Novembre è escluso perché il dataset è stato inviato a metà novembre 2026: il mese è incompleto e farebbe sembrare un crollo finale che non c'è.</p>
       <p class="descrizione" id="stato-backend" role="status">Richiede FastAPI avviato (sezione "Avvio di FastAPI"); indirizzo modificabile con <code>?backend=</code>.</p>
       <div class="griglia" id="backend"></div>

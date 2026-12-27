@@ -26,7 +26,7 @@ def database(monkeypatch, tmp_path):
     """Dati da gennaio 2024 a novembre 2025 (come il dataset reale, che finisce a novembre).
 
     Ogni mese ha una riga per il canale A: fatturato lordo 100 nel 2024 e 120 nel 2025,
-    costo medio 30, peso 10 kg, intestatari 1 e 2. Febbraio 2025 non ha righe;
+    costo medio 30, peso 10 kg, intestatari 1 e 2, articoli 101 e 102 (più il 103 nel 2025). Febbraio 2025 non ha righe;
     a marzo 2024 c'è un reso che rende il fatturato netto negativo per quel mese.
     """
     percorso = tmp_path / 'k.duckdb'
@@ -35,7 +35,7 @@ def database(monkeypatch, tmp_path):
     con.execute('CREATE TABLE dwh.dim_calendario_custom (id INTEGER, anno SMALLINT, mese SMALLINT)')
     con.execute('CREATE TABLE dwh.dim_tabgen (sk_id INTEGER, tipo_tab VARCHAR, des_cod VARCHAR)')
     con.execute('CREATE TABLE dwh.fact_fatturato (id_anno_mese INTEGER, sk_id_canale INTEGER, '
-                'sk_id_intestatario INTEGER, ' + ', '.join(c + ' DOUBLE' for c in COLONNE) + ')')
+                'sk_id_intestatario INTEGER, sk_id_articolo INTEGER, ' + ', '.join(c + ' DOUBLE' for c in COLONNE) + ')')
     con.execute("INSERT INTO dwh.dim_tabgen VALUES (10, 'CN', 'A')")
     for anno in (2024, 2025, 2026):
         for mese in range(1, 13):
@@ -51,8 +51,11 @@ def database(monkeypatch, tmp_path):
             for intestatario in (1, 2):
                 if intestatario == 2:
                     valori = dict.fromkeys(COLONNE, 0)
-                con.execute(f'INSERT INTO dwh.fact_fatturato VALUES (?, 10, ?, {", ".join("?" for _ in COLONNE)})',
-                            [mese_id(anno, mese), intestatario, *[valori[c] for c in COLONNE]])
+                # Articolo 101 per l'intestatario 1 e 102 per il 2; nel 2025 l'intestatario 2 compra anche il 103.
+                articoli = (100 + intestatario,) + ((103,) if (anno, intestatario) == (2025, 2) else ())
+                for articolo in articoli:
+                    con.execute(f'INSERT INTO dwh.fact_fatturato VALUES (?, 10, ?, ?, {", ".join("?" for _ in COLONNE)})',
+                                [mese_id(anno, mese), intestatario, articolo, *[valori[c] for c in COLONNE]])
     con.close()
     monkeypatch.setattr(modulo, 'DATABASE', percorso)
 
@@ -113,6 +116,13 @@ def test_percentuale_in_punti_e_conteggio_distinto(database):
     intestatari = chiedi(misura='nr_intestatari', periodo={'da': '2025-01', 'a': '2025-11'})
     assert intestatari['valore'] == 2  # conteggio distinto sul periodo, non somma dei mesi
     assert chiedi(misura='quantita_peso', periodo={'da': '2025-01', 'a': '2025-03'})['valore'] == 20
+
+
+def test_numero_di_articoli_distinti_rfob4_16(database):
+    articoli = chiedi(misura='nr_articoli', periodo={'da': '2025-01', 'a': '2025-11'}, confronto='anno_precedente')
+    assert articoli['unita'] == 'CONTEGGIO' and articoli['valore'] == 3  # distinti sul periodo, non somma dei mesi
+    assert articoli['confronto']['valore'] == 2 and articoli['confronto']['delta_percentuale'] == pytest.approx(50.0)
+    assert chiedi(misura='nr_articoli', periodo={'da': '2025-02', 'a': '2025-02'})['valore'] is None
 
 
 def test_stato_neutro_e_periodo_oltre_dodici_mesi(database):

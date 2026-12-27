@@ -123,3 +123,14 @@ test("K9: contrasti dei colori in entrambi i temi", () => {
     }
   }
 });
+
+test("Una variazione che arrotondata vale 0,0 è indicata come invariata", () => {
+  const quasiZero = { periodo: null, valore: 100, delta: 0.04, delta_percentuale: 0.04, stato: "favorevole" };
+  const variazione = descriviVariazione(quasiZero, "EUR");
+  assert.equal(n(variazione.testo), "0,0%");
+  assert.equal(variazione.direzione, "invariato");
+  assert.equal(variazione.stato, "neutro");
+  assert.equal(variazione.testoStato, "Invariato");
+  const piccolaMaVisibile = descriviVariazione({ ...quasiZero, delta_percentuale: 0.06 }, "EUR");
+  assert.equal(piccolaMaVisibile.stato, "favorevole", "+0,1% resta favorevole");
+});

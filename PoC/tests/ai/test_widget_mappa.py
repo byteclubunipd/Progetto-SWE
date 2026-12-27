@@ -73,6 +73,13 @@ def test_periodo_troncato_all_ultimo_mese_con_dati(database):
     assert [p['valore'] for p in mappa_['punti']] == [30.0] and mappa_['esclusi']['punti'] == 0
 
 
+def test_periodo_tutto_dopo_i_dati_non_si_inverte(database):
+    # I dati finiscono a febbraio 2025: la risposta non deve dire "da giugno a febbraio".
+    mappa_ = chiedi(periodo={'da': '2025-06', 'a': '2025-09'})
+    assert mappa_['periodo'] == {'da': '2025-06', 'a': '2025-06'}
+    assert mappa_['punti'] == [] and mappa_['esclusi']['punti'] == 0
+
+
 def test_indicatore_non_additivo_senza_quota_esclusi(database):
     mappa_ = chiedi(periodo={'da': '2025-01', 'a': '2025-02'}, misura='nr_intestatari')
     assert mappa_['unita'] == 'CONTEGGIO' and mappa_['esclusi'] == {'punti': 1, 'valore': None, 'quota_percentuale': None}

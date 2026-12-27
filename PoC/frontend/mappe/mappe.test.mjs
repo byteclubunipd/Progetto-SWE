@@ -1,7 +1,7 @@
 // Test delle funzioni pure della card mappa: node --test frontend/mappe/mappe.test.mjs
 import assert from "node:assert/strict";
 import test from "node:test";
-import { nomeLuogo, puntiDiProva, raggio, riassunto, testoEsclusi, testoPunto, valoreMassimo } from "./formato-mappa.js";
+import { nomeLuogo, puntiDiProva, raggio, riassunto, testoEsclusi, testoProvincia, testoPunto, valoreMassimo } from "./formato-mappa.js";
 
 const n = (testo) => testo.replace(/\u00a0|\u202f/g, " ");
 
@@ -51,4 +51,14 @@ test("Punti di prova riproducibili e in Italia", () => {
   const punti = puntiDiProva(1000);
   assert.deepEqual(punti, puntiDiProva(1000));
   assert.ok(punti.every((p) => p.lat >= 37 && p.lat <= 46 && p.lon >= 7 && p.lon <= 18 && p.valore >= 0));
+});
+
+test("Provincia non disponibile (ZZ) nascosta sia nel tooltip sia nel riassunto", () => {
+  const estero = RISPOSTA.punti[2];
+  assert.equal(testoProvincia(estero), "");
+  assert.equal(testoProvincia({ ...estero, provincia: null }), "");
+  assert.equal(testoProvincia(RISPOSTA.punti[0]), " (VR)");
+  assert.ok(!testoPunto(estero, RISPOSTA).includes("ZZ"));
+  const conEstero = { ...RISPOSTA, punti: [estero, ...RISPOSTA.punti.slice(0, 2)] };
+  assert.ok(!riassunto(conEstero).includes("ZZ"), riassunto(conEstero));
 });
