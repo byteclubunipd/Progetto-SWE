@@ -10,7 +10,7 @@
   redattore: LS,
   verificatore: BG,
   uso: "Interno",
-  stato: "Da approvare",
+  stato: "Approvato",
 
   tipoRiunione: "Riunione interna",
   luogo: "Canale vocale Discord",
@@ -43,9 +43,9 @@
       id: none,
       titolo: "Stato di avanzamento dello sprint 3",
       descrizione: [
-        Il gruppo ha esaminato lo stato delle attività rimaste aperte al termine dello sprint 2, in particolare l'aggiornamento del Piano di Progetto (issue \#91) e la valutazione delle risposte dell'assistente AI sui dati disponibili (issue \#96).
+        Il gruppo ha riesaminato le attività rimaste aperte al termine dello sprint 2. L'aggiornamento del Piano di Progetto (issue \#91) e i test delle risposte dell'assistente AI sui dati disponibili (issue \#96) sono stati completati. Resta da formalizzare la chiusura delle due issue.
 
-        Il gruppo ha esaminato la correzione apportata al diagramma di burndown del Piano di Progetto (issue \#134). Il calcolo precedente considerava le sole issue in lavorazione. Di conseguenza, le attività già pianificate ma non ancora avviate non comparivano nel conteggio del lavoro residuo.
+        Per il Piano di Progetto è stata esaminata la correzione del diagramma di burndown (issue \#134). Il calcolo precedente considerava le sole issue in lavorazione ed escludeva dal conteggio del lavoro residuo le attività già pianificate ma ancora da avviare.
 
         Per ricostruire l'andamento dello sprint, il gruppo ha incluso nel file TSV la data di creazione di ciascuna issue. Il grafico tiene così conto sia delle attività aggiunte a sprint iniziato sia di quelle completate.
 
@@ -55,7 +55,7 @@
     ),
 
     (
-      id: 84,
+      id: 95,
       titolo: "Pianificazione delle attività fino alla RTB",
       descrizione: [
         Il gruppo ha riesaminato la pianificazione definita nella riunione interna del 2026-12-14. Il completamento dell'Analisi dei Requisiti rientra negli obiettivi della milestone M2, fissata per il 2026-12-23. Un rinvio a gennaio comporterebbe quindi il superamento della scadenza prevista.
@@ -72,22 +72,22 @@
     ),
 
     (
-      id: 85,
+      id: 96,
       titolo: "Ripartizione delle sperimentazioni del Proof of Concept",
       descrizione: [
         Il gruppo ha verificato con i Progettisti lo stato delle sperimentazioni previste dalla decisione D54.
 
-        Per completare la sperimentazione delle schede KPI occorre un chiarimento da Ergon sui periodi di confronto. Per le mappe geografiche resta da verificare quali dati siano disponibili, tenendo conto della priorità ridotta assegnata alla sperimentazione nella riunione precedente (D56).
+        Per completare la sperimentazione delle schede KPI occorre un chiarimento da Ergon sui periodi di confronto. Per le mappe geografiche, la proponente ha già chiarito il requisito (issue \#116) durante l'incontro del 2026-12-14. Come riportato nella decisione D56, la sperimentazione ha priorità bassa. Resta da verificare che i dati di prova contengano latitudine, longitudine e un valore numerico per ogni punto da visualizzare (issue \#117).
 
         Nel riesame delle assegnazioni, i Progettisti hanno chiarito che lavoreranno insieme alla verifica dei permessi dell'assistente AI. La prototipazione dei filtri rientra tra le attività individuali.
       ],
       decisione: [
-        #MMI si occupa delle schede KPI e delle mappe geografiche (issue \#115, \#116 e \#117). #LS si occupa dei filtri, dell'esportazione in PDF di singole card e dashboard e dell'esportazione in Excel delle tabelle (issue \#118, \#119 e \#120). Entrambi verificano che l'assistente AI rispetti i permessi dei tre ruoli utente (issue \#121).
+        #MMI prosegue la sperimentazione delle schede KPI (issue \#115) e verifica i dati di prova per il prototipo delle mappe geografiche (issue \#117). #LS si occupa dei filtri, dell'esportazione in PDF di singole card e dashboard e dell'esportazione in Excel delle tabelle (issue \#118, \#119 e \#120). Entrambi verificano che l'assistente AI rispetti i permessi dei tre ruoli utente (issue \#121).
       ],
     ),
 
     (
-      id: 86,
+      id: 97,
       titolo: "Rappresentazione degli scenari di errore",
       descrizione: [
         Il gruppo ha discusso se inserire gli scenari di errore in coda al rispettivo caso d'uso oppure raccoglierli in una sezione dedicata dell'Analisi dei Requisiti.
@@ -97,22 +97,22 @@
         Il gruppo ha valutato se adottare una sigla distinta per i casi d'uso di errore. Una numerazione unica semplifica il tracciamento verso i requisiti, mentre una tabella riepilogativa permette di consultare insieme gli errori individuati.
       ],
       decisione: [
-        I casi d'uso relativi agli errori mantengono la sigla UC e la numerazione comune agli altri casi d'uso. Gli Analisti li riepilogheranno in una tabella nella sezione dedicata allo studio degli edge case.
+        I casi d'uso relativi agli errori mantengono la sigla UC e la numerazione comune agli altri casi d'uso. Gli Analisti li riepilogheranno in una tabella nella sezione dedicata ai casi limite.
       ],
     ),
 
     (
-      id: 87,
+      id: 98,
       titolo: "Gestione dei grafici nella dashboard",
       descrizione: [
         Durante la revisione dei diagrammi, il gruppo ha discusso se l'utente debba necessariamente rivolgersi all'assistente AI per creare un grafico e quali operazioni debbano essere disponibili direttamente nella dashboard.
 
         Il gruppo ha esaminato il caso in cui l'assistente generi un grafico corretto nei dati ma diverso da quanto richiesto nella rappresentazione. L'utente dovrebbe poter intervenire sulla singola card per modificare, ad esempio, il tipo di grafico, le etichette o il colore delle colonne, senza dover formulare una nuova richiesta all'assistente.
 
-        Gli Analisti confronteranno le operazioni individuate con i casi d'uso già descritti per individuare i requisiti mancanti.
+        Il dubbio da sottoporre a Ergon riguarda solo la creazione di un nuovo grafico. Occorre chiarire se l'utente debba poter selezionare i dati e il tipo di grafico direttamente dalla dashboard, senza avviare una conversazione con l'assistente.
       ],
       decisione: [
-        Il gruppo prevede che l'utente possa creare, modificare ed eliminare i grafici sia manualmente sia tramite l'assistente AI. Le stesse funzioni di modifica manuale saranno disponibili anche per i grafici generati dall'assistente.
+        L'utente potrà modificare ed eliminare manualmente anche i grafici generati dall'assistente AI. Gli Analisti verificheranno la copertura di queste operazioni nei casi d'uso. La creazione manuale resta da confermare con la proponente.
       ],
     ),
 
@@ -140,10 +140,10 @@
       decisione: none,
     ),
 
-    pagebreak(weak: true),
+    pagebreak(),
 
     (
-      id: 88,
+      id: 99,
       titolo: "Organizzazione dell'incontro di SAL con Ergon",
       descrizione: [
         Il gruppo ha ripreso le disponibilità comunicate dalla proponente durante l'incontro del 2026-12-14 e ha raccolto i quesiti emersi durante la riunione per inviarli in un'unica comunicazione.
@@ -151,30 +151,38 @@
         Il verbale esterno del 2026-12-14 era già stato inviato alla proponente per la firma. Il gruppo ha concordato di inserire un promemoria nella stessa email.
       ],
       decisione: [
-        Il gruppo ha fissato con Ergon l'incontro di SAL per il 2026-12-23 alle ore 14:30. Il Responsabile invierà alla proponente i quesiti sul confronto tra periodi nelle schede KPI e sulla gestione manuale dei grafici, ricordando anche la firma del verbale precedente.
+        Il gruppo ha fissato con Ergon l'incontro di SAL per il 2026-12-23 alle ore 14:30. Il Responsabile chiederà alla proponente quali periodi confrontare nelle schede KPI e se consentire la creazione di un grafico senza ricorrere all'assistente AI.
       ],
     ),
   ),
 
   statoAzioni: (
+    ([A40], [In corso], [Mantenere aggiornato il Glossario (issue \#90)]),
+    ([A41], [Completata], [Aggiornare il Piano di Progetto per lo sprint 2 (issue \#91)]),
+    ([A45], [Completata], [Valutare le risposte dell'assistente AI sui dati disponibili (issue \#96)]),
     ([A55], [Completata], [Concordare con Ergon la data e l'orario del SAL]),
+    ([A56], [In corso], [Integrare nell'Analisi dei Requisiti le decisioni del SAL del 2026-12-14]),
+    ([A57], [Da verificare], [Ripetere i test sulle tabelle pivot e completare la scelta della libreria]),
+    ([A58], [Da verificare], [Gestire il contesto della chat con una finestra mobile o un riassunto]),
+    ([A59], [Da verificare], [Configurare la nuova chiave API di Anthropic e confrontare i modelli]),
     ([A60], [Completata], [Inviare il verbale esterno del 2026-12-14 per la firma]),
-    ([A61], [Redatto, da approvare], [Redigere il verbale interno del 2026-12-14 (issue \#123)]),
+    ([A61], [Completata], [Redigere il verbale interno del 2026-12-14 (issue \#123)]),
     ([A62], [Completata], [Redigere il verbale esterno del 2026-12-14 (issue \#124)]),
     ([A63], [In attesa dei requisiti], [Aggiornare il Piano di Progetto per lo sprint 3 (issue \#126)]),
-    ([A64], [Pianificata], [Redigere il diario di bordo del 2026-12-21 (issue \#127)]),
+    ([A64], [Non iniziata], [Redigere il diario di bordo del 2026-12-21 (issue \#127)]),
     ([A65], [Completata], [Definire lo standard grafico dei diagrammi (issue \#112)]),
     ([A66], [Completata], [Valutare una libreria Typst per i diagrammi (issue \#125)]),
     ([A67], [In corso], [Uniformare i diagrammi dei casi d'uso (issue \#113)]),
-    ([A68], [Da avviare], [Verificare la struttura dell'Analisi dei Requisiti (issue \#114)]),
+    ([A68], [Non iniziata], [Verificare la struttura dell'Analisi dei Requisiti (issue \#114)]),
     ([A69], [In corso], [Integrare i casi d'uso dell'autenticazione (issue \#128)]),
     ([A70], [In corso], [Integrare i casi d'uso della persistenza (issue \#129)]),
     ([A71], [In attesa di Ergon], [Completare la sperimentazione delle schede KPI (issue \#115)]),
-    ([A72], [In attesa dei requisiti], [Sperimentare le mappe geografiche (issue \#117)]),
+    ([A72], [Dati da verificare], [Sperimentare le mappe geografiche (issue \#117)]),
     ([A73], [In corso], [Prototipare il sistema di filtraggio dei dati (issue \#118)]),
     ([A74], [In attesa dei requisiti], [Verificare l'esportazione in PDF di card e dashboard (issue \#119)]),
     ([A75], [In corso], [Verificare l'esportazione in Excel delle tabelle (issue \#120)]),
-    ([A76], [Da avviare], [Verificare il rispetto dei permessi da parte dell'assistente AI (issue \#121)]),
+    ([A76], [Non iniziata], [Verificare i permessi dei tre ruoli nell'assistente AI (issue \#121)]),
+    ([A77], [Non svolto], [Ricevimento sull'Analisi dei Requisiti (D57)]),
   ),
 
   azioni: (
@@ -190,42 +198,42 @@
       [Inserire nel diario di bordo il calendario delle attività fino alla RTB (A64, issue \#127)],
       EH,
       [2026-12-21],
-      [D84],
+      [D95],
     ),
     (
       [A85],
-      [Verificare quali dati geografici sono disponibili per le mappe (issue \#116)],
+      [Verificare la presenza di coordinate e valori numerici nei dati di prova per le mappe (issue \#117)],
       MMI,
       [2026-12-23],
-      [D85],
+      [D96],
     ),
     (
       [A86],
-      [Riepilogare i casi d'uso di errore nella sezione sugli edge case, mantenendo la numerazione UC],
+      [Riepilogare i casi d'uso di errore nella sezione sui casi limite, mantenendo la numerazione UC],
       RP + ", " + MMO,
       [2026-12-23],
-      [D86],
+      [D97],
     ),
     (
       [A87],
-      [Verificare la copertura delle operazioni sui grafici, sia manuali sia tramite AI, e segnalare a #MMO i requisiti mancanti],
+      [Controllare i casi d'uso dei grafici e segnalare a #MMO le integrazioni necessarie],
       RP,
       [2026-12-23],
-      [D87],
+      [D98],
     ),
     (
       [A88],
-      [Inviare a Ergon i quesiti sui periodi di confronto dei KPI e sulla gestione manuale dei grafici. Ricordare la firma del verbale del 2026-12-14],
+      [Chiedere a Ergon chiarimenti sui periodi di confronto dei KPI e sulla creazione manuale dei grafici. Sollecitare la firma del verbale del 2026-12-14],
       EH,
-      [Prima del SAL],
-      [D88],
+      [2026-12-18],
+      [D99],
     ),
     (
       [A89],
       [Redigere il verbale interno del 2026-12-18 (issue \#138)],
       LS,
-      [Da definire],
-      [D84-D88],
+      [2026-12-31],
+      [D95-D99],
     ),
   ),
   doc,
