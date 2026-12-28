@@ -40,11 +40,11 @@
 
 
 #let ore-preventivate-componenti-sprint-2 = (
-  (2, 0, 0, 0, 0, 0),
+  (5, 0, 0, 0, 0, 0),
   (0, 0, 8, 0, 0, 0),
-  (0, 0, 0, 0, 0, 2),
+  (0, 0, 0, 0, 0, 5),
   (0, 0, 0, 6, 0, 0),
-  (0, 0, 0, 4, 0, 0),
+  (0, 0, 0, 4, 0, 1),
   (0, 0, 7, 0, 0, 0),
 )
 #let ore-preventivate-sprint-2 = ore-per-ruolo-da-componenti(ore-preventivate-componenti-sprint-2)
@@ -96,6 +96,7 @@
     "Ergon Informatica S.r.l.",
   ),
   registroModifiche: (
+    ("0.5.0", "2026-12-28", "Aggiornamento informazioni sprint 3", EH, BG),
     ("0.4.1", "2026-12-17", "Aggiornamento template per correzione bug diagramma Burndown", RP, BG),
     ("0.4.0", "2026-12-15", "Aggiornamento template per mostrare la data di fine effettiva di ogni sprint, inserito anche quantitativo delle ore preventivate per lo sprint numero 3", EH, BG),
     ("0.3.1", "2026-12-14", "Correzioni errori dopo la verifica", BG, RP),
@@ -615,20 +616,51 @@ Di contro, la formulazione inizialmente troppo generica delle @issue:pl ha causa
 
 #pagebreak()
 ==== Rischi attesi
-- *RT3:* risposte @ia non attendibili; probabilità media, impatto elevato; definire guardrail e @test:pl di regressione.
-- *RO3:* perdita di tracciabilità tra requisiti, architettura e verifiche; probabilità media, impatto elevato; collegare @issue:pl, @pull-request:pl e documenti.
+- *#underline(link(<tab-rischio-rt3>)[RT3]):* risposte @ia non attendibili; probabilità media, impatto elevato; definire guardrail e @test:pl di regressione.
+- *#underline(link(<tab-rischio-ro3>)[RO3]):* perdita di tracciabilità tra requisiti, architettura e verifiche; probabilità media, impatto elevato; collegare @issue:pl, @pull-request:pl e documenti.
 
 ==== Rischi incontrati
-- *RO1:* rischio da compilare a consuntivo.
+Dei due rischi attesi si è verificato solo RO3. Sono inoltre emersi i seguenti rischi:
+- *#underline(link(<tab-rischio-ro1>)[RO1]):* sovrapposizione delle responsabilità e perdita di tracciabilità;
+- *#underline(link(<tab-rischio-ro2>)[RO2]):* sottostima delle attività e delle ore necessarie;
+- *#underline(link(<tab-rischio-ra2>)[RA2]):* indisponibilità di @api:pl, provider @ia o servizi esterni;
+- *#underline(link(<tab-rischio-ra3>)[RA3]):* ritardo nei chiarimenti e nelle @decisione:pl sui requisiti.
+
+RO3 si è manifestato nei verbali interni del 2026-12-18 e del 2026-12-23, redatti in parallelo, che usavano gli stessi codici per @decisione:pl diverse, alcune già citate come fonte nell'@analisi-dei-requisiti:cap. RO1 è emerso quando più componenti hanno modificato gli stessi file su branch separati: i prototipi delle schede KPI e delle mappe geografiche sono entrati in conflitto sul codice del @poc, mentre le @norme-di-progetto:cap sono state modificate anche nel branch dell'@analisi-dei-requisiti:cap.
+
+RO2 ha riguardato l'@analisi-dei-requisiti:cap, prevista per la @milestone del 2026-12-23 e integrata solo il 2026-12-27: l'incontro con la @proponente, tenuto il giorno stesso della scadenza, ha prodotto 26 @decisione:pl da riportare nel documento. A questo si è collegato RA3, perché le schede KPI e l'esportazione in PDF sono rimaste in attesa di chiarimenti sui requisiti. RA2 si è presentato durante la @verifica dei permessi dell'assistente @ia, quando un errore di autenticazione ha impedito di eseguire le prove con il provider Anthropic.
+
+RT3 non si è verificato: nella valutazione del 2026-12-21, basata su 25 domande di riferimento ripetute tre volte per ciascuno dei due provider, tutte le risposte sono risultate corrette e senza valori inventati. L'esito vale per dati aggregati per anno e canale, quindi il rischio resta da monitorare con domande e dati più complessi.
 
 ==== @efficacia:cap delle strategie di gestione e mitigazione dei rischi
-La valutazione viene compilata al termine dello @sprint.
+RT3: la mitigazione è stata efficace. Le domande di riferimento con risposta attesa hanno reso misurabile l'attendibilità dell'assistente @ia, e nel prototipo dei permessi le operazioni non autorizzate sono bloccate dal backend anche quando è il modello a proporle.\
+RO3: la mitigazione è stata parzialmente efficace. Il collegamento tra @issue:pl, @pull-request:pl e documenti ha permesso di individuare i codici duplicati in fase di @verifica e di rinumerare le @decisione:pl del verbale del 2026-12-18, ma non ha prevenuto l'errore.\
+RO1: l'assegnazione di aree di lavoro distinte ai componenti con lo stesso ruolo, introdotta dopo lo @sprint 2, ha chiarito le responsabilità ma non ha evitato i conflitti sui file condivisi. Questi sono stati risolti in fase di @verifica, unendo le due @pull-request:pl in sequenza.\
+RO2: la mitigazione è stata parzialmente efficace. Le @issue:pl più piccole e dotate di Definition of Done hanno reso visibile il lavoro residuo, ma la @pianificazione non prevedeva un margine tra l'incontro con la @proponente e la scadenza della @milestone.\
+RA2: la mitigazione è stata efficace solo in parte. Il modello simulato e il secondo provider hanno permesso di eseguire comunque le prove sui permessi, mentre le prove con Anthropic restano da ripetere.\
+RA3: la mitigazione è stata efficace. I dubbi sono stati raccolti in anticipo e risolti nell'incontro del 2026-12-23; nell'attesa i prototipi sono stati portati avanti e presentati alla @proponente, che li ha approvati con alcune indicazioni.
 
 ==== Migliorie da attuare per le attività future
-Registrare le migliorie emerse nel riesame dello @sprint.
+Per lo @sprint 4 il gruppo intende adottare i seguenti accorgimenti:
+- *Margine prima delle scadenze:* fissare gli incontri con la @proponente alcuni giorni prima della @milestone, così da avere il tempo di riportare le @decisione:pl nei documenti e verificarle (RO2, RA3);
+- *Numerazione di @decisione:pl e @azione:pl:* controllare l'ultimo codice usato, anche nei verbali non ancora integrati, prima di redigerne uno nuovo (RO3);
+- *File condivisi:* modificare ciascun documento solo nel branch dedicato e concordare l'ordine di integrazione delle @pull-request:pl che intervengono sullo stesso codice (RO1);
+- *@verifica:cap distribuita:* aprire le @pull-request:pl appena il lavoro è pronto, evitando di concentrare le verifiche alla fine dello @sprint (RO2);
+- *Accesso ai provider @ia:* controllare chiavi e disponibilità dei modelli prima di pianificare le prove che ne dipendono (RA2).
 
 ==== Retrospettiva
-Registrare risultati, problemi e @azione:pl per lo @sprint successivo.
+// Stato delle issue al 2026-12-28: aggiornare alla chiusura dello sprint (2026-12-31).
+Lo @sprint 3 ha permesso di completare la stesura dei casi d'uso e dei requisiti nell'@analisi-dei-requisiti:cap e di concludere le sperimentazioni su filtri, esportazioni in PDF ed Excel, schede KPI e mappe geografiche. Al 2026-12-28 risultano chiuse 19 delle 22 @issue:pl dello @sprint. Restano aperte la @verifica dei permessi dell'assistente @ia, l'aggiornamento del @piano-di-progetto:cap e il mantenimento del @glossario:cap.
+
+Hanno funzionato positivamente la presentazione dei prototipi alla @proponente, che ha permesso di confermare le scelte e correggerle prima dello sviluppo, e la @verifica tramite @pull-request:pl, che ha individuato errori nei documenti e nel codice prima dell'integrazione.
+
+Non hanno invece funzionato adeguatamente la gestione dei tempi dell'@analisi-dei-requisiti:cap, completata oltre la data prevista (RO2), e il coordinamento sui file e sui codici condivisi, che ha richiesto correzioni in fase di @verifica (RO1, RO3). Inoltre, le funzionalità sperimentate sono ancora separate tra loro.
+
+Per lo @sprint 4 si concorda quindi di:
+- definire il perimetro e l'architettura del @poc prima di proseguire con il codice, e poi riunire i prototipi in un'unica applicazione;
+- completare la @verifica dei permessi dell'assistente @ia, ripetendo le prove con il provider non disponibile;
+- controllare l'@analisi-dei-requisiti:cap e raccogliere i dubbi da sottoporre al Prof. Cardin;
+- mantenere un carico di lavoro ridotto durante le festività, tenendo conto degli esami di gennaio (RP1).
 
 #pagebreak()
 === *@sprint:cap 4*
