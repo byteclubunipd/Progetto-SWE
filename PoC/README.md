@@ -309,7 +309,7 @@ Simple Table va rivalutata se Ergon richiederà che l'utente scelga i campi dell
 
 ### Limiti e prossimi passi
 
-- Mappe geografiche (RFOB4.8) non testate; il catalogo usato dalla PoC non ha dimensioni geografiche.
+- Mappe geografiche (RFOB4.8): sperimentate con Leaflet ed ECharts e approvate dalla proponente come mappa a bolle su OpenStreetMap (D79); la card `map` non è ancora collegata all'assistente AI (vedi *Sperimentazione delle mappe geografiche*).
 - Confronto tra modelli e provider con T8, a partire da Anthropic.
 - Licenza di Simple Table da verificare nel file `LICENSE` della versione che si intende adottare.
 
@@ -629,3 +629,230 @@ Va definito, quando arriveranno i dati, da quale tabella del gestionale si legge
 ### Decisioni del gruppo
 
 Confermati il formato anno-mese, il calcolo in `POST /db/widget-data`, l'estensione di `periodo` alla pivot e l'aggiornamento dell'assistente AI (fatti, vedi sopra; collegati alla [#118](https://github.com/byteclubunipd/Progetto-SWE/issues/118)).
+
+## Requisito delle mappe geografiche
+
+Analisi per la issue [#116](https://github.com/byteclubunipd/Progetto-SWE/issues/116). La sperimentazione delle librerie e il prototipo sono nella [#117](https://github.com/byteclubunipd/Progetto-SWE/issues/117).
+
+### Che cosa intende la proponente
+
+Nel SAL del 2026-12-14 (verbale VE_2026-12-14, decisione 40) Ergon ha chiarito che si intendono **mappe in stile Google Maps**. A partire da latitudine, longitudine e un valore numerico si mostra un marker nella posizione corrispondente. L'esempio d'uso è il responsabile della logistica che vede:
+
+- le consegne della giornata;
+- la distribuzione dei clienti sul territorio;
+- il mezzo che servirà ciascun punto.
+
+Le mappe sono un requisito da sviluppare **tra gli ultimi**.
+
+### Dati geografici disponibili
+
+Misure fatte sul database della PoC, anno 2025 (`dwh`):
+
+| Dato | Dove | Copertura |
+|---|---|---|
+| Latitudine e longitudine | `dim_anacli`, collegata a `fact_fatturato` come punto di consegna (`sk_id_punto_consegna`) o intestatario (`sk_id_intestatario`) | 2.363 clienti su 4.226 (2.240 in Italia). Nel 2025: 835 punti di consegna attivi su 1.493, pari al **57%** del fatturato netto; per intestatario il 60% |
+| Provincia | `dim_anacli` → `dim_tabprov` (150 province) | **89%** del fatturato netto 2025; il resto ha provincia "N/D" |
+| Regione e paese | `dim_anacli` | Clienti soprattutto in Italia, ma anche esteri (Germania, Gran Bretagna, Francia, …) |
+| Zona di vendita | `fact_fatturato` → `dim_tabzone` | Presente su ogni riga del fatto |
+
+Nella documentazione del dataset il valore 0 indica coordinate sconosciute. Una query che unisce fatto e clienti per un anno impiega 25–35 ms.
+
+### Limiti del dataset
+
+- **Coordinate approssimate.** Per anonimizzare i clienti, latitudine e longitudine sono spostate casualmente di alcuni km. Vanno bene per una vista nazionale o regionale, non per lo zoom a livello di strada.
+- **Niente dati di logistica.** Il fatto è aggregato per mese: non ci sono consegne giornaliere, date di consegna né mezzi. L'esempio di Ergon non si può riprodurre con questo dataset. Si può mostrare la distribuzione dei clienti sul territorio, con un indicatore come valore (fatturato netto, quantità). Secondo la proponente questi dati potrebbero arrivare in futuro (D79): vedi *Predisposizione per la logistica*, sotto.
+- **Coordinate mancanti.** Il 43% del fatturato 2025 viene da punti di consegna senza coordinate. Può capitare anche nei dati reali (D79): i clienti senza coordinate sono un dato mancante, e la mappa lo dice con una nota "N punti senza posizione, X% del valore", per non far sembrare completi dati che non lo sono.
+- **Assistente AI.** Prima della #117 `dashboard_v2.py` e il prompt dell'assistente dicevano che non esistono dimensioni geografiche. Con la #117 le coordinate sono collegate alla card `map` del backend; l'assistente continua a rifiutare le mappe, ma il motivo è che il collegamento non è ancora stato deciso, non la mancanza di dati (vedi *Card `map` nel backend*).
+
+### Tipi di mappa
+
+| Tipo | Che cosa mostra | Dati necessari | Pertinenza |
+|---|---|---|---|
+| Marker o bolle | Un punto per cliente; la dimensione o il colore della bolla dipende dal valore | Latitudine, longitudine, valore | È quella richiesta da Ergon |
+| Marker raggruppati (clustering) | I punti vicini si uniscono in un unico simbolo con il numero di punti, che si separa con lo zoom | Come sopra | Necessaria con centinaia di punti: 835 punti attivi nel 2025 si sovrappongono nella vista nazionale |
+| Mappa di densità (heatmap) | Dove si concentrano clienti o valore | Come sopra | Utile per la distribuzione sul territorio; non mostra i singoli clienti |
+| Coropletica per regione o provincia | Ogni area è colorata in base al valore | Codice di provincia o regione e i confini delle aree (GeoJSON) | Copre l'89% del fatturato contro il 57% delle coordinate, ma la proponente l'ha esclusa: gli utenti non la usano (D79). Non prevista |
+
+Per tutte le mappe a marker va scelto lo **sfondo** (le "tile" della cartina). OpenStreetMap è gratuito, ma chiede di citare la fonte e ha limiti d'uso sui propri server. Google Maps richiede una chiave API e, oltre una soglia, è a pagamento. Lo sfondo comporta anche richieste a un servizio esterno dal browser dell'utente. La proponente ha approvato OpenStreetMap (D79).
+
+### Requisiti dei dati per la mappa
+
+Per la card della mappa nella specifica della dashboard servono:
+
+- la **posizione**: punto di consegna oppure intestatario, a scelta dell'utente (confermato con Ergon: servono entrambe);
+- il **valore**: uno degli indicatori del catalogo KPI (fatturato netto, quantità, …), aggregato per punto nel periodo scelto;
+- il **periodo**, nel formato anno-mese già usato dalle altre card;
+- il numero di punti esclusi perché senza coordinate, e la quota di valore che rappresentano.
+
+### Domande
+
+Per Ergon:
+
+1. Le coordinate ci sono per tutti i punti di consegna?
+
+   Perché: nel dataset solo 2.363 clienti su 4.226 hanno latitudine e longitudine; gli altri hanno 0, cioè "sconosciuta". Tradotto in soldi, i punti senza coordinate valgono il 43% del fatturato 2025. Una mappa a marker mostrerebbe quindi poco più di metà del lavoro dell'azienda.
+
+   Cosa cambia:
+   - se nei dati reali le coordinate ci sono quasi sempre, il problema riguarda solo il dataset di prova;
+   - se mancano davvero, la mappa deve avvisare ("N punti senza posizione, X% del valore") e conviene affiancarle una mappa per provincia, che copre l'89%.
+
+2. Arriveranno dati di logistica, o per ora basta la distribuzione dei clienti?
+
+   Perché: l'esempio di Ergon era il responsabile della logistica che vede le consegne del giorno e il mezzo che servirà ogni punto. Il dataset però è aggregato per mese: non ha consegne giornaliere, date di consegna né mezzi. Con questi dati si può mostrare solo dove sono i clienti e quanto valgono, per esempio una bolla grande per chi fattura di più.
+
+   Cosa cambia:
+   - se i dati di logistica arriveranno da altre tabelle, la mappa va progettata per accoglierli (filtro per giorno, colore per mezzo);
+   - se no, ci si limita alla distribuzione dei clienti, che è molto più semplice.
+   
+3. Il punto sulla mappa è il punto di consegna o l'intestatario?
+
+   Perché: sono due cose diverse. L'intestatario è chi riceve la fattura, per esempio la sede di una catena di supermercati. Il punto di consegna è dove arriva fisicamente la merce, cioè il singolo negozio o magazzino. Un intestatario può avere molti punti di consegna sparsi sul territorio.
+
+   Cosa cambia:
+   - per la logistica ha senso il punto di consegna;
+   - per un commerciale che guarda i clienti ha più senso l'intestatario.
+
+   La copertura è simile (57% contro 60%), ma la mappa risultante è diversa.
+
+4. Per lo sfondo va bene OpenStreetMap, o serve Google Maps?
+
+   Perché: sotto i marker serve una cartina con strade e città, fatta di "tile" (tessere) scaricate da un servizio esterno. Ergon ha detto "in stile Google Maps", ma non è chiaro se intendesse proprio Google.
+   - OpenStreetMap: gratuito, ma obbliga a citare la fonte e i suoi server pubblici hanno limiti d'uso. Per un prodotto vero servirebbe un fornitore di tile o un server proprio.
+   - Google Maps: serve una chiave API e oltre una certa soglia si paga. Qualcuno deve sostenere quel costo: il cliente, Ergon o noi.
+
+   In entrambi i casi il browser dell'utente fa richieste a un servizio esterno, cosa che a un'azienda può interessare per la privacy.
+
+   Cosa cambia: la scelta della libreria nella #117. Leaflet e MapLibre funzionano con OpenStreetMap; Google ha una sua libreria.
+
+5. Una mappa per provincia o regione vi è utile come complemento?
+
+   Perché: è un tipo di mappa diverso da quello chiesto. Invece dei marker, ogni provincia è colorata in base al valore: più scura dove si fattura di più. Non l'hanno chiesta, ma con questo dataset copre l'89% del fatturato contro il 57% delle coordinate, e non ha bisogno di una cartina esterna, quindi niente tile né chiavi API.
+
+   Cosa cambia: se dicono di sì, è una card in più da prevedere, ed è anche la più facile da realizzare, perché ECharts la supporta già. Se dicono di no, ci si concentra sui marker.
+
+### Risposte della proponente
+
+Le domande sono state poste all'incontro del 2026-12-23 (VE 2026-12-23, D79):
+
+| # | Domanda | Risposta | Effetto |
+|---|---|---|---|
+| 1 | Le coordinate ci sono per tutti i punti di consegna? | Può capitare che manchino anche nei dati reali | I clienti senza coordinate sono trattati come dato mancante: esclusi dalla mappa e segnalati con numero e quota di valore (già nel prototipo) |
+| 2 | Arriveranno dati di logistica? | Potrebbero arrivare in futuro, il gruppo ne deve tenere conto | La card va progettata per accoglierli, vedi sotto; per ora si mostra la distribuzione dei clienti |
+| 3 | Punto di consegna o intestatario? | Servono entrambi | Il campo `luogo` della card resta a scelta dell'utente (già nel prototipo) |
+| 4 | OpenStreetMap o Google Maps? | OpenStreetMap va bene; i clienti sono abituati a Google Maps, ma la scelta è adatta al progetto | Sfondo OpenStreetMap approvato |
+| 5 | Una mappa per provincia o regione è utile? | No: è presente in diversi strumenti di BI, ma gli utenti non la usano | Non prevista; la mappa ECharts resta solo come termine di confronto del prototipo |
+
+Decisione: la mappa a bolle con sfondo OpenStreetMap è approvata; i clienti senza coordinate sono un dato mancante; la mappa colorata per provincia o regione non è prevista.
+
+### Predisposizione per la logistica
+
+Con dati di consegna giornalieri la card resterebbe la stessa, con alcune aggiunte compatibili con il contratto attuale:
+
+- il **periodo per giorno**, oltre che per mese, per mostrare le consegne di una giornata;
+- un **attributo del punto** usato per il colore della bolla, ad esempio il mezzo, accanto al valore che ne decide la dimensione, con una legenda;
+- una **posizione per consegna** invece che per cliente, se le consegne avranno coordinate proprie.
+
+Con migliaia di consegne al giorno il raggruppamento dei punti resta necessario; oltre le decine di migliaia di punti va rivalutata MapLibre (vedi *Libreria consigliata*).
+
+Per il gruppo, ancora aperto: quando collegare la card `map` al catalogo della PoC e all'assistente AI. Data la priorità bassa decisa nel SAL, si propone di farlo quando si svilupperà il requisito.
+
+## Sperimentazione delle mappe geografiche
+
+Sperimentazione per la issue [#117](https://github.com/byteclubunipd/Progetto-SWE/issues/117), a partire dall'analisi del requisito (sezione precedente, #116). Le mappe hanno priorità bassa (VE_2026-12-14, decisione 40): il prototipo è volutamente minimo.
+
+### Librerie candidate
+
+Dati presi dal registro npm e dai file distribuiti dalla CDN jsDelivr il 2026-12-19. Le dimensioni sono quelle dei file per il browser, compressi con gzip.
+
+| Libreria | Versione | Licenza | Peso (gzip) | Sfondo cartografico | Raggruppamento dei punti | Note |
+|---|---|---|---|---|---|---|
+| **Leaflet** + **Leaflet.markercluster** | 1.9.4 + 2.0.0 | BSD-2-Clause + MIT | 44 kB + 10 kB | Tile raster (es. OpenStreetMap) | Sì, con il plugin | Leaflet 1.9.4 è del 2023; la 2.0 è in beta (2.0.0-beta.6, dicembre 2026). markercluster 2.0 (novembre 2026) supporta entrambe e rende i gruppi accessibili da tastiera |
+| **Apache ECharts** (componente `geo`) | 6.1.0 | Apache-2.0 | 0 aggiuntivi (già usata) + confini | No: solo confini da GeoJSON | No | Disegna confini e punti su una proiezione semplice, senza strade né città. Ha zoom e trascinamento |
+| ECharts + `echarts-extension-leaflet` | 1.2.2 | MIT | 4 kB + Leaflet | Tramite Leaflet | No | Estensione di terzi, ultima versione dell'aprile 2024: compatibilità con ECharts 6 non garantita |
+| **MapLibre GL JS** | 6.23.0 | BSD-3-Clause | 263 kB + 140 kB (worker) | Tile vettoriali, WebGL | Sì, integrato | Adatta a decine di migliaia di punti e a stili personalizzati, tema scuro compreso; serve uno stile vettoriale da un fornitore |
+| **OpenLayers** | 10.11.0 | BSD-2-Clause | 291 kB | Raster e vettoriali | Sì, integrato | La più completa (proiezioni, formati GIS); più complessa da usare |
+
+Confini per la mappa ECharts: regioni ISTAT al 1° gennaio 2026, rielaborate da openpolis e distribuite con licenza CC-BY 4.0. La versione TopoJSON pesa circa 100 kB, quella GeoJSON 2,7 MB; la conversione usa `topojson-client` 3.1.0 (ISC). Il file è scaricato da un commit preciso del repository `guglielmo/geojson-italy` (`ba3347d`, 16 agosto 2026), non dal ramo `main`, così non può cambiare senza che ce ne accorgiamo.
+
+**ECharts copre i casi d'uso?** Solo in parte. Mostra punti, valori, tooltip e zoom sui confini delle regioni. Non ha uno sfondo stradale, quindi non è la mappa "in stile Google Maps" chiesta da Ergon, e non raggruppa i punti, che con centinaia di clienti si sovrappongono. Sarebbe adatta alla mappa coropletica per regione o provincia, che però la proponente ha escluso (D79).
+
+### Card `map` nel backend
+
+`POST /db/widget-data` accetta `tipo: "map"`, con lo stesso endpoint e lo stesso periodo delle altre card. Il calcolo è in `mappa.py`.
+
+| Campo della richiesta | Obbligatorio | Descrizione |
+|---|---|---|
+| `misura` | No | Uno degli indicatori del catalogo KPI; predefinito `fatturato_netto`. La pagina di prova non offre il numero di intestatari: per ogni punto vale quasi sempre 1 (nel 2025 solo 1 punto di consegna su 1.493 ha due intestatari) |
+| `luogo` | No | `punto_consegna` (predefinito) o `intestatario`: quale cliente del fatto dà la posizione |
+| `periodo` o `anni` | No | Come per le altre card; il periodo si ferma all'ultimo mese con dati |
+
+```json
+{
+  "tipo": "map", "misura": "fatturato_netto", "unita": "EUR", "decimali": 0,
+  "luogo": "punto_consegna", "periodo": { "da": "2026-01", "a": "2026-10" },
+  "punti": [{ "id": 123, "nome": "…", "provincia": "VR", "lat": 45.4, "lon": 11.0, "valore": 38555826.0 }],
+  "esclusi": { "punti": 604, "valore": 941000000.0, "quota_percentuale": 43.2 }
+}
+```
+
+- Se il periodo richiesto è tutto successivo ai dati, `periodo` non si inverte: `a` vale almeno `da`, come per la scheda KPI, e i punti sono vuoti.
+- `esclusi` conta i clienti senza coordinate (0, 0 o fuori intervallo). `valore` e `quota_percentuale` ci sono solo per gli indicatori sommabili (fatturato, quantità); per percentuali e conteggi distinti sono `null`.
+- I clienti senza coordinate sono un dato mancante (D79): non compaiono tra i `punti` ma sono sempre contati in `esclusi`.
+- L'assistente AI continua a rifiutare le mappe: la card c'è nel backend, ma collegarla all'assistente è una decisione del gruppo (sezione precedente). Il messaggio di rifiuto non dice più che mancano i dati geografici.
+
+### Prototipo
+
+| File | Contenuto |
+|---|---|
+| `mappa.py` | Calcolo della card `map` |
+| `frontend/mappe/formato-mappa.js` | Funzioni pure: raggio delle bolle, avviso sui punti esclusi, tooltip, riassunto per i lettori di schermo |
+| `frontend/mappe/mappa-leaflet.js` | Mappa Leaflet: sfondo OpenStreetMap, bolle, raggruppamento |
+| `frontend/mappe/mappa-echarts.js` | Mappa ECharts: confini delle regioni e bolle |
+| `frontend/mappe/index.html`, `pagina.js` | Pagina di prova: le stesse risposte disegnate con le due librerie, con filtri su indicatore, posizione e periodo |
+| `frontend/mappe/mappe.test.mjs`, `tests/ai/test_widget_mappa.py` | Test del frontend e del backend |
+
+Per provarlo: backend e server statico come nella sezione *Come provarlo* della scheda KPI, poi `http://127.0.0.1:5173/frontend/mappe/index.html`. Test: `pytest tests/ai/test_widget_mappa.py` e `node --test frontend/mappe/mappe.test.mjs`.
+
+La dimensione della bolla segue la radice quadrata del valore, così l'**area** è proporzionale al valore. I punti con valore nullo o negativo hanno il raggio minimo e restano visibili.
+
+### Risultati
+
+Misure con Firefox 147 headless, finestra 1366 × 1000, dati reali gennaio–ottobre 2026 (749 punti di consegna con coordinate, 604 senza).
+
+| Verifica | Leaflet + markercluster | ECharts |
+|---|---|---|
+| Risposta del backend | 59–96 ms (749 punti, circa 90 kB) | stessa risposta |
+| Disegno dei 749 punti reali | 33–63 ms | 33–47 ms |
+| Disegno di 10.000 punti generati | circa 250 ms, con o senza raggruppamento | 282 ms |
+| Zoom di un livello con 10.000 punti | 31–64 ms | non misurato |
+| Tooltip | Nome, provincia (nascosta se non disponibile), valore completo; il nome è inserito come testo, non come HTML | Uguale; il testo è codificato con `echarts.format.encodeHTML` |
+| Zoom e spostamento | Mouse, pulsanti, tastiera (frecce, + e −) | Rotella e trascinamento |
+| Raggruppamento | Sì; i gruppi si aprono con il clic o con Invio e si sciolgono dallo zoom 10 | No |
+| Aggiornamento dei dati | Cambiando indicatore, posizione o periodo si ridisegnano solo i punti, la mappa resta | Uguale, con `setOption` |
+| Selezione di un'area | Clic su un gruppo: zoom sui suoi punti | Non provata |
+| Tema chiaro e scuro | Tile invertite con un filtro CSS (vedi limiti) | Colori dal tema, senza ricaricare |
+| Accessibilità (axe-core 4.14.1) | Nessuna violazione in entrambi i temi; i gruppi sono pulsanti con etichetta ("10 punti di consegna") | Nessuna violazione; la mappa è nascosta ai lettori di schermo e sostituita da un riassunto testuale |
+
+Il riassunto testuale, comune alle due mappe, indica il numero di punti, i tre valori più alti e i clienti esclusi.
+
+### Limiti riscontrati
+
+- **Sfondo OpenStreetMap.** Approvato dalla proponente (D79). I server di OpenStreetMap vanno bene per un prototipo, ma la loro politica d'uso non ne consente un uso intenso: per un prodotto serve un fornitore di tile (a pagamento o ospitato in proprio). È anche una richiesta a un servizio esterno dal browser dell'utente.
+- **Tema scuro.** OpenStreetMap ha solo tile chiare: il prototipo le inverte con un filtro CSS, soluzione provvisoria. Una mappa scura vera richiede tile scure da un fornitore oppure MapLibre con uno stile scuro. Anche i colori dei gruppi (verde, giallo, arancio) e i pulsanti dello zoom sono quelli predefiniti, non seguono il tema.
+- **Coordinate approssimate.** Lo zoom di Leaflet è limitato al livello 12, perché le coordinate sono spostate di alcuni km.
+- **Clienti esteri.** Alcuni clienti sono in altri paesi: nella mappa ECharts compaiono fuori dai confini disegnati, che sono solo quelli italiani.
+- **Mappa coropletica** (non prevista, D79). Per memoria: le province del dataset si collegano ai confini ISTAT con la sigla (`cod_prov` = `prov_acr`); le regioni no, perché i nomi sono scritti diversamente ("EMILIA ROMAGNA" contro "Emilia-Romagna") e servirebbe una tabella di corrispondenza.
+- **MapLibre e OpenLayers** sono stati valutati solo sui dati, senza prototipo: con i volumi del dataset (meno di 2.500 clienti con coordinate) Leaflet basta, e pesano 5–8 volte di più.
+
+### Libreria consigliata
+
+**Leaflet + Leaflet.markercluster** per la mappa a marker richiesta da Ergon. La proponente ha approvato la mappa a bolle con sfondo OpenStreetMap (D79):
+
+- è l'unica tra le provate con sfondo cartografico e raggruppamento dei punti, i due elementi necessari alla mappa "in stile Google Maps";
+- pesa circa 54 kB compressi, contro i 400 kB di MapLibre;
+- ha licenze permissive, nessuna dipendenza, e gruppi accessibili da tastiera;
+- regge 10.000 punti in circa 250 ms, quattro volte i clienti con coordinate dell'intero dataset.
+
+ECharts resta la libreria dei grafici, ma non serve per le mappe: la mappa coropletica, l'unico caso in cui sarebbe stata utile, non è prevista (D79). MapLibre va rivalutata se serviranno tile vettoriali, un tema scuro curato o molti più punti, ad esempio con l'arrivo delle consegne giornaliere della logistica (D79).
+
+Resta da scegliere, quando si svilupperà il requisito, il fornitore delle tile per il prodotto finale: i server pubblici di OpenStreetMap vanno bene solo per il prototipo.
