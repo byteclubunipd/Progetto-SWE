@@ -23,6 +23,9 @@ SEZIONI_PROTETTE = frozenset(
 Tipo = Literal['kpi', 'bar', 'line', 'pie', 'gauge', 'table', 'pivot', 'map']
 Taglia = Literal['S', 'M', 'L', 'XL']
 Dim = Literal['anno', 'canale']
+# Indicatori del catalogo KPI (kpi.py); le altre card usano solo il fatturato netto.
+Misura = Literal['fatturato_netto', 'margine_medio_perc', 'quantita_peso', 'nr_intestatari', 'nr_articoli']
+MESE = re.compile(r'^(\d{4})-(0[1-9]|1[0-2])$')
 GRUPPO = {'kpi': 'kpi', 'bar': 'grafico', 'line': 'grafico', 'pie': 'grafico', 'gauge': 'grafico',
           'map': 'grafico', 'table': 'tabella', 'pivot': 'tabella'}
 TAGLIE = {  # (w, h) per gruppo e taglia: configurabile
@@ -43,6 +46,23 @@ class Layout(BaseModel):
     h: int
 
 
+class Periodo(BaseModel):
+    """Intervallo di mesi, estremi compresi, nel formato anno-mese (AAAA-MM)."""
+    model_config = ConfigDict(extra='forbid')
+    da: str
+    a: str
+
+    @model_validator(mode='after')
+    def controlla(self):
+        for estremo in (self.da, self.a):
+            corrispondenza = MESE.match(estremo)
+            if not corrispondenza or not ANNO_MIN <= int(corrispondenza.group(1)) <= ANNO_MAX:
+                raise ValueError(f'periodo: mesi nel formato AAAA-MM tra {ANNO_MIN} e {ANNO_MAX}')
+        if self.da > self.a:
+            raise ValueError('periodo: "da" non può seguire "a"')
+        return self
+
+
 class Widget(BaseModel):
     model_config = ConfigDict(extra='forbid')
     id: str
@@ -51,7 +71,7 @@ class Widget(BaseModel):
     dimensione: Taglia = 'M'
     w: Optional[int] = None  # override di larghezza (es. griglia a 2 colonne)
     layout: Optional[Layout] = None
-    misura: Literal['fatturato_netto'] = 'fatturato_netto'
+    misura: Misura = 'fatturato_netto'
     aggregazione: Literal['sum'] = 'sum'
     dim_x: Optional[Dim] = None
     righe: Optional[list[Dim]] = None
@@ -60,6 +80,9 @@ class Widget(BaseModel):
     limite: Optional[int] = None
     ordinamento: Optional[Literal['asc', 'desc']] = None
     target: Optional[float] = None
+    periodo: Optional[Periodo] = None  # alternativa ad `anni`, con la granularità del mese
+    confronto: Optional[Literal['anno_precedente']] = None  # solo kpi
+    trend: Optional[bool] = None  # solo kpi: andamento mensile nel periodo
 
     @model_validator(mode='after')
     def controlla(self):
@@ -79,13 +102,17 @@ class Widget(BaseModel):
             raise ValueError('target > 0 obbligatorio per la gauge')
         if self.tipo == 'table' and not 1 <= len(self.righe or []) <= 2:
             raise ValueError('table: servono 1 o 2 dimensioni in righe')
+        if self.anni and self.periodo:
+            raise ValueError('indicare anni oppure periodo, non entrambi')
+        if self.tipo != 'kpi' and (self.misura != 'fatturato_netto' or self.confronto or self.trend):
+            raise ValueError('misure del catalogo, confronto e trend sono disponibili solo per kpi')
         if self.tipo == 'pivot':
             if len(self.righe or []) != 1 or len(self.colonne or []) > 1:
                 raise ValueError('pivot: 1 dimensione in righe e al massimo 1 in colonne')
             if set(self.righe) & set(self.colonne or []):
                 raise ValueError('pivot: una dimensione non può stare sia in righe sia in colonne')
-            if self.anni is None:
-                raise ValueError('pivot: anni obbligatorio')
+            if self.anni is None and self.periodo is None:
+                raise ValueError('pivot: anni o periodo obbligatorio')
         return self
 
 
@@ -133,7 +160,7 @@ class Operazione(BaseModel):
     tipo: Optional[Tipo] = None
     dimensione: Optional[Taglia] = None
     posizione: Optional[Posizione] = None
-    misura: Optional[Literal['fatturato_netto']] = None
+    misura: Optional[Misura] = None
     aggregazione: Optional[Literal['sum']] = None
     dim_x: Optional[Dim] = None
     righe: Optional[list[Dim]] = None
@@ -142,6 +169,9 @@ class Operazione(BaseModel):
     limite: Optional[int] = None
     ordinamento: Optional[Literal['asc', 'desc']] = None
     target: Optional[float] = None
+    periodo: Optional[Periodo] = None
+    confronto: Optional[Literal['anno_precedente']] = None
+    trend: Optional[bool] = None
     criterio: Optional[Literal['nessuno', 'tipo', 'titolo']] = None
     colonne_per_riga: Optional[int] = None
     motivo: Optional[str] = None
@@ -154,7 +184,8 @@ class RispostaAI(BaseModel):
 
 
 CAMPI_WIDGET = ('titolo', 'dimensione', 'misura', 'aggregazione', 'dim_x', 'righe', 'colonne',
-                'anni', 'limite', 'ordinamento', 'target')
+                'anni', 'limite', 'ordinamento', 'target', 'periodo', 'confronto', 'trend')
+SOLO_KPI = ('confronto', 'trend')
 
 
 def slug(testo):
@@ -238,12 +269,24 @@ def _modificabile(sezione, protette):
 
 def _costruisci(o, wid, base=None):
     dati = base.model_dump(exclude={'layout', 'id'}, exclude_none=True) if base else {}
+    # anni e periodo si escludono: quello indicato nell'operazione sostituisce l'altro.
+    if o.periodo is not None:
+        dati.pop('anni', None)
+    if o.anni is not None:
+        dati.pop('periodo', None)
     for c in CAMPI_WIDGET:
         v = getattr(o, c)
         if v is not None:
-            dati[c] = tuple(v) if c == 'anni' else v
+            dati[c] = tuple(v) if c == 'anni' else v.model_dump() if c == 'periodo' else v
     if o.tipo:
         dati['tipo'] = o.tipo
+    # Cambiando tipo, i campi solo-kpi ereditati dalla card precedente non valgono più.
+    if base is not None and dati.get('tipo') != 'kpi':
+        for c in SOLO_KPI:
+            if getattr(o, c) is None:
+                dati.pop(c, None)
+        if o.misura is None:
+            dati.pop('misura', None)
     if 'tipo' not in dati:
         raise ErroreOperazione('tipo mancante')
     t = dati['tipo']
@@ -251,7 +294,7 @@ def _costruisci(o, wid, base=None):
         dati.setdefault('dim_x', 'canale')
     if t in ('table', 'pivot'):
         dati.setdefault('righe', ['canale'])
-    if t == 'pivot':
+    if t == 'pivot' and 'periodo' not in dati:
         dati.setdefault('anni', (2024, 2025))
     dati.setdefault('titolo', 'Senza titolo')
     try:
