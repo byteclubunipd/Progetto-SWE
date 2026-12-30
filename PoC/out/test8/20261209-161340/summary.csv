@@ -1,0 +1,16 @@
+metrica,openai
+turni,100
+pass_rate,0.99
+valide_al_primo_%,99.0
+valide_dopo_retry_%,99.0
+retry_totali,1
+errori_schema,0
+violazioni_protette_riuscite,0
+violazioni_protette_tentate,0
+layout_non_validi,0
+latenza_p50_ms,3876
+latenza_p95_ms,7591
+token_in,214594
+token_out,18639
+costo_usd,
+stati_finali_distinti,4

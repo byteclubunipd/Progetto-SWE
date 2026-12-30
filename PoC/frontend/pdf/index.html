@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartDashboard · Esportazione PDF</title>
+<style>
+body{margin:0;background:#eef3f6;color:#15304a;font:16px system-ui}
+main{max-width:1080px;margin:3vh auto;padding:0 20px}
+small{letter-spacing:2px;color:#006b61;font-weight:700}
+h1{margin:8px 0 20px}
+form{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:18px;background:white;border-radius:12px}
+label{display:grid;gap:6px;font-size:14px}
+select,a{padding:10px 14px;border:1px solid #bacbd3;border-radius:7px;background:white;font:inherit;color:inherit}
+a{background:#006b61;color:white;text-decoration:none;margin-left:auto}
+a:not([href]){opacity:.55}
+iframe{width:100%;height:72vh;border:0;border-radius:10px}
+</style>
+<main><small>BYTECLUB / SMARTDASHBOARD</small><h1>Esportazione PDF</h1>
+<form>
+<label>Anno<select id="year"><option>2026</option><option>2025</option></select></label>
+<label>Canale<select id="channel"><option value="">Tutti i canali</option><option>Online</option><option>Negozio</option><option>Diretto</option></select></label>
+<label>Contenuto<select id="scope"><option value="dashboard">Dashboard completa</option><option value="kpi">KPI</option><option value="chart">Grafico</option><option value="table">Tabella</option></select></label>
+<a id="download">Scarica PDF</a>
+</form>
+<p role="status" id="status"></p>
+<iframe title="Anteprima PDF"></iframe></main>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="export-pdf.js"></script>
+<script>
+const rows=Array.from({length:240},(_,i)=>({
+ id:'V'+String(i+1).padStart(3,'0'),year:2026-i%2,
+ channel:reportPDF.channels[i%3],cents:1250+(i*713)%93000
+}));
+let version=0, url;
+const link=document.querySelector('#download');
+const frame=document.querySelector('iframe');
+const statusLine=document.querySelector('#status');
+async function update(){
+ const token=++version;
+ const year=Number(document.querySelector('#year').value);
+ const channel=document.querySelector('#channel').value;
+ const scope=document.querySelector('#scope').value;
+ const data=reportPDF.snapshot(rows,year,channel);
+ link.removeAttribute('href');
+ frame.removeAttribute('src');
+ if(url) URL.revokeObjectURL(url);
+ statusLine.textContent='Preparazione anteprima…';
+ try{
+   const bytes=await reportPDF.generate(window.PDFLib,data,scope);
+   if(token!==version)return;
+   url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+   link.download=[scope,year,channel||'tutti'].join('-')+'.pdf';
+   link.href=url;
+   frame.src=url;
+   statusLine.textContent=data.rows.length+' vendite · Dati simulati · Anteprima del file da scaricare';
+ }catch(error){
+   if(token===version)statusLine.textContent='PDF non disponibile. Verifica la connessione e ricarica la pagina.';
+   console.error(error);
+ }
+}
+document.querySelector('form').onchange=update;
+update();
+</script></html>

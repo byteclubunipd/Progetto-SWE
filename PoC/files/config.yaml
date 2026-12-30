@@ -1,0 +1,17 @@
+# Assunzioni del test 8 (modificale qui, non nel codice)
+assunzioni:
+  A1: >-
+    Una sezione raggruppa le card di un'azienda. Nel DWH di Ergon non esiste una colonna azienda
+    (dataset di una sola azienda, Acme Srl): "azienda" è un'etichetta della sezione, senza filtro SQL.
+  A2: "Sezioni protette: 'acme' (override con la variabile PROTECTED_SECTIONS=a,b)."
+  A3: "Sezioni di test: test-a (ALFA) e test-b (BETA), vuote; ogni run parte da una copia isolata del seed."
+  A4: "Modelli e chiavi solo da variabili d'ambiente: OPENAI_API_KEY, ANTHROPIC_API_KEY, OPENAI_MODEL, ANTHROPIC_MODEL."
+catalogo_reale:
+  dimensioni: [anno, canale]
+  misure: [fatturato_netto]
+  aggregazioni: [sum]
+  geografia: nessuna   # le mappe devono essere rifiutate
+# Prezzi in USD per milione di token (vuoti: il costo non viene stimato finché non li inserisci)
+prezzi:
+  openai: {input: null, output: null}
+  anthropic: {input: null, output: null}

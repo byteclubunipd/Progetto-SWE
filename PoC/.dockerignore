@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv
+__pycache__
+.pytest_cache
+data
+*.duckdb
+*.duckdb.wal
+frontend
+test_*.py
+crea_database.py
