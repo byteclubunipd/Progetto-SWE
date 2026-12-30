@@ -17,8 +17,8 @@
 #let sprint-1 = crea-sprint(1, "2026-11-11", "2026-11-27", milestones: milestones-progetto)
 #let sprint-2 = crea-sprint(2, "2026-11-30", "2026-12-14", milestones: milestones-progetto)
 #let sprint-3 = crea-sprint(3, "2026-12-15", "2026-12-31", milestones: milestones-progetto)
-#let sprint-4 = crea-sprint(4, "2027-01-01", "2027-01-17", milestones: milestones-progetto)
-#let sprint-5 = crea-sprint(5, "2027-01-18", "2027-02-03", milestones: milestones-progetto)
+#let sprint-4 = crea-sprint(4, "2027-01-01", "2027-01-10", milestones: milestones-progetto)
+#let sprint-5 = crea-sprint(5, "2027-01-11", "2027-01-24", milestones: milestones-progetto)
 
 // Schema delle matrici preventive: righe = componenti, colonne = ruoli.
 // | Componente         | Responsabile | Amministratore | Analista | Progettista | Programmatore | Verificatore |
