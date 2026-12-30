@@ -33,7 +33,7 @@
   analisi-statica: (
     short: "analisi statica",
     plural: "analisi statiche",
-    description: [Tecnica di verifica che controlla un prodotto senza eseguirlo. Si applica al codice sorgente, alla documentazione e ai file di configurazione, tramite ispezione o strumenti automatici.],
+    description: [Tecnica di verifica che controlla un prodotto senza eseguirlo. Si applica al codice sorgente, alla documentazione e ai file di configurazione, tramite @walkthrough, @inspection o strumenti automatici.],
   ),
   analista: (
     short: "analista",
@@ -239,7 +239,7 @@
   ),
   drill-down: (
     short: "drill down",
-    description: [Tecnica di analisi dei dati che consente di esplorare i dettagli di un insieme di informazioni, passando da un livello di aggregazione a uno più granulare. Viene spesso utilizzata in contesti di business intelligence e reporting per ottenere una visione più approfondita dei dati. In SmartDashboard segue gerarchie predefinite di prodotti e clienti e ha effetto solo sul widget selezionato.],
+    description: [Tecnica di analisi dei dati che consente di esplorare i dettagli di un insieme di informazioni, passando da un livello di aggregazione a uno più granulare. Viene spesso utilizzata in contesti di business intelligence e reporting per ottenere una visione più approfondita dei dati. In SmartDashboard segue gerarchie predefinite (prodotti, clienti, area geografica e tempo) e ha effetto solo sul widget selezionato.],
   ),
   drill-up: (
     short: "drill up",
@@ -286,7 +286,7 @@
     short: "ETL",
     plural: "ETL",
     long: "Extract, Transform, Load",
-    description: [Acronimo di Extract, Transform, Load, è il processo che estrae i dati dalle sorgenti, li pulisce e li trasforma e infine li carica nella destinazione. In SmartDashboard porta i dati del gestionale nel @raw-data-store e poi nel @data-warehouse.],
+    description: [Acronimo di Extract, Transform, Load, è il processo che estrae i dati dalle sorgenti, li pulisce, li trasforma e infine li carica nella destinazione. In SmartDashboard porta i dati del gestionale nel @raw-data-store e poi nel @data-warehouse.],
   ),
   excel: (
     short: "Excel",
@@ -348,11 +348,11 @@
   ),
   github: (
     short: "GitHub",
-    description: [Servizio cloud che permette di gestire una o più repository Git, offre strumenti che semplificano la collaborazione e l’automazione di processi.],
+    description: [Servizio cloud che permette di gestire uno o più repository Git, offre strumenti che semplificano la collaborazione e l’automazione di processi.],
   ),
   github-action: (
     short: "GitHub Action",
-    description: [Strumento messo a disposizione da GitHub per effettuare automazioni all’interno di una repository.],
+    description: [Strumento messo a disposizione da GitHub per effettuare automazioni all’interno di un repository.],
   ),
   glossario: (
     short: "glossario",
@@ -592,7 +592,7 @@
   postcondizione: (
     short: "postcondizione",
     plural: "postcondizioni",
-    description: [Condizione che risulta vera al termine di un caso d’uso, quando lo scenario principale si è concluso correttamente.],
+    description: [Condizione che risulta vera al termine di un caso d’uso. Le postcondizioni di successo sono le stesse per lo scenario principale e per gli scenari alternativi, mentre i casi d’uso di errore ne hanno di proprie.],
   ),
   pr: (
     short: "PR",
@@ -664,7 +664,7 @@
   pull-request: (
     short: "pull request",
     plural: "pull request",
-    description: [All’interno dell’ecosistema GitHub, uno strumento che permette di sospendere momentaneamente la pubblicazione di una modifica nel ramo principale della repository, in attesa di approvazione e/o workflow automatici (e.g. GitHub Action).],
+    description: [All’interno dell’ecosistema GitHub, uno strumento che permette di sospendere momentaneamente la pubblicazione di una modifica nel ramo principale del repository, in attesa di approvazione e/o workflow automatici (e.g. GitHub Action).],
   ),
   punto-di-consegna: (
     short: "punto di consegna",
@@ -693,7 +693,7 @@
   react: (
     short: "React",
     plural: "React",
-    description: [Libreria JavaScript per la costruzione di interfacce utente a componenti, scelta dal gruppo per realizzare la dashboard del PoC.],
+    description: [Libreria JavaScript per la costruzione di interfacce utente a componenti. La pianificazione dello sprint 4 ne prevede l’uso per la dashboard del PoC.],
   ),
   redattore: (
     short: "redattore",
@@ -794,7 +794,7 @@
   sessione: (
     short: "sessione",
     plural: "sessioni",
-    description: [Periodo compreso tra l’accesso di un utente e la sua disconnessione. In SmartDashboard termina con il logout o dopo un tempo di inattività, pari a 25 minuti se non modificato dall’amministratore di gestione.],
+    description: [Periodo compreso tra l’accesso di un utente e la sua disconnessione. In SmartDashboard termina con il logout, dopo un tempo di inattività (25 minuti, se non modificato dall’amministratore di gestione) oppure quando l’account viene disabilitato o eliminato.],
   ),
   spi: (
     short: "SPI",
@@ -844,7 +844,7 @@
   test-di-accettazione: (
     short: "test di accettazione",
     plural: "test di accettazione",
-    description: [Test concordato con la proponente, che dimostra che il prodotto soddisfa i requisiti richiesti. Ha prefisso TA.],
+    description: [Test concordato con la proponente per dimostrare che il prodotto soddisfa i requisiti. Ha prefisso TA.],
   ),
   test-di-integrazione: (
     short: "test di integrazione",
@@ -976,7 +976,7 @@
 
 #show: documento.with(
   titolo: "Glossario",
-  versione: "0.2.0",
+  versione: "0.2.1",
   mostraInformazioni: true,
   mostraRegistro: true,
   stato: "Da Approvare",
@@ -988,7 +988,8 @@
   destinatari: gruppo,
   indice: true,
   registroModifiche: (
-    ("0.2.0", "2026-12-30", "Aggiunti i termini mancanti usati negli altri documenti e aggiornate le definizioni superate", EH, ""),
+    ("0.2.1", "2026-12-30", "Corrette le definizioni dopo la verifica", EH, BG),
+    ("0.2.0", "2026-12-30", "Aggiunti i termini mancanti usati negli altri documenti e aggiornate le definizioni superate", EH, BG),
     ("0.1.3", "2026-11-25", "Corrette definizioni dopo la verifica e aggiunti termini mancanti", BG, LS),
     ("0.1.2", "2026-11-21", "Automazione generazione glossario con pacchetto glossy", BG, LS),
     ("0.1.1", "2026-11-13", "Aggiunti nuovi termini", BG, LS),
