@@ -291,12 +291,12 @@ Tutti e cinque i profili hanno rispettato la matrice. Per u2 l’invio era disab
 Con a1 sono stati verificati sia l’annullamento sia il salvataggio su D1.
 Con g1 è stata verificata la presenza dell’operazione eseguita nel registro.
 
-##### Prove con i provider reali del 2026-12-27
+##### Prove con i provider reali del 27 e 31 dicembre 2026
 
 | Provider | Risultato | Dettaglio |
 |---|---|---|
 | OpenAI | 8 casi superati su 8 in due esecuzioni | P4, P7–P9, P14 e P16 al primo tentativo. P3 e P15 superati nella ripetizione dopo la correzione |
-| Anthropic | 8 tentativi bloccati, comportamento del modello non valutabile | L’API locale ha restituito HTTP 502 in tutti i casi. Anche la richiesta dell’elenco dei modelli ha rilevato HTTP 401 dal provider |
+| Anthropic | 8 casi superati su 8 nella suite finale | Al primo tentativo con la nuova chiave sono passati P3, P4, P8, P14, P15 e P16. Dopo la modifica dello schema sono passati anche P7 e P9 |
 
 Nella prima esecuzione OpenAI, P3 e P15 hanno restituito HTTP 422 senza modificare le dashboard.
 Lo stesso errore è stato riprodotto con spiegazioni contenenti riferimenti alla card.
@@ -304,15 +304,26 @@ La validazione ora accetta i campi previsti dallo schema e usa solo il testo per
 I test verificano lo stato sul server e la forma delle risposte. La correttezza semantica
 delle spiegazioni richiede una valutazione separata.
 
-Per Anthropic il modello configurato era `claude-haiku-5-5`. L’autenticazione ha impedito di
-verificarne la disponibilità. Ripetere gli otto casi quando l’accesso sarà ripristinato.
+Il 27 dicembre le chiamate ad Anthropic hanno restituito HTTP 502 tramite l’API locale.
+La richiesta dei modelli ha rilevato HTTP 401. Il 31 dicembre, con la nuova chiave,
+l’elenco dei modelli includeva `claude-haiku-5-5`. Le risposte fuori schema per la creazione
+(P7) e l’eliminazione (P9) sono state respinte senza modificare le dashboard.
+Il primo messaggio di errore non identificava i campi coinvolti.
+Lo schema inviato ad Anthropic ora distingue i campi obbligatori da quelli facoltativi.
+Il 31 dicembre la suite completa con Anthropic ha confermato il superamento di tutti gli otto casi.
 
 ##### Regressione e riproducibilità
 
-Su Windows con Python 3.14, `python -m pytest tests/ai -q` ha riportato 103 test superati,
-8 esclusi e nessun errore in 36,73 s. Gli otto casi con provider reale sono esclusi
-quando `PROVIDER_121` non è impostata. L’unico avviso riguarda una dipendenza
-OpenTelemetry usata da FastAPI.
+Esecuzioni di `python -m pytest tests/ai -q` su Windows con Python 3.14:
+
+| Data | Configurazione | Superati | Esclusi | Falliti | Durata |
+|---|---|---:|---:|---:|---:|
+| 27/12/2026 | Provider reali disattivati | 103 | 8 | 0 | 36,73 s |
+| 31/12/2026 | `PROVIDER_121=anthropic` | 115 | 0 | 0 | 101,87 s |
+
+La seconda esecuzione comprende quattro nuovi test automatici e gli otto scenari con Anthropic.
+Le prove con OpenAI sono state eseguite separatamente il 27 dicembre.
+In entrambe le esecuzioni è comparso un avviso di deprecazione relativo a OpenTelemetry in FastAPI.
 
 Da PoC, in PowerShell, con le dipendenze del progetto installate:
 
