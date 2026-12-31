@@ -254,3 +254,43 @@ def test_spiegazione_non_valida(ops, monkeypatch):
     prima = stato()
     assert chiedi().status_code == 422
     assert stato() == prima and not app.registro.proposte
+
+
+@pytest.mark.parametrize('caso', ['P7', 'P9'])
+def test_schema_anthropic_modifiche(caso, monkeypatch):
+    from types import SimpleNamespace
+
+    def crea(**kwargs):
+        schema = kwargs['tools'][0]['input_schema']['$defs']
+        assert schema['Operazione']['required'] == ['op']
+        assert schema['Posizione']['required'] == ['modo']
+        assert schema['Operazione']['additionalProperties'] is False
+        blocco = SimpleNamespace(type='tool_use', input={'operazioni': [FINTI[caso]]})
+        return SimpleNamespace(content=[blocco], usage=SimpleNamespace(input_tokens=1, output_tokens=1))
+
+    beta = SimpleNamespace(messages=SimpleNamespace(create=crea))
+    monkeypatch.setattr(app, 'client_anthropic', lambda: SimpleNamespace(beta=beta))
+    verifica(caso, 'anthropic')
+
+
+def test_schema_anthropic_lettura(monkeypatch):
+    from unittest.mock import MagicMock
+    import ai_edit
+
+    schema = ai_permessi.schema(False)
+    client_finto = MagicMock()
+    crea = client_finto.beta.messages.create
+    crea.return_value.content = [MagicMock(type='tool_use', input={'operazioni': [SPIEGA]})]
+    ai_edit.chiamata_anthropic(client_finto, 'test', schema)('istruzioni', 'domanda')
+    dati = crea.call_args.kwargs['tools'][0]['input_schema']
+    assert dati['$defs']['Operazione']['properties']['op']['enum'] == ['rifiuta', 'chiarimento', 'risposta']
+    assert schema == ai_permessi.schema(False)
+
+
+def test_diagnostica_senza_dati(monkeypatch):
+    finto(monkeypatch, dict(ELIMINA, widget_id=['privato'], segreto='valore'))
+    prima = stato()
+    r = chiedi(provider='anthropic')
+    assert r.status_code == 422 and 'widget_id' in r.json()['detail']
+    assert all(testo not in r.text for testo in ('privato', 'segreto', 'valore'))
+    assert stato() == prima and not app.registro.proposte
