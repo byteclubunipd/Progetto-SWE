@@ -105,7 +105,14 @@ def prepara(reg, u, d, richiesta, grezzo, ops):
                     return {'risposta': testo, 'richiede_conferma': False}
         ops.extend(v2.RispostaAI.model_validate(grezzo).operazioni)
     except ValidationError as exc:
-        raise HTTPException(422, 'Risposta fuori schema.') from exc
+        # Segnala solo campi noti e tipo di errore, senza valori o testo del modello.
+        campi = {'operazioni', *v2.Operazione.model_fields, *v2.Posizione.model_fields}
+        problemi = []
+        for errore in exc.errors(include_input=False, include_context=False, include_url=False)[:3]:
+            percorso = '.'.join(str(x) if isinstance(x, int) or x in campi else '?'
+                                 for x in errore['loc'])
+            problemi.append(f"{percorso or 'risposta'} ({errore['type']})")
+        raise HTTPException(422, 'Risposta fuori schema. ' + ', '.join(problemi)) from exc
     if not 1 <= len(ops) <= 20:
         raise HTTPException(422, 'Numero di operazioni non valido.')
     if any(o.op in ('rifiuta', 'chiarimento') for o in ops):
