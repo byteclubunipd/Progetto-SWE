@@ -20,6 +20,8 @@ import permessi
 import ai_edit
 import ai_permessi
 import dashboard_v2 as v2
+import kpi
+import mappa
 
 CARTELLA = Path(__file__).resolve().parent
 
@@ -41,14 +43,7 @@ TIMEOUT = 60.0
 
 WIDGET_TABELLA = {'pivot-table', 'simple-table'}
 
-FATTURATO_NETTO = '''
-    SUM(COALESCE(f.ven_lordo, 0)
-        - (COALESCE(f.ven_incondizionato, 0) + COALESCE(f.ven_offerta, 0)
-           + COALESCE(f.ven_canvass, 0) + COALESCE(f.ven_finanziari, 0))
-        - (COALESCE(f.res_lordo, 0)
-           - (COALESCE(f.res_incondizionato, 0) + COALESCE(f.res_offerta, 0)
-              + COALESCE(f.res_canvass, 0) + COALESCE(f.res_finanziari, 0))))
-'''
+FATTURATO_NETTO = kpi.FATTURATO_NETTO  # formula unica, condivisa con il catalogo KPI
 
 app = FastAPI(title='PoC SmartDashboard', version='0.1.0')
 app.add_middleware(
@@ -176,7 +171,7 @@ def connessione():
     return duckdb.connect(str(DATABASE), read_only=True)
 
 
-def risultato_pivot(con, spec, *, provincia=None, linea=None, agente=None):
+def risultato_pivot(con, spec, mesi=None, *, provincia=None, linea=None, agente=None):
     extra, valori = filtri_dwh.condizioni(provincia, linea, agente)
     dimensioni_sql = {'anno': 'cal.anno', 'canale': 'cn.des_cod'}
     dimensioni = spec.righe + spec.colonne
@@ -184,20 +179,23 @@ def risultato_pivot(con, spec, *, provincia=None, linea=None, agente=None):
         f'{dimensioni_sql[nome]} AS {nome}' for nome in dimensioni
     )
     group_by = ', '.join(dimensioni_sql[nome] for nome in dimensioni)
-    inizio_anno, fine_anno = spec.filtri[0].valore
+    if mesi is None:
+        filtro, intervallo = 'cal.anno BETWEEN ? AND ?', list(spec.filtri[0].valore)
+    else:
+        filtro, intervallo = f'{kpi.MESE_SQL} BETWEEN ? AND ?', list(mesi)
     query = f'''
         SELECT {select_dimensioni}, {FATTURATO_NETTO} AS {MISURA}
         FROM dwh.fact_fatturato f
         JOIN dwh.dim_calendario_custom cal ON f.id_anno_mese = cal.id
         JOIN dwh.dim_tabgen cn ON f.sk_id_canale = cn.sk_id AND cn.tipo_tab = 'CN'
-        WHERE cal.anno BETWEEN ? AND ? {extra}
+        WHERE {filtro} {extra}
         GROUP BY {group_by}
         ORDER BY {group_by}
         LIMIT ?
     '''
     righe = con.execute(
         query,
-        [inizio_anno, fine_anno, *valori, LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT + 1],
+        [*intervallo, *valori, LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT + 1],
     ).fetchall()
     if len(righe) > LIMITE_RIGHE_PIVOT * LIMITE_COLONNE_PIVOT:
         raise HTTPException(422, 'Risultato pivot troppo ampio; restringere il filtro.')
@@ -505,23 +503,29 @@ DIMENSIONI_WIDGET_SQL = {'anno': 'cal.anno', 'canale': 'cn.des_cod'}
 
 def dati_widget(con, widget):
     """Dati aggregati di un widget validato: gli identificatori SQL vengono solo da allowlist."""
-    anni = list(widget.anni or (v2.ANNO_MIN, v2.ANNO_MAX))
+    da, a = kpi.intervallo(widget, v2.ANNO_MIN, v2.ANNO_MAX)
+    if widget.tipo == 'kpi':
+        return kpi.dati_kpi(con, widget, da, a, kpi.ultimo_mese_disponibile(con, DATABASE))
+    if widget.tipo == 'map':
+        return mappa.dati_mappa(con, widget, da, a, kpi.ultimo_mese_disponibile(con, DATABASE))
+    if widget.tipo == 'gauge':
+        # Come per la scheda KPI, "nessun dato" è null e non 0.
+        valore = kpi.valore(con, kpi.CATALOGO['fatturato_netto'], da, a)
+        return {'tipo': 'gauge', 'valore': None if valore is None else round(valore, 2), 'target': widget.target}
     dal = f'''
         FROM dwh.fact_fatturato f
         JOIN dwh.dim_calendario_custom cal ON f.id_anno_mese = cal.id
         JOIN dwh.dim_tabgen cn ON f.sk_id_canale = cn.sk_id AND cn.tipo_tab = 'CN'
-        WHERE cal.anno BETWEEN ? AND ?
+        WHERE {kpi.MESE_SQL} BETWEEN ? AND ?
     '''
-    if widget.tipo in ('kpi', 'gauge'):
-        valore = con.execute(f'SELECT {FATTURATO_NETTO} {dal}', anni).fetchone()[0] or 0
-        return {'tipo': widget.tipo, 'valore': round(float(valore), 2), 'target': widget.target}
     if widget.tipo == 'pivot':
+        # Il filtro sugli anni serve solo a validare la spec; il periodo effettivo è quello in mesi.
         spec = PivotSpec(
             righe=widget.righe, colonne=widget.colonne or [],
-            filtri=[{'campo': 'anno', 'operatore': 'between', 'valore': anni}],
+            filtri=[{'campo': 'anno', 'operatore': 'between', 'valore': [da // 100, a // 100]}],
             limite=min(widget.limite or 100, LIMITE_RIGHE_PIVOT),
         )
-        return {'tipo': 'pivot', **risultato_pivot(con, spec)}
+        return {'tipo': 'pivot', **risultato_pivot(con, spec, (da, a))}
     dimensioni = [widget.dim_x] if widget.tipo in ('bar', 'line', 'pie') else list(widget.righe)
     sql_dim = [DIMENSIONI_WIDGET_SQL[d] for d in dimensioni]
     ordine = f'{MISURA} {"ASC" if widget.ordinamento == "asc" else "DESC"}' if (
@@ -530,7 +534,7 @@ def dati_widget(con, widget):
     righe = con.execute(f'''
         SELECT {', '.join(f'{s} AS {d}' for s, d in zip(sql_dim, dimensioni))}, ROUND({FATTURATO_NETTO}, 2) AS {MISURA}
         {dal} GROUP BY {', '.join(sql_dim)} ORDER BY {ordine} LIMIT ?
-    ''', [*anni, widget.limite or v2.LIMITE_MAX]).fetchall()
+    ''', [da, a, widget.limite or v2.LIMITE_MAX]).fetchall()
     return {
         'tipo': widget.tipo,
         'dimensioni': dimensioni,

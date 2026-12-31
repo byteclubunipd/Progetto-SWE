@@ -63,7 +63,7 @@ def corrisponde(w, f):
             return False
         if k == 'target' and w.target != v:
             return False
-        if k in ('tipo', 'dim_x', 'limite', 'ordinamento', 'misura') and d.get(k) != v:
+        if k in ('tipo', 'dim_x', 'limite', 'ordinamento', 'misura', 'periodo', 'confronto', 'trend') and d.get(k) != v:
             return False
     return True
 

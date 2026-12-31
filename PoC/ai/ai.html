@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SmartDashboard — test 8 (AI)</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/css/tabulator.min.css" />
+  <link rel="stylesheet" href="../frontend/kpi/kpi.css" />
+  <script>
+    // Colori della scheda KPI secondo il tema del sistema, come la pagina del prototipo.
+    const temaScuro = matchMedia("(prefers-color-scheme: dark)");
+    const applicaTema = () => { document.documentElement.dataset.tema = temaScuro.matches ? "scuro" : "chiaro"; };
+    applicaTema();
+    temaScuro.addEventListener("change", applicaTema);
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/js/tabulator.min.js"></script>
   <style>
@@ -18,7 +26,8 @@
     .grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 64px; gap: 10px; }
     .card { border: 1px solid var(--bd); border-radius: 12px; padding: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
     .card h3 { margin: 0 0 6px; font-size: .9rem; } .card .corpo { flex: 1; min-height: 0; }
-    .kpi { font-size: 1.8rem; font-weight: 700; display: grid; place-items: center; height: 100%; }
+    /* La scheda KPI ha già titolo, bordo e spaziatura propri (frontend/kpi/kpi.css). */
+    .card-kpi { border: 0; padding: 0; } .card-kpi > h3 { display: none; }
     .vuota { color: var(--muted); font-size: .85rem; }
   </style>
 </head>
