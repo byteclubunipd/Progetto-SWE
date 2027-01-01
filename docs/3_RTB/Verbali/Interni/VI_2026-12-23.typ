@@ -13,7 +13,7 @@
   autori: (EH,),
   mostraRegistro: false,
   redattore: EH,
-  verificatore: BG,
+  verificatore: RP,
   uso: "Interno",
   stato: "Da approvare",
 
@@ -22,7 +22,7 @@
   oraInizio: "15:30",
   oraFine: "16:30",
   responsabile: EH,
-  scriba: BG,
+  scriba: RP,
   partecipanti: (
     EH + " (Responsabile)",
     RP + " (Analista)",
