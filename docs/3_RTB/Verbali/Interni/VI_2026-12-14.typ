@@ -10,7 +10,7 @@
   redattore: EH,
   verificatore: BG,
   uso: "Interno",
-  stato: "Da approvare",
+  stato: "Approvare",
 
   tipoRiunione: "Riunione interna",
   luogo: "Canale vocale Discord",
