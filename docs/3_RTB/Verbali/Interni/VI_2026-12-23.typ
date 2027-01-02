@@ -15,7 +15,7 @@
   redattore: EH,
   verificatore: RP,
   uso: "Interno",
-  stato: "Da approvare",
+  stato: "Approvato",
 
   tipoRiunione: "Riunione interna",
   luogo: "Canale vocale Discord",
@@ -39,6 +39,7 @@
     [Conferma dei requisiti privi di una fonte nell'Analisi dei Requisiti],
     [Scelte aperte su utenti, dashboard, filtri e widget],
     [Requisiti desiderabili e opzionali],
+    [Intervalli temporali non validi, indicatori delle schede KPI e valori di dettaglio dei requisiti],
     [Pianificazione dello sprint 4 durante le festività],
     [Rotazione dei ruoli],
   ),
@@ -116,7 +117,7 @@
       descrizione: [
         Il gruppo ha discusso che cosa fare quando si vuole disabilitare un amministratore, o retrocederlo a utente base, mentre possiede ancora delle dashboard. L'alternativa al blocco dell'operazione era il trasferimento automatico delle dashboard.
       ],
-      decisione: [L'operazione viene bloccata finché le dashboard non sono state trasferite a un altro amministratore. Il trasferimento non è automatico.],
+      decisione: [L'operazione viene bloccata finché le dashboard non sono state trasferite a un altro amministratore o eliminate. Il trasferimento non è automatico.],
     ),
     (
       id: 87,
@@ -169,9 +170,9 @@
       id: 91,
       titolo: "Accessibilità dell'interfaccia",
       descrizione: [
-        È stato valutato un requisito sull'accessibilità dell'interfaccia, basato sulle linee guida WCAG 2.2, che riguarda il contrasto e l'utilizzo da tastiera.
+        È stato valutato un requisito sull'accessibilità dell'interfaccia, basato sulle linee guida WCAG 2.2 di livello AA, che riguarda il contrasto e l'utilizzo da tastiera.
       ],
-      decisione: [Un contrasto adeguato e la possibilità di utilizzo da tastiera, secondo le WCAG 2.2, sono un requisito desiderabile.],
+      decisione: [Un contrasto adeguato e la possibilità di utilizzo da tastiera, secondo le WCAG 2.2 di livello AA, sono un requisito desiderabile.],
     ),
     (
       id: 92,
@@ -185,9 +186,9 @@
       id: 93,
       titolo: "Indicatori delle schede KPI",
       descrizione: [
-        Dopo il confronto con la proponente sulle schede KPI (D78), il gruppo ha definito gli indicatori minimi da riportare nell'Analisi dei Requisiti.
+        Dopo il confronto con la proponente sulle schede KPI (D78), il gruppo ha definito gli indicatori minimi da riportare nell'Analisi dei Requisiti. Ai quattro confermati dalla proponente (fatturato netto, margine medio ponderato, quantità e numero di intestatari) si aggiunge il numero di articoli.
       ],
-      decisione: [Le schede KPI rendono disponibili almeno fatturato netto, margine, numero di clienti e numero di articoli, contando clienti e articoli distinti.],
+      decisione: [Le schede KPI rendono disponibili almeno cinque indicatori: fatturato netto, margine medio ponderato, quantità, numero di clienti (intestatari distinti) e numero di articoli (articoli distinti).],
     ),
     (
       id: 94,
@@ -222,7 +223,7 @@
 
         Le attività sul codice dipendono dalla definizione del perimetro (issue \#151) e dall'integrazione dei prototipi delle schede KPI e delle mappe. Allo sprint 5 sono rimandati il salvataggio delle dashboard, le mappe, l'esportazione e l'avvio con Docker.
 
-        Le attività ancora aperte dello sprint 3 vengono completate come residuo. Il mantenimento del Glossario (issue \#90) prosegue nello sprint 4, mentre la verifica dei permessi dell'assistente AI (issue \#121) riprenderà nello sprint 5, quando la dashboard del PoC sarà disponibile.
+        Le attività ancora aperte dello sprint 3 vengono completate come residuo. Il mantenimento del Glossario (A40, issue \#90) prosegue nello sprint 4, mentre la verifica dei permessi dell'assistente AI (issue \#121) riprenderà nello sprint 5, quando la dashboard del PoC sarà disponibile.
 
         I rischi principali sono la disponibilità ridotta dei componenti durante le festività e la vicinanza tra il completamento del PoC, previsto entro il 2027-01-20 circa (D58), e gli esami del 2027-01-20 e del 2027-01-22. Il prossimo incontro di SAL con Ergon è fissato per il 2027-01-15.
       ],
@@ -232,40 +233,53 @@
       id: 101,
       titolo: "Rotazione dei ruoli",
       descrizione: [
-        In vista dello sprint 4, il gruppo ha definito la nuova assegnazione dei ruoli in base alle attività pianificate. Poiché più di metà delle ore stimate riguarda il codice del PoC, sono previsti due Programmatori. Il ruolo di Progettista, a cui è associata la sola issue \#151, è affidato a uno di loro.
+        In vista dello sprint 4, il gruppo ha definito la nuova assegnazione dei ruoli in base alle attività pianificate. Poiché più di metà delle ore stimate riguarda il codice del PoC, sono previsti due Programmatori. #EH, uno dei due Programmatori, svolge anche il ruolo di Progettista per la sola issue \#151.
 
         La nuova assegnazione dei ruoli è la seguente:
 
         - Responsabile: #MMO;;
         - Amministratore: #LS;;
         - Analista: #MMI;;
-        - Programmatore: #EH;;
+        - Programmatore, e Progettista per la issue \#151: #EH;;
         - Programmatore: #BG;;
         - Verificatore: #RP.
 
         Per evitare sovrapposizioni tra i due Programmatori, #EH si occupa del perimetro del PoC, della specifica della dashboard e dell'assistente AI (issue \#151, \#153 e \#155), mentre #BG si occupa della riorganizzazione del codice e della dashboard in React (issue \#152 e \#154).
+
+        #MMO non era presente alla riunione: il Responsabile uscente comunica l'assegnazione del nuovo ruolo.
       ],
-      decisione: [Il gruppo adotta la nuova assegnazione dei ruoli per lo sprint 4: #MMO Responsabile, #LS Amministratore, #MMI Analista, #EH Programmatore, #BG Programmatore, #RP Verificatore.],
+      decisione: [Il gruppo adotta la nuova assegnazione dei ruoli per lo sprint 4: #MMO Responsabile, #LS Amministratore, #MMI Analista, #EH Programmatore e, per la issue \#151, anche Progettista, #BG Programmatore, #RP Verificatore.],
     ),
   ),
 
   statoAzioni: (
+    ([A40], [In corso], [Mantenere aggiornato il Glossario (issue \#90)]),
+    ([A56], [Completata], [Integrare nell'Analisi dei Requisiti le decisioni del SAL del 2026-12-14]),
+    ([A57], [In corso], [Ripetere i test sulle tabelle pivot e completare la scelta della libreria]),
+    ([A58], [Da verificare], [Gestire il contesto della chat con una finestra mobile o un riassunto]),
+    ([A59], [In corso], [Configurare la nuova chiave API di Anthropic e confrontare i modelli]),
     ([A63], [In corso], [Aggiornare il Piano di Progetto per lo sprint 3 (issue \#126)]),
     ([A64], [Completata], [Redigere il diario di bordo del 2026-12-21 (issue \#127)]),
     ([A67], [Completata], [Uniformare i diagrammi dei casi d'uso (issue \#113)]),
     ([A68], [In corso], [Verificare la struttura dell'Analisi dei Requisiti (issue \#114)]),
     ([A69], [In corso], [Integrare i casi d'uso dell'autenticazione (issue \#128)]),
     ([A70], [In corso], [Integrare i casi d'uso della persistenza (issue \#129)]),
-    ([A71], [In corso], [Sperimentare le schede KPI (issue \#115)]),
-    ([A72], [In corso], [Sperimentare le mappe geografiche (issue \#117)]),
+    ([A71], [Da adeguare (A79)], [Sperimentare le schede KPI (issue \#115)]),
+    ([A72], [Da adeguare (A79)], [Sperimentare le mappe geografiche (issue \#117)]),
     ([A73], [Completata], [Prototipare il sistema di filtraggio dei dati (issue \#118)]),
     ([A74], [Completata], [Verificare l'esportazione in PDF di card e dashboard (issue \#119)]),
     ([A75], [Completata], [Verificare l'esportazione in Excel delle tabelle (issue \#120)]),
-    ([A76], [In corso], [Verificare il rispetto dei permessi da parte dell'assistente AI (issue \#121)]),
+    ([A76], [In corso], [Verificare i permessi dei tre ruoli nell'assistente AI (issue \#121)]),
+    ([A77], [Non svolto], [Ricevimento sull'Analisi dei Requisiti (D57)]),
+    ([A83], [Completata], [Verificare i diagrammi dei casi d'uso aggiornati (A67, PR \#137)]),
+    ([A84], [Completata], [Inserire nel diario di bordo il calendario delle attività fino alla RTB (issue \#127)]),
+    ([A85], [Completata], [Verificare coordinate e valori numerici nei dati di prova per le mappe (issue \#117)]),
+    ([A86], [Completata], [Riepilogare in una tabella i casi d'uso di errore]),
+    ([A87], [Completata], [Controllare i casi d'uso dei grafici e segnalare le integrazioni necessarie]),
+    ([A88], [Completata], [Chiedere a Ergon chiarimenti su confronto dei KPI e creazione manuale dei grafici e sollecitare la firma del verbale del 2026-12-14]),
     ([A89], [In corso], [Redigere il verbale interno del 2026-12-18 (issue \#138)]),
   ),
 
-  // La scadenza è la fine dello sprint 4 nel Piano di Progetto.
   azioni: (
     ([A90], [Redigere il verbale interno del 2026-12-23 (issue \#146)], EH, [2026-12-31], [D84-D94, D100, D101]),
     ([A91], [Riportare nell'Analisi dei Requisiti le decisioni della riunione], RP + ", " + MMO, [2026-12-31], [D84-D94]),
@@ -278,7 +292,6 @@
     ([A98], [Aggiornare metriche e strategia di test nel Piano di Qualifica (issue \#157)], LS, [2027-01-10], [D100, D101]),
     ([A99], [Completare le norme di codifica e di test nelle Norme di Progetto (issue \#158)], LS, [2027-01-10], [D100, D101]),
     ([A100], [Aggiornare il Piano di Progetto con le informazioni dello sprint 4 (issue \#159)], MMO, [2027-01-10], [D100, D101]),
-    ([A101], [Mantenere aggiornato il Glossario (issue \#90)], MMI, [2027-01-10], [D100, D101]),
   ),
   doc,
 )
