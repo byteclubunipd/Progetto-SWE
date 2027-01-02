@@ -1,4 +1,5 @@
 """Modifica della dashboard tramite LLM: stesso prompt, schema e regole per tutti i provider."""
+from copy import deepcopy
 import json
 import time
 
@@ -84,8 +85,8 @@ STATO ATTUALE
 
 
 # ---------------------------------------------------------------- adapter provider
-def chiamata_openai(client, modello):
-    schema = schema_operazioni()
+def chiamata_openai(client, modello, schema=None):
+    schema = schema or schema_operazioni()
 
     def chiama(system, utente):
         r = client.responses.create(
@@ -96,11 +97,20 @@ def chiamata_openai(client, modello):
     return chiama
 
 
-def chiamata_anthropic(client, modello):
-    schema = schema_operazioni()
+def chiamata_anthropic(client, modello, schema=None):
+    # Lo schema strict di OpenAI richiede anche i campi non pertinenti.
+    # Mantieni i vincoli sul ruolo ma ripristina i campi obbligatori di Pydantic.
+    schema = deepcopy(schema) if schema is not None else schema_operazioni()
+    definizioni = RispostaAI.model_json_schema()['$defs']
+    for nome in ('Operazione', 'Posizione'):
+        schema['$defs'][nome]['required'] = definizioni[nome]['required']
     # Con il ragionamento sempre attivo di Opus 5.5 un tool_choice forzato potrebbe non essere accettato:
     # uso "auto" e istruzioni esplicite; l'assenza del tool_use conta come risposta non valida (e va in retry).
-    strumento = {'name': NOME_STRUMENTO, 'description': 'Applica la lista di operazioni alla dashboard.',
+    strumento = {'name': NOME_STRUMENTO, 'description': (
+        'Invia una sola lista operazioni. Ometti i campi non pertinenti. '
+        'Per aggiungi_widget indica sezione_id, titolo, tipo e i parametri necessari al tipo. '
+        'Per elimina_widget usa op e widget_id della card esistente. '
+        'Usa solo le operazioni consentite dallo schema.'),
                  'input_schema': schema}
 
     def chiama(system, utente):
